@@ -3,6 +3,7 @@ version = "0.1.0"
 keywords = ["math", "number-theory", "normal-numbers", "equidistribution"]
 srcDir = "src"
 defaultTargets = ["NormalNumbers"]
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true
@@ -11,7 +12,7 @@ autoImplicit = false
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.33.1"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "NormalNumbers"

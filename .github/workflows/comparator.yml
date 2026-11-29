@@ -80,8 +80,11 @@ jobs:
           if [ ${#configs[@]} -eq 0 ]; then
             echo "::error::no comparator configs found"; exit 1
           fi
+          # FormalPantheon's BoundedGaps dependency ships its own `Comparator` lib, which
+          # precedes ours on lake's LEAN_PATH; put this project's build first.
+          lp="$PWD/.lake/build/lib/lean:$(lake env printenv LEAN_PATH)"
           for cfg in "${configs[@]}"; do
-            if ! lake env comparator "$cfg"; then
+            if ! lake env env LEAN_PATH="$lp" comparator "$cfg"; then
               echo "::error::comparator failed for $cfg"
               fail=1
             fi
