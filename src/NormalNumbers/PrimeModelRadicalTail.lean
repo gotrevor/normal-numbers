@@ -53,7 +53,7 @@ lemma one_le_radSize {p : ι → ℕ} (hp : ∀ i, 1 ≤ p i) (j : Fin k)
     (s : ι → Option (Fin k)) : 1 ≤ radSize p j s := by
   calc (1 : ℝ) = ∏ _i : ι, (1 : ℝ) := by simp
     _ ≤ radSize p j s := by
-        refine Finset.prod_le_prod (fun i _ => zero_le_one) (fun i _ => ?_)
+        refine Finset.prod_le_prod₀ (fun i _ => zero_le_one) (fun i _ => ?_)
         by_cases h : s i = some j
         · simp only [h, if_pos rfl]
           exact_mod_cast hp i

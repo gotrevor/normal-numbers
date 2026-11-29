@@ -682,7 +682,7 @@ theorem abs_shiftCorr_sub_trunc_le_logLog (b : ℕ) (hb : 2 ≤ b) (p q : ℕ) (
       = ‖∑ i ∈ range R, phase (t * (pairTail b p q (c + (i + j) * Q)
           - pairTail b p q (c + (i + j') * Q)))‖ := by
     rw [shiftCorr_largeProg]
-    congr 1
+    refine congrArg (‖·‖) ?_
     exact Finset.sum_congr rfl fun i _ => by rw [shiftPairDiff_eq_pairTail]
   have hmain := abs_norm_sum_phase_sub_le_sum t R
     (fun i => pairTail b p q (c + (i + j) * Q) - pairTail b p q (c + (i + j') * Q))
@@ -1188,7 +1188,7 @@ lemma card_filter_dvd_pair_le (y a e R p p' : ℕ) (hp : p ∈ goodPrimes y a)
       exact ⟨dvd_trans (Dvd.intro p' rfl) h, dvd_trans (Dvd.intro_left p rfl) h⟩
   rw [hseq]
   have hcopa : Nat.Coprime (p * p') a :=
-    Nat.Coprime.mul ((Nat.Prime.coprime_iff_not_dvd hpp).mpr (not_dvd_of_mem_goodPrimes hp))
+    Nat.Coprime.mul_left ((Nat.Prime.coprime_iff_not_dvd hpp).mpr (not_dvd_of_mem_goodPrimes hp))
       ((Nat.Prime.coprime_iff_not_dvd hpp').mpr (not_dvd_of_mem_goodPrimes hp'))
   have h := card_filter_dvd_le_coprime (p * p') a e R (Nat.mul_pos hpp.pos hpp'.pos) hcopa
   have hcast : (#{i ∈ range R | p * p' ∣ a * i + e} : ℝ) ≤ ((R / (p * p') : ℕ) : ℝ) + 1 := by

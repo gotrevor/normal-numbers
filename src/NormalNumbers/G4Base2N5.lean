@@ -209,6 +209,8 @@ lemma binInd_eq_ofReal (I : Finset ℕ) (n : ℕ) :
     binInd I n = (((if ∃ p ∈ I, p ∣ n then (0 : ℝ) else 1) : ℝ) : ℂ) := by
   unfold binInd; split_ifs <;> simp
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; elaboration recurses deeper.
+set_option maxRecDepth 4000 in
 /-- **N5.**  TT's hypothesis (3.1) for bin indicators, with `L = log X / C₅`. -/
 theorem binInd_ap_mean : ∃ C₅ X₀ : ℝ, 0 < C₅ ∧ ∀ X : ℝ, X₀ ≤ X → ∀ Y : ℝ,
     X ^ ((1 : ℝ) / 101) ≤ Y → ∀ I : Finset ℕ, (∀ p ∈ I, p.Prime ∧ Y < p) →

@@ -206,7 +206,7 @@ def cylWords (U : Set ℝ) (n : ℕ) : Set (List ℕ) :=
 
 /-- The union of those cylinders, restricted to the irrationals (where the CF dynamics is
 genuine; the rationals are `γ`-null).  Restricting makes the family exactly monotone in `n`. -/
-def cylBody (U : Set ℝ) (n : ℕ) : Set ℝ :=
+noncomputable def cylBody (U : Set ℝ) (n : ℕ) : Set ℝ :=
   (⋃ v ∈ cylWords U n, cfCylinder v) ∩ {x | Irrational x}
 
 lemma measurableSet_irrational : MeasurableSet {x : ℝ | Irrational x} := by
@@ -425,7 +425,10 @@ trace on `(0,1)`, which carries all of `γ`. -/
 theorem ergodic_gaussMap : Ergodic gaussMap gaussMeasure where
   toMeasurePreserving := measurePreserving_gaussMap
   toPreErgodic := by
-    constructor
+    -- v4.36 port: `PreErgodic` now quantifies over null-measurable, a.e.-invariant sets; reduce to
+    -- the strictly invariant measurable sets the proof below handles.
+    refine PreErgodic.of_preimage_eq_of_measurable measurable_gaussMap
+      measurePreserving_gaussMap.quasiMeasurePreserving ?_
     intro s hs hinv
     have hA : MeasurableSet (s ∩ Ioo (0:ℝ) 1) := hs.inter measurableSet_Ioo
     have hAinv : GaussInvariant (s ∩ Ioo (0:ℝ) 1) := by
@@ -437,7 +440,7 @@ theorem ergodic_gaussMap : Ergodic gaussMap gaussMeasure where
       · rintro ⟨hxs, _⟩; exact ⟨hpre.1 hxs, hx⟩
     have hval : gaussMeasure (s ∩ Ioo (0:ℝ) 1) = gaussMeasure s := by
       rw [Set.inter_comm, gaussMeasure_inter_Ioo hs]
-    rw [Filter.eventuallyConst_set']
+    rw [Filter.EventuallyEmptyOrUniv, Filter.eventuallyConst_set']
     rcases gaussMeasure_eq_zero_or_one_of_invariant hA Set.inter_subset_right hAinv with h | h
     · exact Or.inl (MeasureTheory.ae_eq_empty.2 (hval ▸ h))
     · refine Or.inr (MeasureTheory.ae_eq_univ.2 ?_)

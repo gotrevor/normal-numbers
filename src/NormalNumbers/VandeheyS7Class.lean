@@ -44,7 +44,8 @@ namespace MapState
 /-! ## The fixed cluster sets -/
 
 /-- The pullback of a `κ`-thickened target under a FIXED state `t`. -/
-def clusterSet (t : MapState) (w : List ℕ) (κ : ℝ) : Set ℝ :=
+-- v4.36 port: `noncomputable` (the new compiler rejects this Set-valued def through `mob`).
+noncomputable def clusterSet (t : MapState) (w : List ℕ) (κ : ℝ) : Set ℝ :=
   t.mob ⁻¹' (Metric.cthickening κ (cfCylinder w ∩ Set.Ioo (0:ℝ) 1)) ∩ Set.Ioo (0:ℝ) 1
 
 /-- **Step 1 of the decomposition.**  A run state entrywise within `ρ` of `t` has its `j = 0`

@@ -54,7 +54,7 @@ theorem norm_prod_sub_prod_le {ι : Type*} (s : Finset ι) (a b : ι → ℂ)
     have hax : ‖a x‖ ≤ 1 := ha x (Finset.mem_insert_self _ _)
     have hBt : ‖∏ i ∈ t, b i‖ ≤ 1 := by
       rw [Complex.norm_prod]
-      exact Finset.prod_le_one (fun i _ => norm_nonneg _)
+      exact Finset.prod_le_one₀ (fun i _ => norm_nonneg _)
         (fun i hi => hb i (Finset.mem_insert_of_mem hi))
     have ihd : ‖∏ i ∈ t, a i - ∏ i ∈ t, b i‖ ≤ ∑ i ∈ t, ‖a i - b i‖ :=
       ih (fun i hi => ha i (Finset.mem_insert_of_mem hi))
@@ -295,7 +295,7 @@ theorem model_phase_norm_le {ι : Type*} [Fintype ι] (p : ι → ℕ) (hinj : F
   calc ‖∏ i, (1 + A / (p i : ℂ))‖
       = ∏ i, ‖1 + A / (p i : ℂ)‖ := Complex.norm_prod _ _
     _ ≤ ∏ i, Real.exp ((A / (p i : ℂ)).re + ‖A / (p i : ℂ)‖ ^ 2 / 2) :=
-        Finset.prod_le_prod (fun i _ => norm_nonneg _) (fun i _ => norm_one_add_le_exp _)
+        Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) (fun i _ => norm_one_add_le_exp _)
     _ = Real.exp (∑ i, ((A / (p i : ℂ)).re + ‖A / (p i : ℂ)‖ ^ 2 / 2)) := (Real.exp_sum _ _).symm
     _ ≤ Real.exp (2 * (k : ℝ) + -∑ i, (1 : ℝ) / (p i : ℝ)) := by
         refine Real.exp_le_exp.mpr ?_

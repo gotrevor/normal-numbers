@@ -228,7 +228,7 @@ theorem norm_sampleAvg_prod_ee_le (X P₀ a : ℕ) (hP₀ : 0 < P₀) (ha : a < 
     have hTs : T ⊆ s := Finset.mem_powerset.1 hT
     have hR1' : (1 : ℝ) ≤ R := by exact_mod_cast hR1
     calc (∏ p ∈ T, (p : ℝ)) ≤ ∏ _p ∈ T, (R : ℝ) :=
-          Finset.prod_le_prod (fun p _ => Nat.cast_nonneg _)
+          Finset.prod_le_prod₀ (fun p _ => Nat.cast_nonneg _)
             (fun p hp => by exact_mod_cast hR p (hTs hp))
       _ = (R : ℝ) ^ T.card := Finset.prod_const _
       _ ≤ (R : ℝ) ^ M := pow_le_pow_right₀ hR1' hTM
@@ -322,7 +322,7 @@ theorem norm_sampleAvg_prod_ee_le (X P₀ a : ℕ) (hP₀ : 0 < P₀) (ha : a < 
     have hμle : ∀ p ∈ s, ‖μ p‖ ≤ 1 - 4 * θ p / p := fun p hp =>
       (L p).norm_resMean_ee_theta_le (hpos p hp) (hθ p hp)
     calc ∏ p ∈ s, ‖μ p‖ ≤ ∏ p ∈ s, (1 - 4 * θ p / p) :=
-          Finset.prod_le_prod (fun p _ => norm_nonneg _) hμle
+          Finset.prod_le_prod₀ (fun p _ => norm_nonneg _) hμle
       _ ≤ Real.exp (-∑ p ∈ s, 4 * θ p / p) := by
           refine prod_one_sub_le_exp_neg_sum s _ (fun p hp => ?_) (fun p hp => ?_)
           · have : (0 : ℝ) < p := by exact_mod_cast hpos p hp

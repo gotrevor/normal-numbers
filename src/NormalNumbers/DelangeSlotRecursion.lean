@@ -197,7 +197,7 @@ lemma gronwall {r d q : ℕ → ℝ} {N₀ : ℕ}
   | base => simp
   | succ N hN ih =>
     have hP1 : (1:ℝ) ≤ ∏ n ∈ Ico N₀ N, q n :=
-      Finset.one_le_prod fun n hn => hq n (mem_Ico.1 hn).1
+      Finset.one_le_prod₀ fun n hn => hq n (mem_Ico.1 hn).1
     have hP0 : (0:ℝ) ≤ ∏ n ∈ Ico N₀ N, q n := le_trans zero_le_one hP1
     have hqN : 1 ≤ q N := hq N hN
     have hdN : 0 ≤ d N := hd N hN
@@ -230,7 +230,7 @@ lemma prod_bound {β : ℝ} (hβ : 0 ≤ β) {N₀ N : ℕ} (h3 : 3 ≤ N₀) (h
     positivity
   have hle : ∀ n ∈ Ico N₀ N, 1 + β / (((n : ℝ) + 1) * Real.log n)
       ≤ Real.exp (β / (((n : ℝ) + 1) * Real.log n)) := fun n _ => by rw [add_comm]; exact Real.add_one_le_exp _
-  refine le_trans (Finset.prod_le_prod hterm hle) ?_
+  refine le_trans (Finset.prod_le_prod₀ hterm hle) ?_
   rw [← Real.exp_sum]
   refine Real.exp_le_exp.2 ?_
   have hdom : ∀ n ∈ Ico N₀ N, β / (((n : ℝ) + 1) * Real.log n) ≤ β * (1 / ((n : ℝ) * Real.log n)) := by
@@ -446,7 +446,7 @@ theorem recursion_tendsto_zero {z : ℂ} (hz : ‖z‖ = 1) (hz1 : z.re < 1) (C 
   have hD0 : 0 ≤ ∑ n ∈ Ico M N, d n :=
     Finset.sum_nonneg fun n hn => hdge n (mem_Ico.1 hn).1
   have hP0 : (0:ℝ) ≤ ∏ n ∈ Ico M N, q n :=
-    le_trans zero_le_one (Finset.one_le_prod fun n hn => hqge n (mem_Ico.1 hn).1)
+    le_trans zero_le_one (Finset.one_le_prod₀ fun n hn => hqge n (mem_Ico.1 hn).1)
   have hy0 : 0 ≤ y := by
     have hcx : c₂ ≤ x := by
       rw [hx, hc₂]

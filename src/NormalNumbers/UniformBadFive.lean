@@ -72,7 +72,7 @@ theorem L5_spec {b n : ℕ} (hb : 2 ≤ b) :
       _ ≤ b ^ (n + 5) := Nat.pow_le_pow_right (by omega) (by omega)
   set c := Nat.clog 2 (3 * b ^ (n + 5)) with hc
   have h1 : 3 * b ^ (n + 5) ≤ 2 ^ c := Nat.le_pow_clog (by norm_num) _
-  have h2 : 2 ^ c.pred < 3 * b ^ (n + 5) := Nat.pow_pred_clog_lt_self (by norm_num) (by omega)
+  have h2 : 2 ^ c.pred < 3 * b ^ (n + 5) := Nat.pow_pred_clog_lt_self 2 (by omega)
   have hc2 : 2 ≤ c := by
     by_contra h
     have : 2 ^ c ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -369,7 +369,7 @@ theorem prod_g5_ge : ∀ d j : ℕ, ((F5 d : ℚ) : ℝ) ≤ ∏ i ∈ Finset.Ic
     · rw [Nat.div_eq_of_lt hd, Nat.mod_eq_of_lt hd, pow_zero, one_mul]
       calc (33 / 20 : ℝ) ^ d = ∏ _i ∈ Finset.Ico j (j + d), (33 / 20 : ℝ) := by
             rw [Finset.prod_const, Nat.card_Ico]; congr 1; omega
-        _ ≤ _ := Finset.prod_le_prod (fun _ _ => by norm_num) fun i _ => g5_ge i
+        _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => by norm_num) fun i _ => g5_ge i
     · have h := ih (d - 3) (by omega) (j + 3)
       rw [F5_cast, show j + 3 + (d - 3) = j + d by omega] at h
       rw [← Finset.prod_Ico_consecutive _ (show j ≤ j + 3 by omega) (show j + 3 ≤ j + d by omega)]

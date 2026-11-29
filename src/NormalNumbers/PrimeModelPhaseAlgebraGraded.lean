@@ -136,7 +136,7 @@ theorem model_phase_norm_le_graded {ι : Type*} [Fintype ι] [DecidableEq ι]
       = ∏ i, ‖1 + prefixA z (dsee i) / (p i : ℂ)‖ := Complex.norm_prod _ _
     _ ≤ ∏ i, Real.exp ((prefixA z (dsee i) / (p i : ℂ)).re
           + ‖prefixA z (dsee i) / (p i : ℂ)‖ ^ 2 / 2) :=
-        Finset.prod_le_prod (fun i _ => norm_nonneg _) (fun i _ => norm_one_add_le_exp _)
+        Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) (fun i _ => norm_one_add_le_exp _)
     _ = Real.exp (∑ i, ((prefixA z (dsee i) / (p i : ℂ)).re
           + ‖prefixA z (dsee i) / (p i : ℂ)‖ ^ 2 / 2)) := (Real.exp_sum _ _).symm
     _ ≤ Real.exp (2 * (k : ℝ) + -∑ i ∈ G, (1 : ℝ) / (p i : ℝ)) := by

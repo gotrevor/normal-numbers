@@ -387,11 +387,9 @@ theorem exists_joint_prime_candidates_rescaled_with_injectivity
     have : k ^ 4 ≤ k ^ 12 := Nat.pow_le_pow_right (by omega) (by norm_num)
     omega
   have hk3 : 1 ≤ k ^ 3 := Nat.one_le_pow _ _ (by omega)
+  -- v4.36 port: `N` is read off `hcount` (see `JointLambertPrimeSelection`).
   have hfinal := count_lower_bound (B := jointB c k r q p) (X := 2 ^ (4 * k ^ 12))
-    (k := k ^ 3)
-    (N := ((range (2 ^ (4 * k ^ 12) + 1)).filter
-      (fun z => z.Prime ∧ z % jointB c k r q p = u % jointB c k r q p)).card)
-    hk3 hB1 hBX (rescaled_pow_eq k) hcount
+    (k := k ^ 3) hk3 hB1 hBX (rescaled_pow_eq k) hcount
   have hcast : ((k ^ 3 : ℕ) : ℝ) ^ 4 = (k : ℝ) ^ 12 := by push_cast; ring
   rw [hcast] at hfinal
   refine ⟨k, q, p, R, u, hkK, hkr, hqdata.2.1, hqdata.2.2, hqdata.1, ?_, ?_, hR0, hRA, hu1, huB,

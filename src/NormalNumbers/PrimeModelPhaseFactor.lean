@@ -280,12 +280,12 @@ noncomputable def residuePhase (k : ℕ) (h : ℤ) (r : ℕ) : ℂ :=
 private lemma norm_prod_ite_zPhase_le (k : ℕ) (h : ℤ) (P : Fin k → Prop) [DecidablePred P] :
     ‖∏ j : Fin k, if P j then zPhase h k j else 1‖ ≤ 1 := by
   rw [norm_prod]
-  refine Finset.prod_le_one (fun i _ => norm_nonneg _) fun i _ => ?_
+  refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) fun i _ => ?_
   by_cases hi : P i <;> simp [hi]
 
 lemma norm_residuePhase_le (k : ℕ) (h : ℤ) (r : ℕ) : ‖residuePhase S k h r‖ ≤ 1 := by
   rw [residuePhase, norm_prod]
-  refine Finset.prod_le_one (fun i _ => norm_nonneg _) fun p _ => ?_
+  refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) fun p _ => ?_
   exact norm_prod_ite_zPhase_le k h _
 
 /-- The state factor: `∏_{p ∈ P} localPhase (state p)`. -/
@@ -296,7 +296,7 @@ noncomputable def statePhase (k y : ℕ) (h : ℤ)
 lemma norm_statePhase_le (k y : ℕ) (h : ℤ) (s : {q // q ∈ midPrimes S k y} → Option (Fin k)) :
     ‖statePhase S k y h s‖ ≤ 1 := by
   rw [statePhase, norm_prod]
-  refine Finset.prod_le_one (fun i _ => norm_nonneg _) fun i _ => ?_
+  refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) fun i _ => ?_
   cases hsi : s i with
   | none => simp [localPhase]
   | some t => simp [localPhase]

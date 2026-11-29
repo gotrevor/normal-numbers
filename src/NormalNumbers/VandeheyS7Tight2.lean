@@ -220,7 +220,7 @@ theorem imageTight_of_isCFNormal {y : ℝ} (hy : Irrational y) (hmem : y ∈ Set
     have hcyl : Tendsto (fun p : ℕ =>
         ∑ a ∈ Finset.Icc 1 n, blockCount (cfCylinder [a]) p y / (p:ℝ)) atTop
         (nhds (∑ a ∈ Finset.Icc 1 n, (gaussMeasure (cfCylinder [a])).toReal)) := by
-      refine tendsto_finset_sum _ fun a ha => ?_
+      refine tendsto_finsetSum _ fun a ha => ?_
       refine blockCount_freq_of_isCFNormal horb h [a] (by simp) ?_
       intro b hb
       have hb' : b = a := by simpa using hb

@@ -93,7 +93,7 @@ theorem addCharTail_of_weylLambertTwist {b : ℕ} (hb : 2 ≤ b) (H : WeylLamber
   intro P Q j h hQ hj0 hjQ
   have := H P Q j h hQ hj0 hjQ
   refine this.congr fun N => ?_
-  congr 1
+  refine congrArg (· / _) ?_
   exact Finset.sum_congr rfl fun n _ => by rw [ee_tailLarge_eq_ee_orbit hb P n h]
 
 /-- **`ConjC3` from a single Weyl-type statement about the explicit constants `L_P`.** -/

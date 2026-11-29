@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import Mathlib
+import NormalNumbers.UniformPMF
 
 /-!
 # Derandomization by conditional expectations
@@ -46,7 +47,7 @@ def pre (e : ℕ → Bool) (n : ℕ) : List Bool := (List.range n).map e
 
 /-- Fair coins. -/
 noncomputable def coins : MeasureTheory.Measure (ℕ → Bool) :=
-  MeasureTheory.Measure.infinitePi (fun _ : ℕ => (PMF.uniformOfFintype Bool).toMeasure)
+  MeasureTheory.Measure.infinitePi (fun _ : ℕ => (uniformPMF Bool).toMeasure)
 
 /-- **Mass of a prefix event** equals the exact count. -/
 theorem mem_allStrings (n : ℕ) (s : List Bool) : s ∈ allStrings n ↔ s.length = n := by
@@ -97,10 +98,10 @@ theorem coins_cyl (s : List Bool) :
     ext ω; exact pre_eq_iff ω s rfl
   rw [this, coins]
   have h := MeasureTheory.Measure.infinitePi_pi
-    (μ := fun _ : ℕ => (PMF.uniformOfFintype Bool).toMeasure) (s := Finset.range s.length)
+    (μ := fun _ : ℕ => (uniformPMF Bool).toMeasure) (s := Finset.range s.length)
     (t := fun i => {s.getD i false}) (fun _ _ => MeasurableSet.of_discrete)
   rw [h]
-  simp [PMF.uniformOfFintype_apply]
+  simp [uniformPMF_apply]
 
 theorem coins_pre (P : List Bool → Bool) (n : ℕ) :
     (coins {ω | P (pre ω n) = true}).toReal = (cnt P n [] : ℝ) / 2 ^ n := by
@@ -122,7 +123,7 @@ theorem coins_pre (P : List Bool → Bool) (n : ℕ) :
       · rw [show {ω : ℕ → Bool | pre ω n = s} = Set.pi (Finset.range n : Set ℕ)
           (fun i => {s.getD i false}) by ext ω; exact pre_eq_iff ω s hl]
         exact MeasurableSet.pi (Set.to_countable _) fun _ _ => MeasurableSet.of_discrete
-      · convert MeasurableSet.empty
+      · convert MeasurableSet.empty using 1
         ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
         intro h; exact hl (h ▸ length_pre ω n)
     · simp [hP]

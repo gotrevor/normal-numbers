@@ -667,7 +667,7 @@ theorem sum_nonStrad_phaseCount_div_tendsto (b r L : ℕ) (hb : 2 ≤ b) (hr : 1
           (fun q => List.ofFn (fun i : Fin L => digitOf b y (r * q + s + i)) = w)).card : ℝ) / N)
       Filter.atTop (nhds (∑ _s ∈ (Finset.range r).filter (fun s => s + L ≤ r),
         ((b : ℝ) ^ L)⁻¹ * (r : ℝ)⁻¹)) := by
-  apply tendsto_finset_sum
+  apply tendsto_finsetSum
   intro s hs
   have hsL : s + L ≤ r := (Finset.mem_filter.mp hs).2
   exact phaseWindowFreq_div_N_tendsto b r L s hb hr hsL y hy w hwlen hwlt hsn
@@ -679,7 +679,7 @@ theorem sum_strad_phaseOccCount_div_tendsto (r L : ℕ) (hr : 1 ≤ r) :
     Filter.Tendsto (fun N : ℕ => ∑ s ∈ (Finset.range r).filter (fun s => r < s + L),
         (phaseOccCount r L s N : ℝ) / N)
       Filter.atTop (nhds (∑ _s ∈ (Finset.range r).filter (fun s => r < s + L), (r : ℝ)⁻¹)) := by
-  apply tendsto_finset_sum
+  apply tendsto_finsetSum
   intro s _
   exact phaseOccCount_div_tendsto r L s hr
 

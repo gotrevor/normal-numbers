@@ -23,6 +23,7 @@ import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.Algebra.Order.Field.Power
 import Mathlib.RingTheory.Int.Basic
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # The 3-adic linear form in two logarithms: interpolation-determinant ingredients (P3)
@@ -64,7 +65,7 @@ theorem dvd_det_mul {n ι R : Type*} [Fintype n] [DecidableEq n] [Fintype ι] [D
   set v : ι → n → R := fun μ j => P' j μ
   have hrow : (P * Q)ᵀ = fun x => ∑ μ, (Q μ x * p ^ w μ) • v μ := by
     ext x j
-    simp only [transpose_apply, mul_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, v, hP']
+    simp only [transpose_apply, Matrix.mul_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, v, hP']
     exact Finset.sum_congr rfl fun μ _ => by ring
   rw [← det_transpose, hrow]
   change p ^ m ∣ detRowAlternating (fun x => ∑ μ, (Q μ x * p ^ w μ) • v μ)
@@ -257,7 +258,7 @@ theorem dvd_det_interp_gen {R : Type*} [CommRing R] (φ : ℕ → ℕ → ℤ)
       rw [pow_mul, show w ^ (l.2 : ℕ) = 1 + Y l.2 by simp [Y], one_add_pow_eq_sum _ (hsS x)]
     rw [← Fin.sum_univ_eq_sum_range (fun n => ((s x).choose n : R) * Y l.2 ^ n)] at ew
     simp_rw [← Fin.sum_univ_eq_sum_range (fun i => (c _ _ i : R) * ((z x).choose i : R))] at ez
-    rw [of_apply, ez, ew, mul_apply, Fintype.sum_prod_type]
+    rw [of_apply, ez, ew, Matrix.mul_apply, Fintype.sum_prod_type]
     simp only [P, Q, of_apply]
     simp_rw [sum_mul, mul_sum]
     rw [sum_comm]
@@ -531,7 +532,7 @@ theorem det_mul_eq_sum {n ι R : Type*} [Fintype n] [DecidableEq n] [Fintype ι]
     (P * Q).det = ∑ f : n → ι, (∏ x, Q (f x) x) * (P.submatrix id f).det := by
   have hrow : (P * Q)ᵀ = fun x => ∑ μ, Q μ x • fun j => P j μ := by
     ext x j
-    simp only [transpose_apply, mul_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [transpose_apply, Matrix.mul_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     exact Finset.sum_congr rfl fun μ _ => by ring
   rw [← det_transpose, hrow]
   change detRowAlternating (fun x => ∑ μ, Q μ x • fun j => P j μ) = _
@@ -630,9 +631,9 @@ theorem two_three_indep (u v : ℤ) (h : (2 : ℚ) ^ u * (3 : ℚ) ^ v = 1) : u 
   have a : padicValRat 2 (2 : ℚ) = 1 := by simpa using padicValRat.self (p := 2) (by norm_num)
   have b : padicValRat 3 (3 : ℚ) = 1 := by simpa using padicValRat.self (p := 3) (by norm_num)
   have c : padicValRat 2 (3 : ℚ) = 0 := by
-    rw [show (3 : ℚ) = ((3 : ℕ) : ℚ) by norm_num, padicValRat.of_nat]; simp
+    rw [show (3 : ℚ) = ((3 : ℕ) : ℚ) by norm_num, NormalNumbers.padicValRat.of_nat]; simp
   have d : padicValRat 3 (2 : ℚ) = 0 := by
-    rw [show (2 : ℚ) = ((2 : ℕ) : ℚ) by norm_num, padicValRat.of_nat]; simp
+    rw [show (2 : ℚ) = ((2 : ℕ) : ℚ) by norm_num, NormalNumbers.padicValRat.of_nat]; simp
   simp [a, b, c, d] at h2 h3
   exact ⟨h2, h3⟩
 
@@ -1020,16 +1021,16 @@ theorem le_of_three_pow_dvd_pow_sub_one (t n g : ℕ) (ht : 2 ≤ t) (ht1 : 3 �
   have hpos : t ^ n - 1 ≠ 0 := by
     have : 2 ≤ t ^ n := le_trans ht (Nat.le_self_pow (by omega) t)
     omega
-  have hv := (padicValNat_dvd_iff_le hpos).1 h
-  have hlte := padicValNat.pow_sub_pow (p := 3) (x := t) (y := 1) (by decide) (by omega) ht1
+  have hv := (NormalNumbers.padicValNat_dvd_iff_le hpos).1 h
+  have hlte := NormalNumbers.padicValNat.pow_sub_pow (p := 3) (x := t) (y := 1) (by decide) (by omega) ht1
     (by intro h3; have := Nat.dvd_sub h3 ht1; rw [Nat.sub_sub_self (by omega)] at this
         norm_num at this) (n := n) (by omega)
   rw [one_pow] at hlte
   have h1 : padicValNat 3 (t - 1) ≤ Nat.log 3 t := by
     refine Nat.le_log_of_pow_le (by norm_num) ?_
-    exact (Nat.le_of_dvd (by omega) pow_padicValNat_dvd).trans (by omega)
+    exact (Nat.le_of_dvd (by omega) NormalNumbers.pow_padicValNat_dvd).trans (by omega)
   have h2 : padicValNat 3 n ≤ Nat.log 3 n :=
-    Nat.le_log_of_pow_le (by norm_num) (Nat.le_of_dvd (by omega) pow_padicValNat_dvd)
+    Nat.le_log_of_pow_le (by norm_num) (Nat.le_of_dvd (by omega) NormalNumbers.pow_padicValNat_dvd)
   omega
 
 
@@ -1037,10 +1038,10 @@ theorem le_of_three_pow_dvd_pow_sub_one (t n g : ℕ) (ht : 2 ≤ t) (ht1 : 3 �
 /-- `v_p(b) ≤ log₂|b|`. -/
 theorem padicValRat_int_le_log (p : ℕ) [Fact p.Prime] (b : ℤ) (hb : b ≠ 0) :
     padicValRat p (b : ℚ) ≤ Nat.log 2 b.natAbs := by
-  rw [padicValRat.of_int, padicValInt]
+  rw [padicValRat.of_int, padicValInt, ← Nat.padicValNat_def]
   have hp2 := (Fact.out : p.Prime).two_le
   have : p ^ padicValNat p b.natAbs ≤ b.natAbs :=
-    Nat.le_of_dvd (by omega) pow_padicValNat_dvd
+    Nat.le_of_dvd (by omega) NormalNumbers.pow_padicValNat_dvd
   have : 2 ^ padicValNat p b.natAbs ≤ b.natAbs :=
     le_trans (Nat.pow_le_pow_left hp2 _) this
   exact_mod_cast Nat.le_log_of_pow_le (by norm_num) this
@@ -1062,9 +1063,9 @@ theorem small_relation (t : ℕ) (ht : 2 ≤ t) (a b : ℤ) (ha : a ≠ 0) (hb :
   have ht' : (t : ℚ) ≠ 0 := by exact_mod_cast (by omega : t ≠ 0)
   set e := padicValNat p t
   set f := padicValRat p β
-  have he1 : 1 ≤ e := one_le_padicValNat_of_dvd (by omega) (Nat.minFac_dvd t)
+  have he1 : 1 ≤ e := NormalNumbers.one_le_padicValNat_of_dvd (by omega) (Nat.minFac_dvd t)
   have he2 : e ≤ Nat.log 2 t := by
-    have : p ^ e ≤ t := Nat.le_of_dvd (by omega) pow_padicValNat_dvd
+    have : p ^ e ≤ t := Nat.le_of_dvd (by omega) NormalNumbers.pow_padicValNat_dvd
     exact Nat.le_log_of_pow_le (by norm_num) (le_trans (Nat.pow_le_pow_left hp.two_le _) this)
   have hf : |f| ≤ Nat.log 2 a.natAbs + Nat.log 2 b.natAbs := by
     have hfd : f = padicValRat p (b : ℚ) - padicValRat p (a : ℚ) := padicValRat.div hb' ha'
@@ -1077,7 +1078,7 @@ theorem small_relation (t : ℕ) (ht : 2 ≤ t) (a b : ℤ) (ha : a ≠ 0) (hb :
     have := congrArg (padicValRat p) hrel
     rw [padicValRat.mul (zpow_ne_zero _ ht') (zpow_ne_zero _ hβ), padicValRat.zpow,
       padicValRat.zpow, padicValRat.one] at this
-    simpa [e, padicValRat.of_nat] using this
+    simpa [e, NormalNumbers.padicValRat.of_nat, ← Nat.padicValNat_def] using this
   have hv : v ≠ 0 := by
     rintro rfl
     apply huv; refine ⟨?_, rfl⟩

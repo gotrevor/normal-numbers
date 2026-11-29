@@ -116,7 +116,7 @@ lemma measurableSet_stateEq (δ : S → ℕ → S) (d : S) (n : ℕ) :
 
 /-- The state-refined horizon set: points of `(0,1)` whose first `n` digits drive `δ` from `d`
 to `s` and whose `n`-th iterate lands in `A`. -/
-def stateHorizonSet (δ : S → ℕ → S) (A : Set ℝ) (n : ℕ) (d s : S) : Set ℝ :=
+noncomputable def stateHorizonSet (δ : S → ℕ → S) (A : Set ℝ) (n : ℕ) (d s : S) : Set ℝ :=
   horizonSet A n ∩ {y : ℝ | runState δ d (cfWord y n) = s}
 
 lemma measurableSet_stateHorizonSet {A : Set ℝ} (hA : MeasurableSet A)

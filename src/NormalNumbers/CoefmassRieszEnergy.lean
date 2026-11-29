@@ -762,7 +762,7 @@ lemma riesz_tail_sum_le (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
               intro T hT
               have hTP := Finset.mem_powerset.mp hT
               have hprod : (1 : ℝ) ≤ ∏ p ∈ T, (p : ℝ) := by
-                apply Finset.one_le_prod
+                apply Finset.one_le_prod₀
                 intro p hp
                 exact_mod_cast (hP p (hTP hp)).one_lt.le
               have hx : 0 ≤ Real.log (∏ p ∈ T, (p : ℝ)) / K :=

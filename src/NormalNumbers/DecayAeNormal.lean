@@ -45,7 +45,7 @@ theorem ee_int_mul_fract (h : ℤ) (t : ℝ) : ee (h * Int.fract t) = ee (h * t)
 theorem fourierMean_orbit_two (x : ℝ) (h : ℤ) (N : ℕ) :
     fourierMean (orbit 2 x) h N = (∑ k ∈ Finset.range N, ee (h * 2 ^ k * x)) / N := by
   unfold fourierMean
-  congr 1
+  refine congrArg (· / _) ?_
   refine Finset.sum_congr rfl fun k _ => ?_
   have := ee_int_mul_fract h (x * 2 ^ k)
   unfold ee at this

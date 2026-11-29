@@ -228,7 +228,7 @@ theorem abs_vecMul_kronPow_le {m n : Type*} [Fintype m] [Fintype n] (M : Matrix 
     _ = Q * ∑ a : Fin K → m, |kronPow K M a c| := by rw [Finset.mul_sum]
     _ = Q * ∏ i, ∑ b, |M b (c i)| := by rw [colSum_kronPow]
     _ ≤ Q * ∏ _i : Fin K, B := by
-        refine mul_le_mul_of_nonneg_left (Finset.prod_le_prod ?_ ?_) hQ
+        refine mul_le_mul_of_nonneg_left (Finset.prod_le_prod₀ ?_ ?_) hQ
         · exact fun i _ => Finset.sum_nonneg fun b _ => abs_nonneg _
         · exact fun i _ => hB (c i)
     _ = B ^ K * Q := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]; ring

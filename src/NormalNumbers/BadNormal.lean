@@ -245,7 +245,7 @@ theorem measurable_cfCoin' : Measurable cfCoin := by
     have h : Measurable fun v : Fin n → Bool =>
         (((cfVal (bWord (List.ofFn v))) : ℚ) : ℝ) := measurable_of_countable _
     have h2 : Measurable fun ω : ℕ → Bool => fun i : Fin n => ω i :=
-      measurable_pi_lambda _ fun i => measurable_pi_apply _
+      Measurable.of_eval fun i => measurable_pi_apply _
     convert h.comp h2 using 2 with ω
     simp only [Function.comp, conv, pre]
     congr 3

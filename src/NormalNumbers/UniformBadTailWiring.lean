@@ -84,6 +84,8 @@ theorem coreDeletionRecurrence449 : CoreDeletionRecurrence449 := by
         (coreWeight_nonneg _)
       rwa [show 6 * m + 6 = 6 * (m + 1) by ring] at this
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; `norm_num` recurses deeper.
+set_option maxRecDepth 4000 in
 theorem survives_zero : survives 0 0 := by
   refine ⟨⟨by norm_num, fun n m h1 h2 => by omega, fun n A hn => absurd hn ?_⟩, rfl⟩
   have := δ3_bounds.2

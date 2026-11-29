@@ -190,7 +190,7 @@ theorem exists_primrec_floor (q : ℤ[X]) {y : ℝ} (hy : 0 ≤ y)
     have := hmono.le_iff_le hdI hyI
     rw [hroot] at this
     rw [← this]
-    tauto
+    exact ⟨fun h => h.elim (fun h => absurd h hdL) And.right, fun h => Or.inr ⟨hdR, h⟩⟩
   · constructor
     · rintro (h | ⟨h, _⟩) <;> contradiction
     · intro h; exact absurd (by linarith : d ≤ (a + 1) / 2 ^ k) hdR

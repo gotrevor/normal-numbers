@@ -11,6 +11,8 @@ import NormalNumbers.DecayAeNormal
 import NormalNumbers.Derandomize
 import NormalNumbers.ComputableNormalB
 import Mathlib.NumberTheory.Transcendental.Lindemann.AnalyticalPart
+import NormalNumbers.UniformPMF
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Levin's rate in base 2, normal in every odd base
@@ -882,7 +884,7 @@ theorem measurePreserving_flipAt (k : ℕ) : MeasurePreserving (flipAt k) coinMe
     fun i => measurable_of_countable _
   have hf : flipAt k = fun ω i => (if i = k then (fun b : Bool => !b) else id) (ω i) :=
     funext (flipAt_eq k)
-  refine ⟨by rw [hf]; exact measurable_pi_lambda _ fun i => (hm i).comp (measurable_pi_apply i), ?_⟩
+  refine ⟨by rw [hf]; exact Measurable.of_eval fun i => (hm i).comp (measurable_pi_apply i), ?_⟩
   rw [hf]
   unfold coinMeasure
   rw [Measure.infinitePi_map_pi _ hm]
@@ -893,7 +895,7 @@ theorem measurePreserving_flipAt (k : ℕ) : MeasurePreserving (flipAt k) coinMe
     rw [Measure.map_apply (measurable_of_countable _) hA]
     classical
     rw [PMF.toMeasure_apply_fintype, PMF.toMeasure_apply_fintype]
-    simp [Set.indicator, PMF.uniformOfFintype_apply, Fintype.card_bool]
+    simp [Set.indicator, uniformPMF_apply, Fintype.card_bool]
     by_cases h1 : true ∈ A <;> by_cases h2 : false ∈ A <;> simp [h1, h2, add_comm]
   · exact Measure.map_id
 
@@ -1098,7 +1100,7 @@ theorem rieszTail_le_one (S : Set ℕ) (a : ℕ) (t : ℝ) : rieszTail S a t ≤
 
 theorem rieszTail_neg (S : Set ℕ) (a : ℕ) (t : ℝ) : rieszTail S a (-t) = rieszTail S a t := by
   unfold rieszTail
-  congr 1; funext M
+  refine congrArg iInf (funext fun M => ?_)
   refine Finset.prod_congr rfl fun k _ => ?_
   rw [show Real.pi * -t / 2 ^ (k - a) = -(Real.pi * t / 2 ^ (k - a)) by ring, Real.cos_neg]
 
@@ -1112,7 +1114,7 @@ theorem rieszTail_shift (S : Set ℕ) (a m : ℕ) :
     rieszTail S 0 ((2 : ℝ) ^ a * m) = rieszTail S a m := by
   classical
   unfold rieszTail
-  congr 1; funext M
+  refine congrArg iInf (funext fun M => ?_)
   rw [← Finset.prod_filter_mul_prod_filter_not _ (· ≤ a)]
   have h1 : ∏ k ∈ ((Finset.Ioc 0 M).filter (· ∈ S)).filter (· ≤ a),
       |Real.cos (Real.pi * ((2 : ℝ) ^ a * m) / 2 ^ (k - 0))| = 1 := by
@@ -1448,7 +1450,7 @@ theorem summable_inv_mul_log_rpow {p : ℝ} (hp : 1 < p) :
 theorem fourierMean_orbit (r : ℕ) (x : ℝ) (h : ℤ) (N : ℕ) :
     fourierMean (orbit r x) h N = (∑ k ∈ Finset.range N, ee (h * (r : ℝ) ^ k * x)) / N := by
   unfold fourierMean
-  congr 1
+  refine congrArg (· / _) ?_
   refine Finset.sum_congr rfl fun k _ => ?_
   have := ee_int_mul_fract h (x * (r : ℝ) ^ k)
   unfold ee at this
@@ -2038,9 +2040,9 @@ theorem prob_mean_dev_cheb {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [
         rw [Real.norm_of_nonneg (by positivity)]
         exact pow_le_one₀ (norm_nonneg _) (hAb n ω))
   have hZi : Integrable (fun ω => SB * ∑ n ∈ F, B n * ‖A n ω‖ ^ 2) μ :=
-    (integrable_finset_sum _ fun n _ => (hAi n).const_mul _).const_mul _
+    (integrable_finsetSum _ fun n _ => (hAi n).const_mul _).const_mul _
   have hEZ : ∫ ω, SB * ∑ n ∈ F, B n * ‖A n ω‖ ^ 2 ∂μ ≤ (∑' n, B n) ^ 2 * M := by
-    rw [integral_const_mul, integral_finset_sum _ fun n _ => (hAi n).const_mul _]
+    rw [integral_const_mul, integral_finsetSum _ fun n _ => (hAi n).const_mul _]
     have h1 : ∑ n ∈ F, ∫ ω, B n * ‖A n ω‖ ^ 2 ∂μ ≤ SB * M := by
       rw [hSB, Finset.sum_mul]
       refine Finset.sum_le_sum fun n hn => ?_
@@ -2293,7 +2295,8 @@ theorem prob_visit_short (hL5 : Literature.BLDLemma5) {S : Set ℕ} {ρ : ℝ} (
       have : (n.natAbs : ℤ) ≤ ((s ^ 2 : ℕ) : ℤ) := by exact_mod_cast hnH
       rw [Int.natCast_natAbs] at this; push_cast at this; exact this) N hN
     refine le_trans (le_of_eq ?_) (h1.trans h2)
-    congr 1; ext ω; congr 3
+    refine MeasureTheory.integral_congr_ae (MeasureTheory.ae_of_all _ fun ω => ?_)
+    refine congrArg (fun z : ℂ => ‖z / (N : ℂ)‖ ^ 2) ?_
     refine Finset.sum_congr rfl fun k _ => by ring_nf
   have hdev := visit_dev_cheb coinMeasure r (fun ω => α + bldPoint S ω)
     ((measurable_bldPoint S).const_add α) a c ρ' ρ' ha hac hc hlen (by positivity)
@@ -3391,7 +3394,7 @@ theorem pos_of_sum_pos {f : ℕ → ℕ} {n : ℕ} (h : 0 < ((List.range n).map 
   exact ⟨k, Finset.mem_range.1 hk, hpos⟩
 
 /-- The union of deviation events covering a failing octave. -/
-def coverO (α : ℝ) (s m r : ℕ) : Set (ℕ → Bool) :=
+noncomputable def coverO (α : ℝ) (s m r : ℕ) : Set (ℕ → Bool) :=
   if 1 ≤ m ∧ 3 ≤ r ∧ r % 2 = 1 then
     devSet α r 0 (1 / (r : ℝ) ^ Lf s) (m * 2 ^ s + Lf s) (1 / (32 * (Lf s : ℝ))) ∪
     devSet α r (1 - 1 / (r : ℝ) ^ Lf s) 1 (m * 2 ^ s + Lf s) (1 / (32 * (Lf s : ℝ))) ∪
@@ -3780,6 +3783,8 @@ theorem eventually_cert {j : ℕ} (hj : 1 ≤ j) (M : ℕ) :
 theorem exp_div_pow (j : ℕ) : Real.exp ((j : ℝ) / 100) ^ 100 = Real.exp j := by
   rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; elaboration recurses deeper.
+set_option maxRecDepth 4000 in
 theorem mem_expSet_iff (k : ℕ) : k ∈ expSet ↔ 2 ≤ k ∧ ∃ j < 100 * k,
     ((k - 1 : ℕ) : ℝ) ^ 100 < Real.exp ((j + 1 : ℕ) : ℝ) ∧
       Real.exp ((j + 1 : ℕ) : ℝ) < (k : ℝ) ^ 100 := by
@@ -3882,6 +3887,8 @@ theorem exists_certP (k : ℕ) : ∃ n, CertP k n := by
   intro i hi
   rw [if_pos (hn.1 j hj i hi).2]
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; elaboration recurses deeper.
+set_option maxRecDepth 4000 in
 theorem VP_iff {k n : ℕ} (h : CertP k n) : VP k n ↔ k ∈ expSet := by
   have hn : 1 ≤ n := h.1
   rw [mem_expSet_iff]
@@ -3989,10 +3996,12 @@ for some `n` (`Real.exp_bound`); search for the first `n` settling all `≤ 200k
 theorem computable_membS : Computable membS := by
   have hfind : Computable fun k => Nat.find (exists_certP k) :=
     Computable.find (P := CertP) primrecPred_CertP.computablePred exists_certP
-  have hV : Computable fun k => decide (VP k (Nat.find (exists_certP k))) :=
-    (primrecPred_VP.computablePred.decide (p := fun x : ℕ × ℕ => VP x.1 x.2)).comp
-      (Computable.pair Computable.id hfind)
-  refine hV.of_eq fun k => ?_
+  -- v4.36 port: compose without restating the composite's type.  `decide` is now a projection
+  -- of the `Decidable` structure, and matching the restated type made `whnf` evaluate `cntV`.
+  have h1 : Computable fun x : ℕ × ℕ => decide (VP x.1 x.2) :=
+    primrecPred_VP.computablePred.decide
+  refine (h1.comp (Computable.pair Computable.id hfind)).of_eq fun k => ?_
+  dsimp only
   unfold membS
   have := VP_iff (Nat.find_spec (exists_certP k))
   simp only [decide_eq_decide]

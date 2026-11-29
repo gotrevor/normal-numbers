@@ -7,6 +7,7 @@ import NormalNumbers.Stoneham
 import NormalNumbers.ReciprocalNormal
 import NormalNumbers.StonehamSixFailure
 import NormalNumbers.EquidistTransfer
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Sums of Stoneham constants

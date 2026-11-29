@@ -93,7 +93,7 @@ lemma continuous_torusChar {r : ℕ} (q : Fin r → ℤ) : Continuous (torusChar
 lemma norm_torusChar_le {r : ℕ} (q : Fin r → ℤ) (y : Torus r) : ‖torusChar q y‖ ≤ 1 := by
   unfold torusChar
   rw [norm_prod]
-  refine Finset.prod_le_one (fun _ _ => norm_nonneg _) (fun ν _ => ?_)
+  refine Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) (fun ν _ => ?_)
   rw [fourier_apply]
   exact (Circle.norm_coe _).le
 

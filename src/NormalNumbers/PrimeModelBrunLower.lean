@@ -755,7 +755,7 @@ lemma esymm_le_exp_div (W : Finset ℕ) (g : ℕ → ℝ) (hg : ∀ p ∈ W, 0 �
     exact Finset.sum_congr rfl fun E _ => by simp
   rw [hadd]
   calc ∏ p ∈ W, (x * g p + 1) ≤ ∏ p ∈ W, Real.exp (x * g p) := by
-        refine Finset.prod_le_prod (fun p hp => by have := hg p hp; positivity) ?_
+        refine Finset.prod_le_prod₀ (fun p hp => by have := hg p hp; positivity) ?_
         intro p _
         exact Real.add_one_le_exp _
     _ = Real.exp (x * ∑ p ∈ W, g p) := by
@@ -904,7 +904,7 @@ lemma dim_sum_le {U : Finset ℕ} {g : ℕ → ℝ} {y : ℕ} {K : ℝ} {k : ℕ
   have h1 : Real.exp (∑ p ∈ U.filter (fun p : ℕ => tcut k y l < (p : ℝ)), g p)
       ≤ ∏ p ∈ U.filter (fun p : ℕ => tcut k y l < (p : ℝ)), (1 - g p)⁻¹ := by
     rw [Real.exp_sum]
-    refine Finset.prod_le_prod (fun p _ => (Real.exp_pos _).le) ?_
+    refine Finset.prod_le_prod₀ (fun p _ => (Real.exp_pos _).le) ?_
     intro p hp
     have hp' : p ∈ U := (Finset.mem_filter.1 hp).1
     have hpos : 0 < 1 - g p := by have := hg1 p hp'; linarith
@@ -998,7 +998,7 @@ lemma firstFail_struct {k : ℕ} {s : ℝ} {y : ℕ} {U F : Finset ℕ}
 private lemma one_le_prod_of {s : Finset ℕ} {f : ℕ → ℝ} (h : ∀ i ∈ s, 1 ≤ f i) :
     1 ≤ ∏ i ∈ s, f i := by
   calc (1 : ℝ) = ∏ _i ∈ s, (1 : ℝ) := Finset.prod_const_one.symm
-    _ ≤ ∏ i ∈ s, f i := Finset.prod_le_prod (fun i _ => zero_le_one) h
+    _ ≤ ∏ i ∈ s, f i := Finset.prod_le_prod₀ (fun i _ => zero_le_one) h
 
 private lemma prod_le_prod_subset {s t : Finset ℕ} {f : ℕ → ℝ} (hst : s ⊆ t)
     (h1 : ∀ i ∈ t, 1 ≤ f i) (h0 : ∀ i ∈ s, 0 ≤ f i) : ∏ i ∈ s, f i ≤ ∏ i ∈ t, f i := by

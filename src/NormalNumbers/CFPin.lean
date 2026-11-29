@@ -58,7 +58,7 @@ lemma integrableOn_gaussDensityReal {B : Set ℝ}
     IntegrableOn gaussDensityReal B volume := by
   have hlog : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
   have hcont : ContinuousOn gaussDensityReal (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.inv₀
+    apply ContinuousOn.inv₀ (f := fun y : ℝ => (1 + y) * Real.log 2)
     · exact ((continuous_const.add continuous_id).mul continuous_const).continuousOn
     · intro y hy
       have hy0 := hy.1
@@ -109,7 +109,7 @@ lemma integral_mix_kernel {y : ℝ} (hy : y ∈ Set.Ioo (0 : ℝ) 1) :
     exact h3
   have hcont : ContinuousOn (fun s : ℝ => ((1 + s * y) ^ 2)⁻¹)
       (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.inv₀
+    refine ContinuousOn.inv₀ (f := fun s : ℝ => (1 + s * y) ^ 2) ?_ ?_
     · exact (((continuous_const.add (continuous_id.mul continuous_const))).pow
         2).continuousOn
     · intro s hs
@@ -144,7 +144,7 @@ lemma integral_mix_weight :
     rw [heq] at h2
     exact h2
   have hcont : ContinuousOn gaussDensityReal (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.inv₀
+    apply ContinuousOn.inv₀ (f := fun y : ℝ => (1 + y) * Real.log 2)
     · exact ((continuous_const.add continuous_id).mul continuous_const).continuousOn
     · intro y hy
       have := hy.1
@@ -171,10 +171,13 @@ lemma integral_gaussDensityReal_eq_mix {B : Set ℝ} (hB : MeasurableSet B)
   set f : ℝ → ℝ → ℝ :=
     fun s y => (Real.log 2)⁻¹ * ((1 + s * y) ^ 2)⁻¹ with hf
   have hmeas : Measurable (Function.uncurry f) := by
-    apply Measurable.const_mul
-    apply Measurable.inv
-    apply Measurable.pow_const
-    exact measurable_const.add (measurable_fst.mul measurable_snd)
+    -- v4.36 port: state the uncurried function explicitly; `apply` unfolded the real power.
+    have hu : Function.uncurry f =
+        fun x : ℝ × ℝ => (Real.log 2)⁻¹ * ((1 + x.1 * x.2) ^ 2)⁻¹ := rfl
+    rw [hu]
+    have h1 : Measurable fun x : ℝ × ℝ => 1 + x.1 * x.2 :=
+      measurable_const.add (measurable_fst.mul measurable_snd)
+    exact ((h1.pow_const 2).inv).const_mul _
   have hintf : Integrable (Function.uncurry f)
       ((volume.restrict (Set.Ioo (0 : ℝ) 1)).prod (volume.restrict B)) := by
     have : IsFiniteMeasure (volume.restrict (Set.Ioo (0 : ℝ) 1)) :=
@@ -273,7 +276,7 @@ theorem abs_horizonIntegral_sub_gauss {A : Set ℝ} (hA : MeasurableSet A)
   have hwint : IntegrableOn gaussDensityReal (Set.Ioo (0 : ℝ) 1) volume :=
     integrableOn_gaussDensityReal (le_refl _)
   have hcontw : ContinuousOn gaussDensityReal (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.inv₀
+    apply ContinuousOn.inv₀ (f := fun y : ℝ => (1 + y) * Real.log 2)
     · exact ((continuous_const.add continuous_id).mul continuous_const).continuousOn
     · intro y hy
       have := hy.1

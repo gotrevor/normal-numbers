@@ -421,7 +421,7 @@ lemma blockCount_Ico {y : ℝ} (horb : ∀ k : ℕ, gaussMap^[k] y ∈ Ioo (0:�
   by_cases h1 : x ∈ Ico c d
   · rw [Set.indicator_of_mem h1,
       Set.indicator_of_mem (show x ∈ Ioo (0:ℝ) d from ⟨hx.1, h1.2⟩),
-      Set.indicator_of_notMem (fun h => absurd h1.1 (not_le.2 h.2))]
+      Set.indicator_of_notMem (fun (h : x ∈ Ioo (0:ℝ) c) => absurd h1.1 (not_le.2 h.2))]
     simp
   · rw [Set.indicator_of_notMem h1]
     by_cases h2 : x ∈ Ioo (0:ℝ) d
@@ -740,7 +740,7 @@ lemma tendsto_sum_blockCount_branch {y : ℝ} (horb : ∀ k : ℕ, gaussMap^[k] 
         ∑ k ∈ Finset.Icc 1 K, blockCount (Ico (1/((k:ℝ)+b)) (1/((k:ℝ)+a))) p y / p)
       (orbitUF : Filter ℕ)
       (nhds (∑ k ∈ Finset.Icc 1 K, (limCDF y (1/((k:ℝ)+a)) - limCDF y (1/((k:ℝ)+b))))) := by
-  refine tendsto_finset_sum _ fun k hk => ?_
+  refine tendsto_finsetSum _ fun k hk => ?_
   have hk1 : 1 ≤ k := (Finset.mem_Icc.1 hk).1
   have hkR : (1:ℝ) ≤ (k:ℝ) := by exact_mod_cast hk1
   have hkb : (0:ℝ) < (k:ℝ) + b := by linarith

@@ -466,7 +466,7 @@ needed. -/
 
 /-- The **Khinchin log-tail bad zone** of a brick `I_w`: points whose
 orbit's `n`-step log-tail mass past cutoff `K` exceeds `η·n`. -/
-def logBadZone (w : List ℕ) (n K : ℕ) (η : ℝ) : Set ℝ :=
+noncomputable def logBadZone (w : List ℕ) (n K : ℕ) (η : ℝ) : Set ℝ :=
   cfCylinder w ∩ (gaussMap^[w.length]) ⁻¹'
     {x ∈ Set.Ioo (0 : ℝ) 1 | η * n < logBirkhoffSum K n x}
 

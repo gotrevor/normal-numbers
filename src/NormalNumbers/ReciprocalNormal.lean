@@ -53,7 +53,8 @@ theorem inv_bakerBanaji_hyp :
     ∃ U : Set ℝ, IsOpen U ∧ Set.Icc (1 / 2 : ℝ) 1 ⊆ U ∧ ContDiffOn ℝ 2 (fun t : ℝ => 1 / t) U ∧
       ∀ t ∈ Set.Icc (1 / 2 : ℝ) 1, deriv (deriv fun t : ℝ => 1 / t) t ≠ 0 := by
   have hf : (fun t : ℝ => 1 / t) = fun t => t⁻¹ := funext fun t => one_div t
-  refine ⟨Set.Ioi 0, isOpen_Ioi, fun t ht => lt_of_lt_of_le (by norm_num) ht.1, ?_, ?_⟩
+  refine ⟨Set.Ioi 0, isOpen_Ioi,
+    fun t ht => show t ∈ Set.Ioi 0 from lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1 / 2) ht.1, ?_, ?_⟩
   · intro x hx
     rw [hf]
     exact (contDiffAt_inv ℝ (ne_of_gt (Set.mem_Ioi.1 hx))).contDiffWithinAt
@@ -398,7 +399,7 @@ theorem sparse_engine_inputs (b : ℕ) (hb : 2 ≤ b) :
       ∀ ω D, A (pre ω D) ≤ 1 / ySparse b ω ∧ 1 / ySparse b ω ≤ A (pre ω D) + (1 / 2 : ℝ) ^ D := by
   refine ⟨?_, PsiSp b, Asp b, primrec_PsiSp b, PsiSp_eq b, fun p => by unfold Asp; positivity, ?_⟩
   · simp only [one_div]
-    refine Measurable.inv ?_
+    refine Measurable.inv (f := fun ω => ySparse b ω) ?_
     unfold ySparse realOfDigits
     refine Measurable.tsum fun i => Measurable.div_const ?_ _
     refine Measurable.comp (measurable_of_countable (fun n : ℕ => (n : ℝ))) ?_

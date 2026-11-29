@@ -10,6 +10,7 @@ import Mathlib.Topology.Instances.CantorSet
 import Mathlib.NumberTheory.Transcendental.Liouville.Basic
 import NormalNumbers.SchedDerandomize
 import NormalNumbers.SqrtFloor
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Bugeaud 10.37: a Liouville number in the middle-third Cantor set, normal to base 2
@@ -463,7 +464,7 @@ English proof.  `2 ≡ −1 (mod 3)` has order `2` mod `3`; by lifting the expon
 order of `2` is `2·3^M = φ(3^{M+1})`.  This is exactly what fails for `3` (`3` is not a unit). -/
 theorem orderOf_two_zmod_three_pow (M : ℕ) :
     orderOf (2 : ZMod (3 ^ (M + 1))) = 2 * 3 ^ M := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by positivity)
+  apply orderOf_eq_of_pow_and_pow_div_prime
   · rw [two_pow_eq_one_iff, pow_mul, show (2:ℕ)^2 = 4 by norm_num,
       three_pow_dvd_iff _ _ (by positivity), padicValNat.prime_pow]
     omega
@@ -700,7 +701,7 @@ theorem Hf_nonneg (free : ℕ → Bool) (v k : ℕ) (u : ℝ) : 0 ≤ Hf free v 
   Finset.prod_nonneg fun _ _ => abs_nonneg _
 
 theorem Hf_le_one (free : ℕ → Bool) (v k : ℕ) (u : ℝ) : Hf free v k u ≤ 1 :=
-  Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+  Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
 
 theorem Hf_periodic (free : ℕ → Bool) (v k : ℕ) (u : ℝ) (s : ℤ) :
     Hf free v k (u + 3 ^ k * s) = Hf free v k u := by
@@ -913,7 +914,7 @@ theorem Bf_nonneg (free : ℕ → Bool) (M : ℕ) (ξ : ℝ) : 0 ≤ Bf free M �
   Finset.prod_nonneg fun _ _ => abs_nonneg _
 
 theorem Bf_le_one (free : ℕ → Bool) (M : ℕ) (ξ : ℝ) : Bf free M ξ ≤ 1 :=
-  Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+  Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
 
 theorem Bf_neg (free : ℕ → Bool) (M : ℕ) (ξ : ℝ) : Bf free M (-ξ) = Bf free M ξ := by
   unfold Bf
@@ -928,7 +929,7 @@ theorem Bf_le_Hf (free : ℕ → Bool) (v k : ℕ) (u : ℝ) :
   rw [← Finset.prod_sdiff hsub]
   have h1 : ∏ p ∈ (Finset.range (v + k)).filter (fun p => free p = true) \ posSet free v k,
       |Real.cos (2 * Real.pi * (3 ^ v * u) / 3 ^ (p + 1))| ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
   have h2 : 0 ≤ ∏ p ∈ posSet free v k, |Real.cos (2 * Real.pi * (3 ^ v * u) / 3 ^ (p + 1))| :=
     Finset.prod_nonneg fun _ _ => abs_nonneg _
   nlinarith
@@ -1242,7 +1243,7 @@ theorem sum_pow_changes (c : ℤ) (hc : c ≠ 0) (M : ℕ) (P : Finset ℕ)
   -- c = 3^v c'
   obtain ⟨v, m, hm, hcm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (Int.natAbs_ne_zero.2 hc) 3 (by norm_num)
   have hv : padicValInt 3 c = v := by
-    rw [padicValInt, hcm, padicValNat.mul (by positivity) (by rintro rfl; simp at hm),
+    rw [padicValInt, ← Nat.padicValNat_def, hcm, padicValNat.mul (by positivity) (by rintro rfl; simp at hm),
       padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm, add_zero]
   rw [hv] at hlo
   set c' : ℤ := c.sign * m

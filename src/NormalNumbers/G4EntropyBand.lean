@@ -123,6 +123,9 @@ theorem band_gap (i : ℕ) :
 
 /-! ### The band-gap inequality in the form the count consumes -/
 
+-- v4.36 port: the `constructorNameAsVariable` linter now times out here (it does not inherit the
+-- declaration's heartbeat budget); the linter has no bearing on the checked proof.
+set_option linter.constructorNameAsVariable false in
 set_option maxHeartbeats 1000000 in
 /-- `12·gridDm(K_{i+1})·X(K_i) + 4·P₀_{i+1} ≤ X(K_{i+1})`. -/
 theorem band_gap_strong (i : ℕ) :

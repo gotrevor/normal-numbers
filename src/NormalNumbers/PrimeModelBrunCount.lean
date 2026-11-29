@@ -106,7 +106,7 @@ theorem brun_remainder_le_square {h : ℕ} {U : Finset ℕ}
       have : (h : ℝ) ^ E.card = ∏ _p ∈ E, (h : ℝ) := by rw [Finset.prod_const]
       rw [this]
       push_cast
-      refine Finset.prod_le_prod (fun p _ => by positivity) ?_
+      refine Finset.prod_le_prod₀ (fun p _ => by positivity) ?_
       intro p hp
       exact_mod_cast le_of_lt (hU p (hEU hp)).2
     have hpow0 : (0 : ℝ) ≤ (h : ℝ) ^ E.card := by positivity

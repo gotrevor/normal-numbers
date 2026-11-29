@@ -5,6 +5,7 @@ Authors: Trevor Morris
 -/
 import NormalNumbers.StonehamPairsArithmetic
 import Mathlib.RingTheory.Polynomial.Resultant.Basic
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Resultant control for periodic Stoneham polar tails

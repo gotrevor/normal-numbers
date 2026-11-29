@@ -310,6 +310,9 @@ theorem elliottLogCorrelation_eq_window_sum (f₁ f₂ : ℕ → ℂ) (a : ℕ) 
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   simp only [pairObservable, harmonicWeight, Complex.real_smul, mul_assoc]
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible in non-`module` files, so the
+-- elaborator's `whnf` calls cost more here; proof text unchanged.
+set_option maxHeartbeats 800000 in
 /-- **Leaf 1 of the crux, PROVED.**  The `a`-dilated, two-function, natural-shift rung.
 
 Assembly (the MRT choreography of `NormalNumbers.ElliottTwistedGraph.shiftCMLogElliott`, with the
@@ -525,6 +528,9 @@ theorem dilatedNatShiftCMLogElliott : DilatedNatShiftCMLogElliott := by
         add_le_add (mul_le_mul_of_nonneg_left hMhi hη.le) herror
     _ = ε * Real.log W := by rw [hηdef]; ring
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible in non-`module` files, so the
+-- elaborator's `whnf` calls cost more here; proof text unchanged.
+set_option maxHeartbeats 800000 in
 /-- **Leaf 2 of the crux, PROVED.**  The mirrored orientation of `dilatedNatShiftCMLogElliott`:
 non-pretentiousness now sits on the function at the **larger** shift.
 

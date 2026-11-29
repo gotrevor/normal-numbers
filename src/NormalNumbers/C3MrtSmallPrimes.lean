@@ -138,7 +138,7 @@ noncomputable def smallWeight (b P Q j : ℕ) (hh : ℤ) (D : ℕ) (n : ℕ) : �
 theorem norm_smallWeight_le_one (b P Q j : ℕ) (hh : ℤ) (D n : ℕ) :
     ‖smallWeight b P Q j hh D n‖ ≤ 1 := by
   rw [smallWeight, norm_mul, norm_ee_real, one_mul, norm_prod]
-  refine Finset.prod_le_one (fun i _ => norm_nonneg _) (fun i _ => ?_)
+  refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) (fun i _ => ?_)
   rw [norm_pow, RCLike.norm_conj, depthRoot, norm_ee_real, one_pow]
 
 theorem smallWeight_periodic (b P Q j : ℕ) (hh : ℤ) (D : ℕ) (n : ℕ) :

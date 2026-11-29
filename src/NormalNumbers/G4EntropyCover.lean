@@ -75,7 +75,7 @@ def boxUnion (𝓑 : Finset (Fin fr.H → ℝ)) (h : ℝ) : Set (Fin fr.H → Un
   ⋃ b ∈ 𝓑, jointBox fr b h
 
 /-- `E = A·X + θ − γ` for an arbitrary set `X` of atom vectors. -/
-def imageOfSet (X : Set (Fin fr.H → UnitAddCircle)) : Set (Torus fr.r) :=
+noncomputable def imageOfSet (X : Set (Fin fr.H → UnitAddCircle)) : Set (Torus fr.r) :=
   (fun x => mulVecT fr.A x + fr.θ - fr.γ) '' X
 
 lemma jointBox_isCompact (b : Fin fr.H → ℝ) (h : ℝ) : IsCompact (jointBox fr b h) :=

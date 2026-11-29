@@ -85,12 +85,13 @@ lemma setIntegral_tailDensity_one {t : ℝ} (ht : 0 ≤ t) :
     have heq : ((1 + t) * (1 + t * y) - (1 + t) * y * t) / (1 + t * y) ^ 2 =
         tailDensity t y := by
       rw [tailDensity]
-      congr 1
+      refine congrArg (· / _) ?_
       ring
     rw [heq] at h3
     exact h3
   have hcont : ContinuousOn (tailDensity t) (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.div continuousOn_const
+    apply ContinuousOn.div (f := fun _ : ℝ => 1 + t) (g := fun y : ℝ => (1 + t * y) ^ 2)
+      continuousOn_const
     · exact ((continuous_const.add
         (continuous_const.mul continuous_id)).pow 2).continuousOn
     · intro y hy
@@ -276,7 +277,7 @@ theorem gaussMeasure_cylinder_mixing (v : List ℕ) (hpos : ∀ a ∈ v, 1 ≤ a
     rfl
   -- continuity ingredients
   have hcontw : ContinuousOn gaussDensityReal (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.inv₀
+    apply ContinuousOn.inv₀ (f := fun y : ℝ => (1 + y) * Real.log 2)
     · exact ((continuous_const.add continuous_id).mul continuous_const).continuousOn
     · intro y hy
       have := hy.1

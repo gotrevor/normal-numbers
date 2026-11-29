@@ -60,7 +60,7 @@ theorem cfFreq_finset_sum {x : ℝ} (hx : IsCFNormal x) (S : Finset (List ℕ))
     intro u hu
     obtain ⟨hne, hpos⟩ := hS u hu
     exact hx u hne hpos
-  have hsum := tendsto_finset_sum S hterm
+  have hsum := tendsto_finsetSum S hterm
   refine hsum.congr fun p => ?_
   rw [Finset.sum_div]
 

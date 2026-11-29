@@ -276,7 +276,7 @@ instance : Countable ℤ[X] :=
 
 /-- `Ioi 0` is an open neighbourhood of the window. -/
 theorem window_sub_Ioi : Set.Icc (1 / 2 : ℝ) 1 ⊆ Set.Ioi 0 :=
-  fun t ht => lt_of_lt_of_le (by norm_num) ht.1
+  fun t ht => show t ∈ Set.Ioi 0 from lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1 / 2) ht.1
 
 /-- **Almost every quarter-Cantor `y` has `y^{1/k} ∈ Ω_k`.**  Wiring proved: BB's analytic
 corollary for each `G_p`, then a countable intersection over `p ∈ ℤ[X]`. -/
@@ -1955,7 +1955,7 @@ theorem bakerBanajiAnalyticQuarterCantor_of_general (h : BakerBanajiAnalytic) :
       conv_lhs => rw [CantorSelfSimilar.coinMeasure_eq]
       simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
       ring
-  have h := hBB (coinMeasure.map cantorReal) (Measure.isProbabilityMeasure_map hmc.aemeasurable)
+  have h := hBB (coinMeasure.map cantorReal) inferInstance
     hss F U hU hsub hF hF''
   exact ae_of_ae_map hmc.aemeasurable h
 

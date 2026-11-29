@@ -177,7 +177,7 @@ theorem abs_lamMain_le_one (s : Finset ι) (B : ι → Finset α) (r : ι → �
     |lamMain s B r E| ≤ 1 := by
   rw [lamMain, abs_prod]
   calc ∏ i ∈ s, |coefU (r i) (E ∩ B i)| ≤ ∏ _i ∈ s, (1:ℤ) :=
-        Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => coefU_abs_le _ _)
+        Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => coefU_abs_le _ _)
     _ = 1 := by simp
 
 theorem abs_lamDef_le_one (s : Finset ι) (B : ι → Finset α) (r : ι → ℕ) (i₀ : ι)
@@ -185,7 +185,7 @@ theorem abs_lamDef_le_one (s : Finset ι) (B : ι → Finset α) (r : ι → ℕ
   rw [lamDef, abs_mul, abs_prod]
   have h1 : ∏ i ∈ s.erase i₀, |coefU (r i) (E ∩ B i)| ≤ 1 := by
     calc ∏ i ∈ s.erase i₀, |coefU (r i) (E ∩ B i)| ≤ ∏ _i ∈ s.erase i₀, (1:ℤ) :=
-          Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => coefU_abs_le _ _)
+          Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => coefU_abs_le _ _)
       _ = 1 := by simp
   have h2 : (0:ℤ) ≤ ∏ i ∈ s.erase i₀, |coefU (r i) (E ∩ B i)| :=
     Finset.prod_nonneg fun i _ => abs_nonneg _

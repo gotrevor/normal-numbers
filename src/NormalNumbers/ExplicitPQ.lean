@@ -164,7 +164,7 @@ theorem wronsk_const (p q : ℚ[X]) (hq : q ≠ 0)
     by_contra hall
     push Not at hall
     exact hq (eq_zero_of_infinite_isRoot q (by
-      convert Set.infinite_univ (α := ℚ); ext x; simp [hall x]))
+      convert Set.infinite_univ (α := ℚ) using 1; ext x; simp [hall x]))
   refine ⟨p.eval x0 / q.eval x0, ?_⟩
   set r := p - C (p.eval x0 / q.eval x0) * q with hr
   have hr' : derivative r * q = r * derivative q := by
@@ -271,7 +271,7 @@ theorem exists_isBranch (Q : ℤ[X]) (hQ : 0 < Q.natDegree) : ∃ u : ℕ, IsBra
   have hinj : Function.Injective (Int.castRingHom ℝ) := Int.cast_injective
   by_cases hd : 0 < p.degree
   · obtain ⟨B, hB⟩ := Filter.eventually_atTop.1
-      ((Polynomial.abs_tendsto_atTop p hd).eventually_ge_atTop 1)
+      ((Polynomial.abs_tendsto_atTop (P := p) hd).eventually_ge_atTop 1)
     refine ⟨⌈B⌉₊, fun x hx => ?_⟩
     rw [hev]; exact hB x ((Nat.le_ceil B).trans hx)
   · push Not at hd
@@ -499,7 +499,7 @@ theorem analyticOnNhd_GP {Q : ℤ[X]} {u : ℕ} (hu : IsBranch Q u) :
 /-! Calculus of `G_P`: `G_P' = c P'(x)/Q'(x)`, `G_P'' = c² W_P(x)/Q'(x)³`, `x = Xf y`. -/
 
 /-- The open set of `y` with `a + c y ∈ Q((u, ∞))`. -/
-def Vset (Q : ℤ[X]) (u : ℕ) : Set ℝ :=
+noncomputable def Vset (Q : ℤ[X]) (u : ℕ) : Set ℝ :=
   (fun y : ℝ => (aQ Q u : ℝ) + (cQ Q u : ℝ) * y) ⁻¹' ((fun x : ℝ => aeval x Q) '' Set.Ioi (u : ℝ))
 
 /-- `x(y) = Q⁻¹(a + c y)`. -/

@@ -139,7 +139,8 @@ theorem legendre_log_two_form_height_sharp (n : ℕ) :
     intro k _
     apply IntervalIntegrable.const_mul
     apply ContinuousOn.intervalIntegrable
-    apply ContinuousOn.div (by fun_prop) (by fun_prop)
+    apply ContinuousOn.div (f := fun y : ℝ => y ^ k) (g := fun y : ℝ => 1 + y)
+        (by fun_prop) (by fun_prop)
     exact fun y hy => ne_of_gt (hpos y hy)
   have hΛ : (∫ y in (0 : ℝ)..1, eval y (shiftedLegendre n) / (1 + y))
       = ∑ k ∈ Finset.range (n + 1),
@@ -225,7 +226,8 @@ theorem legendre_remainder_neg_one_upper_sharp (n : ℕ) :
       ≤ (429 / 2500 : ℝ) ^ n := by
   set F : ℝ → ℝ := fun y => (y ^ n * (1 - y) ^ n) / (1 + y) ^ (n + 1) with hF
   have hcont : ContinuousOn F (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.div (by fun_prop) (by fun_prop)
+    apply ContinuousOn.div (f := fun y : ℝ => y ^ n * (1 - y) ^ n) (g := fun y : ℝ => (1 + y) ^ (n + 1))
+        (by fun_prop) (by fun_prop)
     intro y hy
     have : (0 : ℝ) < 1 + y := by linarith [hy.1]
     positivity
@@ -269,7 +271,8 @@ theorem legendre_remainder_neg_one_lower_sharp (n : ℕ) :
       ≤ ∫ y in (0 : ℝ)..1, (y ^ n * (1 - y) ^ n) / (1 + y) ^ (n + 1) := by
   set F : ℝ → ℝ := fun y => (y ^ n * (1 - y) ^ n) / (1 + y) ^ (n + 1) with hF
   have hcont : ContinuousOn F (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.div (by fun_prop) (by fun_prop)
+    apply ContinuousOn.div (f := fun y : ℝ => y ^ n * (1 - y) ^ n) (g := fun y : ℝ => (1 + y) ^ (n + 1))
+        (by fun_prop) (by fun_prop)
     intro y hy
     have : (0 : ℝ) < 1 + y := by linarith [hy.1]
     positivity
@@ -542,6 +545,8 @@ private lemma sharp_smallness : ∀ᶠ n : ℕ in atTop,
       _ = (1 / 2 : ℝ) ^ 8 := by norm_num
   exact le_of_pow_le_pow_left₀ (by norm_num) (by norm_num) h8
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the numeral powers recurse deeper.
+set_option maxRecDepth 4000 in
 /-- Eventual inequality (2), sharpened: twice the height `H = 6^ℓ·lcm(ℓ)` is
 at most `2^{9n}` at `ℓ = 15n/8 + 1`.  Certificate: `24¹⁵ < 2⁷²`. -/
 private lemma sharp_height_small : ∀ᶠ n : ℕ in atTop,
@@ -607,6 +612,8 @@ private lemma sharp_height_small : ∀ᶠ n : ℕ in atTop,
           ring
   exact le_of_pow_le_pow_left₀ (by norm_num) (by positivity) h8
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the numeral powers recurse deeper.
+set_option maxRecDepth 4000 in
 /-- Eventual inequality (3), sharpened (zero case): `H·2^{−9n}` is at most
 `2ⁿ` times the lower bound — the `6^ℓ` height cancels against the `(6/35)^ℓ`
 remainder base, leaving `50·35^ℓ ≤ 2^{10n}`.  Certificate: `35¹⁵ < 2⁸⁰`. -/

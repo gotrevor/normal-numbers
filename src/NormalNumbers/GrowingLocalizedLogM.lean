@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.GrowingLocalizedLogCost
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # N7: the honest `M(P)` for base 2

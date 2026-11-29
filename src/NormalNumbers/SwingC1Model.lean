@@ -382,7 +382,7 @@ theorem prod_tendsto_zero_of_norm_le (F : ℕ → ℂ) (hF1 : ∀ p : ℕ, 0 < p
     have hstep : ‖∏ p ∈ primesLe P, F p‖
         ≤ ∏ p ∈ primesLe P, Real.exp (v p) := by
       rw [norm_prod]
-      refine Finset.prod_le_prod (fun p _ => norm_nonneg _) (fun p hp => ?_)
+      refine Finset.prod_le_prod₀ (fun p _ => norm_nonneg _) (fun p hp => ?_)
       by_cases hpN : N ≤ p
       · have h1 : ‖F p‖ ≤ 1 - c / p := hN p hpN (prime_of_mem_primesLe hp)
         have h2 : 1 - c / (p : ℝ) ≤ Real.exp (-(c / p)) := by

@@ -378,7 +378,7 @@ theorem full_band_winCount_bounds (x : ℝ) (i : ℕ) (v : List ℕ) (hv : 0 < v
         (fun q => MatchesAt (fullDig x) v (fT i + (a * kk i + q)))).card
         = ((Finset.range (kk i - v.length + 1)).filter
           (fun q => OccursAt 2 x v (fnth i a + q))).card := by
-      congr 1
+      refine congrArg Finset.card ?_
       refine Finset.filter_congr fun q hq => ?_
       have hqfit : q + v.length ≤ kk i := by
         have := Finset.mem_range.1 hq

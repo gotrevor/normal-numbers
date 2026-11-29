@@ -6,6 +6,7 @@ Authors: Trevor Morris
 import NormalNumbers.StonehamPrimeClassSchedule
 import NormalNumbers.StonehamPairsDistinct
 import NormalNumbers.StonehamPairsResultant
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Power-denominator preparation for one prime Stoneham class
@@ -737,7 +738,7 @@ theorem isNormal_primeClassCombination_int_nonzero
       (∑ n ∈ range N, ePhase ((h : ℝ) * orbit b x n)) / (N : ℂ) := by
     funext N
     rw [fourierMean]
-    congr 1
+    refine congrArg (· / _) ?_
     apply sum_congr rfl
     intro n hn
     rw [ePhase]
@@ -747,7 +748,7 @@ theorem isNormal_primeClassCombination_int_nonzero
   rw [heq]
   convert hmean using 1
   funext N
-  congr 1
+  refine congrArg (· / _) ?_
   apply sum_congr rfl
   intro n hn
   rw [StonehamSumsNormal.ePhase_orbit]

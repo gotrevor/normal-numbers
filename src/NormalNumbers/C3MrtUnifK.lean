@@ -1573,7 +1573,7 @@ theorem norm_depthAvg_dvd_le {b : ℕ} (hb : 0 < b) (P Q j : ℕ) (h' : ℤ) {v 
   have hstep1 : depthAvg b P Q j ((b : ℤ) ^ v * h') D N
       = (∑ n ∈ range N, T n * F (n + v)) / N := by
     rw [depthAvg]
-    congr 1
+    refine congrArg (· / _) ?_
     refine Finset.sum_congr rfl fun n _ => ?_
     rw [hT, hF]
     simp only
@@ -1601,7 +1601,7 @@ theorem norm_depthAvg_dvd_le {b : ℕ} (hb : 0 < b) (P Q j : ℕ) (h' : ℤ) {v 
       have e1' : (∑ m ∈ range (N + v), g m)
           = (∑ i ∈ range v, g i) + ∑ i ∈ range N, g (i + v) := by
         rw [e1]
-        congr 1
+        refine congrArg (_ + ·) ?_
         exact Finset.sum_congr rfl fun i _ => hshift i
       rw [e1'] at e2
       linear_combination e2

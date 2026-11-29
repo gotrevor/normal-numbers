@@ -180,7 +180,7 @@ theorem abs_blockMean_sub_le (s : ℕ → ℕ) (w : List ℕ) {N : ℕ} (hN : 0 
   rw [abs_mul]
   refine mul_le_of_le_one_left (abs_nonneg _) ?_
   rw [blockSign, abs_prod]
-  refine Finset.prod_le_one (fun i _ => abs_nonneg _) (fun i _ => ?_)
+  refine Finset.prod_le_one₀ (fun i _ => abs_nonneg _) (fun i _ => ?_)
   rw [abs_pow, abs_neg, abs_one, one_pow]
 
 /-! ## The criterion: vanishing parity correlations force normality -/
@@ -194,7 +194,7 @@ theorem tendsto_sum_abs_parityMean (s : ℕ → ℕ) (L : ℕ)
       atTop (𝓝 0) := by
   have : Tendsto (fun N => ∑ S ∈ (range L).powerset.erase ∅, |parityMean s S N|)
       atTop (𝓝 (∑ S ∈ (range L).powerset.erase ∅, (0 : ℝ))) := by
-    refine tendsto_finset_sum _ (fun S hS => ?_)
+    refine tendsto_finsetSum _ (fun S hS => ?_)
     have hne : S.Nonempty := by
       rcases Finset.eq_empty_or_nonempty S with rfl | hne
       · exact absurd rfl (Finset.ne_of_mem_erase hS)
@@ -258,8 +258,7 @@ theorem isNormalSequence_two_of_parityMean_tendsto (s : ℕ → ℕ) (hs : ∀ m
   have := hmain.add hdiff
   simp only [add_zero] at this
   convert this using 2 with N
-  · ring
-  · norm_num
+  all_goals first | ring | norm_num
 
 /-! ## The inverse transform: normality forces the parity correlations to vanish
 

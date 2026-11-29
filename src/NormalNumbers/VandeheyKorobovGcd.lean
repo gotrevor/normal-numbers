@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.VandeheyKorobovOrders
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # GCD structure in Vandehey's Korobov estimate
@@ -58,7 +59,7 @@ theorem gcd_pow_mul_sub_one_eq
       rw [hmbar, Nat.factorization_gcd hpowτ0 hm, Finsupp.inf_apply]
     have hmbarpadic : padicValNat p mbar =
         min (padicValNat p (b ^ τ - 1)) (padicValNat p m) := by
-      simpa only [Nat.factorization_def _ hp] using hmbarfac
+      simpa only [factorization_def_padic _ hp] using hmbarfac
     rw [Nat.factorization_gcd hpow0 hm, Nat.factorization_mul hmbar0
       (Nat.gcd_ne_zero_right hdiv0), Nat.factorization_gcd hi hdiv0,
       Finsupp.inf_apply, Finsupp.add_apply, Finsupp.inf_apply,
@@ -83,13 +84,13 @@ theorem gcd_pow_mul_sub_one_eq
         by_cases h4m : 4 ∣ m
         · have h4x : 4 ∣ b ^ τ - 1 := (hfour h4m).trans
             (hmbar.symm ▸ Nat.gcd_dvd_left _ _)
-          rw [pow_mul, Nat.factorization_def _ Nat.prime_two,
-            Nat.factorization_def _ Nat.prime_two,
-            Nat.factorization_def _ Nat.prime_two,
+          rw [pow_mul, factorization_def_padic _ Nat.prime_two,
+            factorization_def_padic _ Nat.prime_two,
+            factorization_def_padic _ Nat.prime_two,
             padicValNat_pow_sub_one_eq_add Nat.prime_two
               (Nat.one_lt_pow hτ.ne' (by omega)) hi hpx hpnbpow (fun _ => h4x)]
           rw [Finsupp.tsub_apply]
-          simp only [Nat.factorization_def _ Nat.prime_two]
+          simp only [factorization_def_padic _ Nat.prime_two]
           rw [hmbarpadic]
           exact min_add_eq_min_add_min_tsub _ _ _
         · have hmfac : m.factorization 2 = 1 := by
@@ -114,12 +115,12 @@ theorem gcd_pow_mul_sub_one_eq
               exact even_iff_two_dvd.mp (Nat.Odd.sub_odd hpodd hone))
           rw [hleft, hmbarfac2, Finsupp.tsub_apply, hmfac, hmbarfac2]
           simp
-      · rw [pow_mul, Nat.factorization_def _ hp, Nat.factorization_def _ hp,
-          Nat.factorization_def _ hp,
+      · rw [pow_mul, factorization_def_padic _ hp, factorization_def_padic _ hp,
+          factorization_def_padic _ hp,
           padicValNat_pow_sub_one_eq_add hp
             (Nat.one_lt_pow hτ.ne' (by omega)) hi hpx hpnbpow (fun h => (hp2 h).elim)]
         rw [Finsupp.tsub_apply]
-        simp only [Nat.factorization_def _ hp]
+        simp only [factorization_def_padic _ hp]
         rw [hmbarpadic]
         exact min_add_eq_min_add_min_tsub _ _ _
     · have hpmbar : ¬ p ∣ mbar := fun h => hpm (h.trans hmbar_dvd_m)

@@ -75,7 +75,11 @@ def Valid (M : ℕ) (w : List ℕ) : Prop :=
     List.ofFn (fun i : Fin w.length => C.chDigit m (σ i.castSucc) (σ i.succ)) ≠ w)
 
 instance (M : ℕ) (w : List ℕ) : Decidable (C.Valid M w) := by
-  unfold Valid; infer_instance
+  -- v4.36 port: synthesize the six conjuncts one at a time (the whole conjunction no longer
+  -- synthesizes in one search); same `instDecidableAnd` instance as before.
+  unfold Valid
+  refine @instDecidableAnd _ _ ?_ (@instDecidableAnd _ _ ?_ (@instDecidableAnd _ _ ?_
+    (@instDecidableAnd _ _ ?_ (@instDecidableAnd _ _ ?_ ?_)))) <;> infer_instance
 
 /-- A valid infinite path. -/
 def IsPath (σ : ℕ → Fin C.n) : Prop := ∀ i, σ (i + 1) ∈ C.next (σ i)

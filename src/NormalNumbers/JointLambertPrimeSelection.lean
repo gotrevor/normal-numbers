@@ -726,9 +726,9 @@ theorem exists_joint_prime_candidates (hagp : AGP) (hpis : PrimeIntervalSupply)
   have hcount := hAGPcount (jointB c k r q p) u hB1 hBrpow hcopuB hnoD
   have hinj := card_agp_le_card_candidates (B := jointB c k r q p) (u := u)
     (X := 2 ^ (4 * k ^ 4)) hB1 huB
+  -- v4.36 port: `N` is read off `hcount` rather than restated, so its `DecidablePred` instance
+  -- is the one `AGP` elaborated (restating it under `classical` made unification unfold both).
   have hfinal := count_lower_bound (B := jointB c k r q p) (X := 2 ^ (4 * k ^ 4)) (k := k)
-    (N := ((range (2 ^ (4 * k ^ 4) + 1)).filter
-      (fun z => z.Prime ∧ z % jointB c k r q p = u % jointB c k r q p)).card)
     hk1 hB1 hBX rfl hcount
   refine ⟨k, q, p, R, u, hkK, hkr, hqdata.2.1, hqdata.2.2, hqdata.1, ?_, hR0, hRA, hu1, huB,
     hRr, hAQB, humod, hcopuB, hres_r, hres_j, hkill, hsurv, htail, hQle, hBle, hBU, hQU, hRL,

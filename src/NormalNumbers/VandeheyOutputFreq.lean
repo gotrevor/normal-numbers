@@ -71,7 +71,7 @@ lemma cfWord_mem_allWords {y : ℝ} (hirr : Irrational y) (hy : y ∈ Set.Ioo (0
 lemma subset_allWordsEvent {m : ℕ} :
     {y : ℝ | Irrational y ∧ y ∈ Set.Ioo (0 : ℝ) 1} ⊆ allWordsEvent m := by
   rintro y ⟨hirr, hy⟩
-  refine (mem_familySetC_iff_cfWord (m := m) (fun w hw => hw.1) hy).mpr ?_
+  refine (mem_familySetC_iff_cfWord (𝒮 := allWords m) (m := m) (fun w hw => hw.1) hy).mpr ?_
   exact cfWord_mem_allWords hirr hy m
 
 /-- **The length-`m` partition is full.**  Almost every point has `m` genuine digits, so the

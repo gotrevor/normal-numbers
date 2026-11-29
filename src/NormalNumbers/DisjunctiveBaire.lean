@@ -36,7 +36,7 @@ open Filter Set
 /-- The open periodic lift of `(a, c)` through every iterate of the
 multiply-by-`b` map.  At depth `n`, the component indexed by `z : ℤ` is
 `((z+a)/b^n, (z+c)/b^n)`. -/
-def orbitLiftOpen (b : ℕ) (a c : ℝ) : Set ℝ :=
+noncomputable def orbitLiftOpen (b : ℕ) (a c : ℝ) : Set ℝ :=
   ⋃ n : ℕ, ⋃ z : ℤ,
     Set.Ioo (((z : ℝ) + a) / (b : ℝ) ^ n)
       (((z : ℝ) + c) / (b : ℝ) ^ n)

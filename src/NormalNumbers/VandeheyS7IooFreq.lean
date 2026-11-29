@@ -143,7 +143,9 @@ theorem blockCount_inter_Ioo {x : ℝ} (hirr : Irrational x) (hmem : x ∈ Set.I
   by_cases h : gaussMap^[n] x ∈ A
   · have hmem2 : gaussMap^[n] x ∈ A ∩ Set.Ioo (0:ℝ) 1 := ⟨h, hn⟩
     rw [blockIndic, Set.indicator_of_mem hmem2, blockIndic, Set.indicator_of_mem h]
-  · rw [blockIndic, Set.indicator_of_notMem (fun hc => h hc.1), blockIndic,
+  · rw [blockIndic, Set.indicator_of_notMem
+      -- v4.36 port: binder type annotated (the projection `hc.1` is elaborated before unification).
+      (fun (hc : gaussMap^[n] x ∈ A ∩ Set.Ioo (0:ℝ) 1) => h hc.1), blockIndic,
       Set.indicator_of_notMem h]
 
 /-- **Interval frequencies, unclipped.**  Any `a ≤ b` at all. -/

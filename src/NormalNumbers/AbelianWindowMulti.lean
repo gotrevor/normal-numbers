@@ -658,7 +658,7 @@ theorem winGf_coeff_le (q : ℕ) (hq0 : 0 < q) (gs : List (ℕ × ℕ))
     rw [Finset.prod_div_distrib, Finset.prod_const, Finset.card_range,
       Finset.prod_pow_eq_pow_sum, segLen_sum q L r S hS, hcast]
   rw [hcoeff, ← hv]
-  refine Finset.prod_le_prod (fun b _ => ?_) (fun b _ => ?_)
+  refine Finset.prod_le_prod₀ (fun b _ => ?_) (fun b _ => ?_)
   · rcases segGf_coeff_dichotomy q hq0 gs hok hgs hnd L r b with h | h <;> rw [h] <;> positivity
   · rcases segGf_coeff_dichotomy q hq0 gs hok hgs hnd L r b with h | h
     · rw [h]
@@ -754,7 +754,7 @@ theorem multi_not_isAbelianAt' (q : ℕ) (gs : List (ℕ × ℕ)) (hq0 : 0 < q) 
   have hV : (0 : ℝ) < ∏ b ∈ Finset.Ico 1 S, vf b :=
     Finset.prod_pos (fun b _ => hvpos b)
   have hPV : ∏ b ∈ Finset.Ico 1 S, cf b ≤ ∏ b ∈ Finset.Ico 1 S, vf b :=
-    Finset.prod_le_prod (fun b _ => hnn b) (fun b _ => hcle b)
+    Finset.prod_le_prod₀ (fun b _ => hnn b) (fun b _ => hcle b)
   have hPnn : (0 : ℝ) ≤ ∏ b ∈ Finset.Ico 1 S, cf b :=
     Finset.prod_nonneg (fun b _ => hnn b)
   have hprodv : ∏ b ∈ range S, vf b = ((2 ^ q : ℕ) : ℝ) ^ S / 2 ^ a := by

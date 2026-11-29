@@ -214,7 +214,7 @@ theorem prefix_fourier_tendsto_zero (Jsched : ℕ → ℕ) (hTail : TailOK S Jsc
         = (∑ n ∈ Finset.range N,
             (ePhase (h * (TWeight.subset S).tailB 4 n) - ePhase (h * truncTailS S J n))) / N := by
       rw [prefixMean, windowMeanS, prefixMean, ← sub_div, ← Finset.sum_sub_distrib]
-      congr 1
+      refine congrArg (· / _) ?_
       exact Finset.sum_congr rfl (fun n _ => by rw [hFtail n])
     rw [hsub, norm_div, Complex.norm_natCast]
     rw [div_le_iff₀ hNR, mul_assoc, div_mul_cancel₀ _ (ne_of_gt hNR)]
@@ -251,7 +251,7 @@ theorem isNormal_subsetLambert_of_KMT_along (Jsched : ℕ → ℕ) (hTail : Tail
       = prefixMean (fun n => ePhase (h * orbit 4 (subsetLambert S 4) n)) := by
     funext n
     rw [fourierMean, prefixMean]
-    congr 1
+    refine congrArg (· / _) ?_
     refine Finset.sum_congr rfl (fun k _ => ?_)
     rw [ePhase]
     congr 1

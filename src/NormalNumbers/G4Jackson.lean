@@ -254,7 +254,7 @@ lemma jackCoeff_nonneg (r D : ℕ) (q : Fin r → ℤ) : 0 ≤ jackCoeff r D q :
   Finset.prod_nonneg fun ν _ => fejerCoeff_nonneg D (q ν)
 
 lemma jackCoeff_le_one (r D : ℕ) (q : Fin r → ℤ) : jackCoeff r D q ≤ 1 :=
-  Finset.prod_le_one (fun ν _ => fejerCoeff_nonneg D (q ν)) fun ν _ => fejerCoeff_le_one D (q ν)
+  Finset.prod_le_one₀ (fun ν _ => fejerCoeff_nonneg D (q ν)) fun ν _ => fejerCoeff_le_one D (q ν)
 
 /-- Continuous functions on the (compact) torus are integrable. -/
 lemma integrable_of_continuous_torus {r : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

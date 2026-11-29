@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.ExplicitSquareNonNormal
+import NormalNumbers.UniformPMF
 
 /-!
 # Self-similarity of the quarter-Cantor law
@@ -27,18 +28,18 @@ open Classical in
 def consB (c : Bool) (ω : ℕ → Bool) : ℕ → Bool := fun i => Nat.casesOn i c ω
 
 theorem measurable_consB (c : Bool) : Measurable (consB c) := by
-  refine measurable_pi_lambda _ fun i => ?_
+  refine Measurable.of_eval fun i => ?_
   cases i with
   | zero => exact measurable_const
   | succ j => exact measurable_pi_apply j
 
 open Classical in
 theorem uniform_apply (A : Set Bool) :
-    (PMF.uniformOfFintype Bool).toMeasure A =
+    (uniformPMF Bool).toMeasure A =
       2⁻¹ * (if true ∈ A then 1 else 0) + 2⁻¹ * (if false ∈ A then 1 else 0) := by
   classical
   rw [PMF.toMeasure_apply_fintype]
-  simp [Set.indicator, PMF.uniformOfFintype_apply, Fintype.card_bool]
+  simp [Set.indicator, uniformPMF_apply, Fintype.card_bool]
 
 open Classical in
 theorem preimage_consB_pi (c : Bool) (s : Finset ℕ) (t : ℕ → Set Bool) :
@@ -93,12 +94,12 @@ theorem coinMeasure_eq :
   have hc : coinMeasure (Set.pi ↑(s.preimage Nat.succ (Nat.succ_injective.injOn))
       (fun j => t (j + 1))) =
       ∏ j ∈ s.preimage Nat.succ (Nat.succ_injective.injOn),
-        (PMF.uniformOfFintype Bool).toMeasure (t (j + 1)) := by
+        (uniformPMF Bool).toMeasure (t (j + 1)) := by
     unfold coinMeasure
     exact Measure.infinitePi_pi _ fun j _ => ht (j + 1)
   rw [apply_ite coinMeasure, apply_ite coinMeasure, measure_empty, hc, uniform_apply]
   generalize (∏ j ∈ s.preimage Nat.succ (Nat.succ_injective.injOn),
-    (PMF.uniformOfFintype Bool).toMeasure (t (j + 1))) = X
+    (uniformPMF Bool).toMeasure (t (j + 1))) = X
   have h2 : (2⁻¹ : ENNReal) * X + 2⁻¹ * X = X := by
     rw [← add_mul, ENNReal.inv_two_add_inv_two, one_mul]
   split_ifs <;> simp only [mul_one, mul_zero, add_zero, zero_add, zero_mul, ← add_mul,

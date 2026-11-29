@@ -267,7 +267,7 @@ lemma norm_fourierMean_neg (u : ℕ → ℝ) (m : ℤ) (n : ℕ) :
     ‖fourierMean u (-m) n‖ = ‖fourierMean u m n‖ := by
   have : fourierMean u (-m) n = (starRingEnd ℂ) (fourierMean u m n) := by
     rw [fourierMean, fourierMean, map_div₀, map_sum, Complex.conj_natCast]
-    congr 1
+    refine congrArg (· / _) ?_
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [← Complex.exp_conj]; congr 1
     simp [Complex.conj_ofReal, map_ofNat]

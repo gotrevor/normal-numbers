@@ -433,7 +433,7 @@ theorem cfBadZone_nil_shift_mem_cfBadZone
   set P : ℝ := blockCount A d x with hP
   set T : ℝ := blockCount A (N - d) (gaussMap^[d] x) with hT
   have hsplit : blockCount A N x = P + T := by
-    have h := birkhoffSum_add gaussMap (blockIndic A) d (N - d) x
+    have h := birkhoffSum_add_right_apply gaussMap (blockIndic A) d (N - d) x
     rw [hNsum] at h
     rw [hP, hT]; exact h
   -- seam bounds: `0 ≤ P ≤ d` and `0 ≤ γv ≤ 1`

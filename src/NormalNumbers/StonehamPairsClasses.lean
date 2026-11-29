@@ -66,9 +66,9 @@ theorem stonehamPairMulDep_of_factorization_cross_eq
         c₁.factorization p * c₂.factorization q) :
     StonehamPairMulDep c₁ c₂ := by
   have hp₁ : 0 < c₁.factorization p := by
-    exact Nat.pos_of_ne_zero (by simp [Nat.factorization_eq_zero_iff, hp, hpc₁, hc₁0])
+    exact Nat.pos_of_ne_zero (by simp [Nat.factorization_eq_zero_iff, hp, hpc₁, hc₁0, hp.ne_one])
   have hp₂ : 0 < c₂.factorization p := by
-    exact Nat.pos_of_ne_zero (by simp [Nat.factorization_eq_zero_iff, hp, hpc₂, hc₂0])
+    exact Nat.pos_of_ne_zero (by simp [Nat.factorization_eq_zero_iff, hp, hpc₂, hc₂0, hp.ne_one])
   refine ⟨c₂.factorization p, c₁.factorization p, hp₂, hp₁, ?_⟩
   apply Nat.eq_of_factorization_eq (pow_ne_zero _ hc₁0) (pow_ne_zero _ hc₂0)
   intro q
@@ -173,7 +173,7 @@ theorem exists_prime_logSlope_ne_of_not_stonehamPairMulDep
     rw [Nat.factorization_eq_zero_of_not_dvd hpc₂, Nat.cast_zero, zero_mul]
     exact mul_ne_zero
       (by exact_mod_cast (Nat.pos_of_ne_zero (by
-        simp [Nat.factorization_eq_zero_iff, hp, hpc₁, hc₁0])).ne')
+        simp [Nat.factorization_eq_zero_iff, hp, hpc₁, hc₁0, hp.ne_one])).ne')
       (ne_of_gt (Real.log_pos (by exact_mod_cast hc₂)))
 
 /-- The integral entry depth `Nat.log c n` differs from the real logarithmic depth by less than
@@ -194,8 +194,8 @@ theorem natLog_mul_log_base_error
   have hpowRcast' : (n : ℝ) < (c : ℝ) ^ (Nat.log c n + 1) := by
     simpa only [Nat.cast_pow] using hpowR'
   have hlow := Real.log_le_log (by positivity : (0 : ℝ) < c ^ Nat.log c n) hpowRcast
-  have hupp := Real.strictMonoOn_log (by positivity : (0 : ℝ) < n)
-    (by positivity : (0 : ℝ) < c ^ (Nat.log c n + 1)) hpowRcast'
+  -- v4.36 port: `Real.log_lt_log`; applying `strictMonoOn_log` left the power unfolded to `npowRec`.
+  have hupp := Real.log_lt_log (by positivity : (0 : ℝ) < n) hpowRcast'
   rw [Real.log_pow] at hlow
   rw [Real.log_pow] at hupp
   push_cast at hupp

@@ -178,7 +178,9 @@ lemma summable_cubeSqMaj : Summable cubeSqMaj := by
     (Real.summable_nat_rpow.2 (by norm_num)).mul_left 2
   have h2 : Summable (fun c : ℕ => (c : ℝ) ^ (-(5 : ℝ) / 4)) :=
     Real.summable_nat_rpow.2 (by norm_num)
-  exact h1.mul_of_nonneg h2 (fun a => by positivity) (fun c => Real.rpow_nonneg (by positivity) _)
+  exact Summable.mul_of_nonneg (f := fun a : ℕ => 2 * (a : ℝ) ^ (-(15 : ℝ) / 8))
+    (g := fun c : ℕ => (c : ℝ) ^ (-(5 : ℝ) / 4)) h1 h2 (fun a => by positivity)
+    (fun c => Real.rpow_nonneg (by positivity) _)
 
 lemma cubeSqMaj_eq {d : ℕ} (hd : 0 < d) (hP : Powerful d) :
     cubeSqMaj (cubeSqPair d) = 2 * (d : ℝ) ^ (-(5 : ℝ) / 8) := by

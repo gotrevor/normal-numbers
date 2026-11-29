@@ -307,7 +307,7 @@ theorem fullWindowMean_tendsto_zero_of_law {h : ℤ} (hL : CRTConstant h)
   have hPle : P ≤ ‖fullSiteMean N h j₀‖ := by
     rw [hP, ← Finset.prod_erase_mul _ _ hmem]
     have h1 : (∏ j ∈ (Finset.Icc 1 J).erase j₀, ‖fullSiteMean N h j‖) ≤ 1 :=
-      Finset.prod_le_one (fun j _ => norm_nonneg _) (fun j _ => norm_fullSiteMean_le_one _ _ _)
+      Finset.prod_le_one₀ (fun j _ => norm_nonneg _) (fun j _ => norm_fullSiteMean_le_one _ _ _)
     nlinarith [norm_nonneg (fullSiteMean N h j₀),
       Finset.prod_nonneg (fun j (_ : j ∈ (Finset.Icc 1 J).erase j₀) => norm_nonneg
         (fullSiteMean N h j))]
@@ -361,7 +361,7 @@ theorem dyadic_fourier_tendsto_zero_of_window {h : ℤ}
         = (∑ n ∈ Finset.Ico N (2 * N),
             (ePhase (h * TWeight.omega.tailB 4 n) - ePhase (h * truncTail J n))) / N := by
       rw [dyadicMean, fullWindowMean, ← sub_div, ← Finset.sum_sub_distrib]
-      congr 1
+      refine congrArg (· / _) ?_
       exact Finset.sum_congr rfl (fun n _ => by rw [hFtail n])
     rw [hsub, norm_div, Complex.norm_natCast]
     rw [div_le_iff₀ hNR]
@@ -422,7 +422,7 @@ theorem isNormal_G4_of_windowDecay (hW : ∀ h : ℤ, h ≠ 0 → WindowDecay h)
       = prefixMean (fun n => ePhase (h * orbit 4 (primeLambertAtBase 4) n)) := by
     funext n
     rw [fourierMean, prefixMean]
-    congr 1
+    refine congrArg (· / _) ?_
     refine Finset.sum_congr rfl (fun k _ => ?_)
     rw [ePhase]
     congr 1

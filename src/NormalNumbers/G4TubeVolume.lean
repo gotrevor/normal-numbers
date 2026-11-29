@@ -264,8 +264,10 @@ lemma measurePreserving_restrictG (G : Finset (Fin fr.r)) :
   refine ⟨this.measurable, ?_⟩
   rw [volume_pi, volume_pi]
   refine this.map_eq.trans ?_
-  congr
-  exact Subsingleton.elim _ _
+  -- v4.36 port: bare `congr` now unfolds the real-number instances; only the `Fintype` instance
+  -- on the subtype differs, so rewrite that argument directly.
+  exact congrArg (fun F => @Measure.pi (↥G) (fun _ => UnitAddCircle) F _ (fun _ => volume))
+    (Subsingleton.elim _ _)
 
 lemma pieceCube_isCompact (G : Finset (Fin fr.r)) : IsCompact (fr.pieceCube G) :=
   (isCompact_closedBall _ _).image (LinearMap.continuous_of_finiteDimensional _)

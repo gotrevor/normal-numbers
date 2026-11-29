@@ -442,7 +442,7 @@ theorem alivePot_le (m : ℕ) : alivePot 2 m ≤ mass (m + 2) + extLoss m := by
   rwa [show 6 * m + 12 = 6 * (m + 2) by ring] at this
 
 /-- Intervals of half-width `h` around the progression `(A + θ)/q`. -/
-def apNbhd (q : ℕ) (θ h : ℝ) (A : ℤ) : Set ℝ :=
+noncomputable def apNbhd (q : ℕ) (θ h : ℝ) (A : ℤ) : Set ℝ :=
   Set.Icc (((A : ℝ) + θ) / q - h) (((A : ℝ) + θ) / q + h)
 
 open Classical in

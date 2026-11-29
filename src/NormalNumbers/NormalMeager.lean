@@ -34,7 +34,7 @@ private def zeroRunLength (k : ℕ) : ℕ := 3 * (k + 1)
 
 /-- Points lying in the interior of a depth-`k` cylinder, for some `k ≥ N`,
 whose next `zeroRunLength k` digits are zero. -/
-private def longZeroRunOpen (b N : ℕ) : Set ℝ :=
+private noncomputable def longZeroRunOpen (b N : ℕ) : Set ℝ :=
   ⋃ k : ℕ, ⋃ (_ : N ≤ k), ⋃ z : ℤ,
     Set.Ioo ((z : ℝ) / (b : ℝ) ^ k)
       (((z : ℝ) + 1 / (b : ℝ) ^ zeroRunLength k) / (b : ℝ) ^ k)
@@ -227,7 +227,7 @@ theorem isMeagre_setOf_isNormal (b : ℕ) (hb : 2 ≤ b) :
     nlinarith
   have hevent : ∀ᶠ n in atTop,
       (visitCount (orbit b x) 0 (1 / (b : ℝ)) n : ℝ) / n < 2 / 3 :=
-    htend.eventually (isOpen_Iio.mem_nhds hlim)
+    htend.eventually (isOpen_Iio.mem_nhds (Set.mem_Iio.2 hlim))
   obtain ⟨N, hN⟩ := eventually_atTop.1 hevent
   have hxN : x ∈ highZeroVisitSet b N := (Set.mem_iInter.mp hx) N
   obtain ⟨n, hnN, hn⟩ := hxN

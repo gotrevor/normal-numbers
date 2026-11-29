@@ -6,6 +6,7 @@ Authors: Trevor Morris
 import Architect
 import NormalNumbers.PiBBP
 import Mathlib.NumberTheory.Padics.PadicNumbers
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # The backward BBP series

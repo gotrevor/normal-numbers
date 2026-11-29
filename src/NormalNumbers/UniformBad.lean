@@ -116,7 +116,7 @@ variable {ι : Type*}
 def obstacle (c r : ι → ℝ) (i : ι) : Set ℝ := Set.Icc (c i - r i) (c i + r i)
 
 /-- The stage-`k` window `[x, x + ℓ₀/Kᵏ]`. -/
-def window (ℓ₀ : ℝ) (K k : ℕ) (x : ℝ) : Set ℝ := Set.Icc x (x + ℓ₀ / (K : ℝ) ^ k)
+noncomputable def window (ℓ₀ : ℝ) (K k : ℕ) (x : ℝ) : Set ℝ := Set.Icc x (x + ℓ₀ / (K : ℝ) ^ k)
 
 /-- Square-root potential of the stage-`k` window at `x`, counting the obstacles that meet it
 and whose stage satisfies `P` (`(· ≤ k)` for the carried potential `Φ_k`, `(· = k)` for the

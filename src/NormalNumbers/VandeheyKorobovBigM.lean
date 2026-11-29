@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.VandeheyKorobovGcd
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # The fixed `M(P)` factor in Vandehey's differencing step
@@ -123,7 +124,7 @@ lemma fixed_pow_factorization_eq
     rw [heq]
     exact hsq
   rw [show 2 * orderOf (b : ZMod (primeProd P)) = q by rfl,
-    pow_mul, Nat.factorization_def _ hp, Nat.factorization_def _ hp,
+    pow_mul, factorization_def_padic _ hp, factorization_def_padic _ hp,
     padicValNat_pow_sub_one_eq_add hp hbqgt hm' hpq hpnbq hfour]
 
 /-- The order modulo `m'` divides the fixed exponent

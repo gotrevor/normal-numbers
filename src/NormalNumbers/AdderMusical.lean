@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.AdderMusicalKData
+import NormalNumbers.AdderEngineBlocks
 import NormalNumbers.LnTwoIrrational
 
 /-!
@@ -29,11 +30,134 @@ namespace NormalNumbers.Adder
 
 open NormalNumbers
 
-set_option maxHeartbeats 8000000 in
+-- v4.36 port: the edge sweep runs as one `decide +kernel` per 768-state block
+-- (`checkEdgesP_of_blocks`); the single whole-sweep `decide` exceeds the box's memory.
+theorem musical_edges_b0 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 0) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b1 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 1) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b2 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 2) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b3 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 3) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b4 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 4) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b5 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 5) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b6 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 6) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b7 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 7) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b8 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 8) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b9 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 9) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b10 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 10) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b11 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 11) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b12 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 12) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b13 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 13) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b14 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 14) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b15 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 15) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b16 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 16) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b17 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 17) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b18 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 18) 768 = true := by
+  decide +kernel
+
+theorem musical_edges_b19 :
+    checkEdgesOnP (zfamPred musicalFamily) musicalLiveK musicalRhoK musicalOmegaK musicalForcedK
+      (0 + 768 * 19) 768 = true := by
+  decide +kernel
+
 /-- The musical certificate passes the edge sweep (kernel). -/
 theorem musical_edges_ok :
     checkEdgesP (zfamPred musicalFamily) 15360 musicalLiveK musicalRhoK
-      musicalOmegaK musicalForcedK = true := by decide +kernel
+      musicalOmegaK musicalForcedK = true := by
+  refine checkEdgesP_of_blocks 768 20 fun j hj => ?_
+  interval_cases j
+  · exact musical_edges_b0
+  · exact musical_edges_b1
+  · exact musical_edges_b2
+  · exact musical_edges_b3
+  · exact musical_edges_b4
+  · exact musical_edges_b5
+  · exact musical_edges_b6
+  · exact musical_edges_b7
+  · exact musical_edges_b8
+  · exact musical_edges_b9
+  · exact musical_edges_b10
+  · exact musical_edges_b11
+  · exact musical_edges_b12
+  · exact musical_edges_b13
+  · exact musical_edges_b14
+  · exact musical_edges_b15
+  · exact musical_edges_b16
+  · exact musical_edges_b17
+  · exact musical_edges_b18
+  · exact musical_edges_b19
 
 set_option maxHeartbeats 8000000 in
 /-- The musical certificate passes the forced sweep (kernel). -/

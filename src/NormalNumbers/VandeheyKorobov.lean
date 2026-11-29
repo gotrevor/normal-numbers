@@ -5,6 +5,7 @@ Authors: Trevor Morris
 -/
 import NormalNumbers.LiteratureVandeheyDifferencing
 import ErdosProblems.Erdos67b.PrimeGraphFourier
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Finite Fourier input for Vandehey's Korobov estimate
@@ -263,7 +264,7 @@ theorem le_bigM_mul_orderOf
       (∏ p ∈ m.primeFactors, p ^ padicValNat p fixed) ≤ bigM b P := by
     dsimp [fixed, q, L]
     unfold bigM
-    exact Finset.prod_le_prod_of_subset_of_one_le hprimeFactors
+    exact Finset.prod_le_prod_of_subset_of_one_le₀ hprimeFactors
       (fun _ _ => by positivity)
       (fun p hp _ => Nat.one_le_pow _ _ (hP p hp).1.pos)
   have hm_le : m ≤ bigM b P * n := by

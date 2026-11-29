@@ -177,7 +177,7 @@ theorem equidistributed_natMul {u : ℕ → ℝ} (hu : ∀ k, u k ∈ Set.Ico (0
     refine h _ _ (by positivity) ?_ ?_
     · exact div_le_div_of_nonneg_right (by linarith) hmR.le
     · rw [div_le_one hmR]; linarith
-  have hsum := tendsto_finset_sum (Finset.range m) hlim
+  have hsum := tendsto_finsetSum (Finset.range m) hlim
   have hconst : (∑ _j ∈ Finset.range m, (c - a) / m) = c - a := by
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     field_simp

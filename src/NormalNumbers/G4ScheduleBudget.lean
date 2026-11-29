@@ -73,7 +73,7 @@ lemma six_sevenths_pow_le (n : ℕ) : (6 / 7 : ℝ) ^ n ≤ Real.exp (-(n : ℝ)
 lemma prod_one_add_le_exp_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ) (hf : ∀ i ∈ s, 0 ≤ f i) :
     ∏ i ∈ s, (1 + f i) ≤ Real.exp (∑ i ∈ s, f i) := by
   rw [Real.exp_sum]
-  exact Finset.prod_le_prod (fun i hi => by linarith [hf i hi])
+  exact Finset.prod_le_prod₀ (fun i hi => by linarith [hf i hi])
     (fun i hi => by linarith [Real.add_one_le_exp (f i)])
 
 lemma two_pow_le_exp (n : ℕ) : (2 : ℝ) ^ n ≤ Real.exp n := by

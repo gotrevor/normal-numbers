@@ -45,7 +45,7 @@ theorem tuple_mass_le {K : ℕ} (z : ℕ → ℂ) (hz : ∀ i, ‖z i‖ = 1) (Y
   classical
   rw [Finset.sum_prod_piFinset (range (Y + 1))
     (fun (i : Fin K) (j : ℕ) => ‖sqfW (z i) j‖ / (j : ℝ))]
-  refine Finset.prod_le_prod (fun i _ => ?_) (fun i _ => ?_)
+  refine Finset.prod_le_prod₀ (fun i _ => ?_) (fun i _ => ?_)
   · exact Finset.sum_nonneg fun j _ => by positivity
   · exact sum_norm_sqfW_div_le_mass (hz i) Y
 

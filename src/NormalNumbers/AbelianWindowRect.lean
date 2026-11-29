@@ -515,6 +515,8 @@ theorem sdiff_spos (ha : 2 ≤ a) : (range (a + 2)) \ spos a = Finset.Ico 2 a :=
   simp only [Finset.mem_sdiff, Finset.mem_range, mem_spos, Finset.mem_Ico]
   omega
 
+-- v4.36 port: the elaborator's `whnf` calls cost more now that `Real` arithmetic is visible; proof text unchanged.
+set_option maxHeartbeats 800000 in
 theorem rect_defect_factor (ha : 2 ≤ a) :
     (∑ d ∈ range (2 ^ (a + 2)), (X : ℝ[X]) ^ segOnes (rectG a) (a + 2) a 1 0 d)
       = C ((2 : ℝ) ^ (a + 2) / 2 ^ a) * (1 + X) ^ a + (1 + X) ^ (a - 2) * ((X - 1) * (1 - X)) := by

@@ -13,6 +13,7 @@ import NormalNumbers.PadicTwoLogsAssembly
 import Architect
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.Analysis.SpecificLimits.Normed
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Is the profile cut forced?  Repetitions instead of zero runs
@@ -146,7 +147,7 @@ theorem isFree_src_of_not_free {i : ℕ} (h : isFree i = false) : isFree (src i)
   simp [isFree, hf]
 
 theorem measurable_reindex : Measurable fun (ω : ℕ → Bool) (i : ℕ) => ω (src i) :=
-  measurable_pi_lambda _ fun i => measurable_pi_apply (src i)
+  Measurable.of_eval fun i => measurable_pi_apply (src i)
 
 theorem measurable_repReal : Measurable repReal :=
   (measurable_pt _).comp measurable_reindex
@@ -1030,9 +1031,9 @@ theorem cycProd_mul_three (A : ℕ) (η : ℤ) : cycProd A (3 * η) = cycProd A 
   set f : ℕ → ℝ := fun j => |Real.cos (2 * Real.pi * ((η : ℝ) * 3 ^ j) / (3 ^ (A' + 1) - 1))|
   change ∏ i ∈ Finset.range (A' + 1), f ((i + 1) % (A' + 1)) = ∏ i ∈ Finset.range (A' + 1), f i
   rw [Finset.prod_range_succ, Finset.prod_range_succ', Nat.mod_self]
-  congr 1
-  exact Finset.prod_congr rfl fun i hi => by
-    rw [Nat.mod_eq_of_lt (by simp at hi; omega)]
+  -- v4.36 port: `congrArg` instead of `congr 1` (which whnf-unfolds `Real` multiplication).
+  refine congrArg (· * f 0) (Finset.prod_congr rfl fun i hi => ?_)
+  rw [Nat.mod_eq_of_lt (by simp at hi; omega)]
 
 theorem cycProd_mul_three_pow (A k : ℕ) (η : ℤ) : cycProd A (3 ^ k * η) = cycProd A η := by
   induction k with
@@ -1209,7 +1210,7 @@ theorem cycProd_nonneg (A : ℕ) (η : ℤ) : 0 ≤ cycProd A η :=
   Finset.prod_nonneg fun _ _ => abs_nonneg _
 
 theorem cycProd_le_one (A : ℕ) (η : ℤ) : cycProd A η ≤ 1 :=
-  Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+  Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
 
 /-- **Copy-zone decay from the two leaves.**  Proved: `pair_sum_le` with
 `G d m = cycProd(tᵐ(b^d − 1))` (`cycProd_pair`, `cycProd_neg`); good shifts by
@@ -1463,7 +1464,7 @@ theorem norm_charFun_repReal_le_repBound (M : ℕ) (o : Option ℕ) (ξ : ℝ) :
     · have h1 := norm_charFun_repReal_le (Finset.Ico (runStart k) (2 * runStart k)) ξ
       rw [prod_block_eq_cyc hk] at h1
       exact h1
-    · exact (charFun_repReal 0 ξ).trans (Finset.prod_le_one (fun _ _ => abs_nonneg _)
+    · exact (charFun_repReal 0 ξ).trans (Finset.prod_le_one₀ (fun _ _ => abs_nonneg _)
         fun _ _ => Real.abs_cos_le_one _)
 
 theorem cycProdR_add_int (A : ℕ) (η : ℝ) (j : ℤ) :
@@ -1840,7 +1841,7 @@ theorem card_changes_lt {P y K' : ℕ} {δ : ℝ} (hK : Real.cos (Real.pi / 9) ^
   have hprod : cycProd P (y : ℤ) ≤ c ^ C.card := by
     unfold cycProd
     calc _ ≤ ∏ i ∈ Finset.range P, (if i ∈ C then c else 1) := by
-          refine Finset.prod_le_prod (fun _ _ => abs_nonneg _) fun i hi => ?_
+          refine Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun i hi => ?_
           split_ifs with hC
           · have hne := (Finset.mem_filter.1 hC).2
             have e : 2 * Real.pi * (((y : ℤ) : ℝ) * 3 ^ i) / (3 ^ P - 1) =
@@ -2520,7 +2521,7 @@ theorem repBound_le_one (M : ℕ) (o : Option ℕ) (ξ : ℝ) : repBound M o ξ 
   cases o <;> simp only [repBound]
   · exact Bf_le_one _ _ _
   · split_ifs
-    · exact Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    · exact Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
     · exact le_rfl
 
 /-! ### Concrete per-pair bounds (`ξ = 3ᵉh'(b^{m+d} − bᵐ)`) -/
@@ -4293,7 +4294,7 @@ theorem card_changes_lt_real {A K : ℕ} {θ u : ℝ} (hK : Real.cos (Real.pi / 
     exact Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl (by linarith [Real.pi_pos]) (by positivity)
   have hprod : ∏ i ∈ range A, |Real.cos (2 * Real.pi * (3 ^ i * u))| ≤ c ^ C.card := by
     calc _ ≤ ∏ i ∈ range A, (if i ∈ C then c else 1) := by
-          refine prod_le_prod (fun _ _ => abs_nonneg _) fun i hi => ?_
+          refine prod_le_prod₀ (fun _ _ => abs_nonneg _) fun i hi => ?_
           split_ifs with hC
           · refine abs_cos_le_of_rd_ne ?_
             have := (mem_filter.1 hC).2
@@ -5177,7 +5178,7 @@ theorem gcd_three_pow_sub_one_le {t A N : ℕ} (ht : 1 ≤ t) (h3 : ¬ 3 ∣ t) 
       have hpt : p ≤ t := Nat.le_of_dvd (by omega) hpd
       have h1 : g.factorization p ≤ (3 ^ A - 1).factorization p :=
         (Nat.factorization_le_iff_dvd hg0 hq0).2 (Nat.gcd_dvd_left _ _) p
-      rw [Nat.factorization_def (3 ^ A - 1) hpp] at h1
+      rw [factorization_def_padic (3 ^ A - 1) hpp] at h1
       calc p ^ g.factorization p ≤ p ^ padicValNat p (3 ^ A - 1) :=
             Nat.pow_le_pow_right hpp.pos h1
         _ ≤ 2 * A * 3 ^ (2 * (p - 1)) := pow_padicVal_three_pow_sub_one_le hpp hp3 hA
@@ -6209,7 +6210,7 @@ theorem bf_le_window (M E Q : ℕ) (hM : E + Q ≤ M) (hfr : ∀ q < Q, isFresh 
   rw [← prod_sdiff hsub]
   have h1 : ∏ p ∈ (range M).filter (fun p => isFresh p = true) \ S,
       |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| ≤ 1 :=
-    prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
   have h2 : ∏ p ∈ S, |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| =
       ∏ q ∈ range Q, |Real.cos (2 * Real.pi * ξ / 3 ^ (E + q + 1))| := by
     rw [prod_image (fun a _ b _ h => Nat.add_left_cancel h)]

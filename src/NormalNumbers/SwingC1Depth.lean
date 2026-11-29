@@ -258,7 +258,7 @@ theorem exists_good_depth (b : ℕ) (hb : 3 ≤ b) (L n K₀ : ℕ) :
     exact (h1.add h2).congr fun K => by ring
   have htend : Tendsto (fun K : ℕ => ((c : ℝ) + K) * r ^ K) atTop (𝓝 0) :=
     hsum.tendsto_atTop_zero
-  have hev := (NormedAddCommGroup.tendsto_nhds_zero.mp htend) ε hεpos
+  have hev := (NormedAddGroup.tendsto_nhds_zero.mp htend) ε hεpos
   obtain ⟨K, hK0, hKlt⟩ := (hev.and (Filter.eventually_ge_atTop K₀)).exists
   refine ⟨K, hKlt, ?_⟩
   have hnn : (0 : ℝ) ≤ ((c : ℝ) + K) * r ^ K := by positivity

@@ -5,6 +5,7 @@ Authors: Trevor Morris
 -/
 import NormalNumbers.GrowingLocalizedLogExponent
 import Mathlib.Analysis.Complex.ExponentialBounds
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # The cost side of crux N8: a closed-form bound on Vandehey's `A_k + B_k`
@@ -50,7 +51,7 @@ lemma cP_le {P : Finset ℕ} (hP : ∀ p ∈ P, 2 ≤ p) {x : ℝ} (hx : 0 < x) 
     cP P x ≤ (3 / x) ^ P.card := by
   unfold cP
   rw [← Finset.prod_const]
-  apply Finset.prod_le_prod (fun p hp => (factor_pos (hP p hp) hx).le)
+  apply Finset.prod_le_prod₀ (fun p hp => (factor_pos (hP p hp) hx).le)
   intro p hp
   have hd : 0 < x / 2 := by linarith
   refine (div_sub_one_le hd (rpow_ge_one_add (hP p hp) hx)).trans ?_
@@ -62,7 +63,7 @@ lemma cP_le_two {P : Finset ℕ} (hP : ∀ p ∈ P, 2 ≤ p) {x : ℝ} (hx : 1 �
     cP P x ≤ 2 ^ P.card := by
   unfold cP
   rw [← Finset.prod_const]
-  apply Finset.prod_le_prod (fun p hp => (factor_pos (hP p hp) (by linarith)).le)
+  apply Finset.prod_le_prod₀ (fun p hp => (factor_pos (hP p hp) (by linarith)).le)
   intro p hp
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hP p hp
   have : (p : ℝ) ≤ (p : ℝ) ^ x := by

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.CantorExactExponentStretch
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # The exponent sets the normal profile: `x` is normal to `3ˢt` iff `t > 3^{s(μ₀−1)}`
@@ -365,7 +366,7 @@ theorem bf_le_topProd (free : ℕ → Bool) (M K : ℕ) (ξ : ℝ) (hξ : 1 ≤ 
   rw [← Finset.prod_sdiff hS]
   have h1 : ∏ p ∈ (Finset.range M).filter (fun p => free p = true) \ S,
       |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
   have h2 : ∏ p ∈ S, |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| = topProd K y := by
     simp only [S]
     rw [Finset.prod_image]
@@ -433,7 +434,7 @@ theorem bf_le_topProd_of_dvd (free : ℕ → Bool) (M K : ℕ) (Ξ Y : ℤ) (hξ
   rw [← Finset.prod_sdiff hS, Finset.prod_congr rfl hfac]
   have h1 : ∏ p ∈ (Finset.range M).filter (fun p => free p = true) \ S,
       |Real.cos (2 * Real.pi * (Ξ : ℝ) / 3 ^ (p + 1))| ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
   have h2 : ∏ p ∈ S, |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| = topProd K y := by
     simp only [S]
     rw [Finset.prod_image]
@@ -467,7 +468,7 @@ theorem bf_mono (free : ℕ → Bool) {M M' : ℕ} (h : M ≤ M') (ξ : ℝ) :
   have h1 : ∏ p ∈ (Finset.range M').filter (fun p => free p = true) \
       (Finset.range M).filter (fun p => free p = true),
       |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
   have h0 : 0 ≤ ∏ p ∈ (Finset.range M).filter (fun p => free p = true),
       |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| := Finset.prod_nonneg fun _ _ => abs_nonneg _
   nlinarith
@@ -523,7 +524,7 @@ theorem abs_prod_sub_prod_le (s : Finset ℕ) (f g : ℕ → ℝ) (hf : ∀ k, 0
   | insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.prod_insert ha, Finset.sum_insert ha]
     have hF0 : 0 ≤ ∏ k ∈ s, f k := Finset.prod_nonneg fun k _ => (hf k).1
-    have hF1 : ∏ k ∈ s, f k ≤ 1 := Finset.prod_le_one (fun k _ => (hf k).1) fun k _ => (hf k).2
+    have hF1 : ∏ k ∈ s, f k ≤ 1 := Finset.prod_le_one₀ (fun k _ => (hf k).1) fun k _ => (hf k).2
     have hG0 : 0 ≤ ∏ k ∈ s, g k := Finset.prod_nonneg fun k _ => (hg k).1
     have e : f a * ∏ k ∈ s, f k - g a * ∏ k ∈ s, g k =
         (f a - g a) * ∏ k ∈ s, f k + g a * (∏ k ∈ s, f k - ∏ k ∈ s, g k) := by ring

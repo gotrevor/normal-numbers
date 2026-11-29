@@ -31,9 +31,9 @@ noncomputable def residuePhaseM (k m : ℕ) (h : ℤ) (r : ℕ) : ℂ :=
 
 theorem norm_residuePhaseM_le (k m : ℕ) (h : ℤ) (r : ℕ) : ‖residuePhaseM S k m h r‖ ≤ 1 := by
   rw [residuePhaseM, norm_prod]
-  refine Finset.prod_le_one (fun i _ => norm_nonneg _) fun p _ => ?_
+  refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) fun p _ => ?_
   rw [norm_prod]
-  refine Finset.prod_le_one (fun i _ => norm_nonneg _) fun j _ => ?_
+  refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) fun j _ => ?_
   split
   · exact le_of_eq (norm_zPhase h k j)
   · norm_num
@@ -46,7 +46,7 @@ noncomputable def statePhaseGM (k m : ℕ) (y : Fin k → ℕ) (Y : ℕ) (h : �
 theorem norm_statePhaseGM_le (k m : ℕ) (y : Fin k → ℕ) (Y : ℕ) (h : ℤ)
     (s : {q // q ∈ midPrimes S m Y} → Option (Fin k)) : ‖statePhaseGM S k m y Y h s‖ ≤ 1 := by
   rw [statePhaseGM, norm_prod]
-  refine Finset.prod_le_one (fun i _ => norm_nonneg _) fun i _ => ?_
+  refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) fun i _ => ?_
   cases hsi : s i with
   | none => simp
   | some t => rw [localPhase_some, norm_zSee]

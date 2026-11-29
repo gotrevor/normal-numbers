@@ -40,7 +40,7 @@ lemma orbitFract_mem_Ico (b n : ℕ) : orbitFract b n ∈ Set.Ico (0 : ℝ) 1 :=
 lemma weylMean_eq_fourierMean (b : ℕ) (k : ℤ) (N : ℕ) :
     weylMean b (k : ℝ) N = fourierMean (orbitFract b) k N := by
   rw [weylMean, fullMean, fourierMean]
-  congr 1
+  refine congrArg (· / _) ?_
   refine Finset.sum_congr rfl fun n _ => ?_
   have hsplit : (omegaTail b n : ℝ) = orbitFract b n + (⌊omegaTail b n⌋ : ℝ) := by
     rw [orbitFract, Int.fract]; ring

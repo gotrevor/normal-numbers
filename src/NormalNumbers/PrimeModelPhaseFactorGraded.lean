@@ -50,7 +50,7 @@ noncomputable def statePhaseG (k : ℕ) (y : Fin k → ℕ) (Y : ℕ) (h : ℤ)
 theorem norm_statePhaseG_le (k : ℕ) (y : Fin k → ℕ) (Y : ℕ) (h : ℤ)
     (s : {q // q ∈ midPrimes S k Y} → Option (Fin k)) : ‖statePhaseG S k y Y h s‖ ≤ 1 := by
   rw [statePhaseG, norm_prod]
-  refine Finset.prod_le_one (fun i _ => norm_nonneg _) fun i _ => ?_
+  refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) fun i _ => ?_
   cases hsi : s i with
   | none => simp
   | some t => rw [localPhase_some, norm_zSee]

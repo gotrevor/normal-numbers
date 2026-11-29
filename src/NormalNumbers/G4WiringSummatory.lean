@@ -645,7 +645,7 @@ lemma fullSiteMean_sub_halfAvg_mul (N : ℕ) (h : ℤ) (j : ℕ) (hj : 1 ≤ j) 
   have hNc : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
   have hfull : ∑ n ∈ S, ePhase ((h:ℝ) * omegaR (n + j) / (4:ℝ)^j) = α * Se + So := by
     rw [← Finset.sum_filter_add_sum_filter_not S (fun n => 2 ∣ n + j), hSe, hSo, Finset.mul_sum]
-    congr 1
+    refine congrArg₂ (· + ·) ?_ ?_
     · refine Finset.sum_congr rfl (fun n hn => ?_)
       rw [fullPhase_eq h j n hj, if_pos (Finset.mem_filter.mp hn).2]
     · refine Finset.sum_congr rfl (fun n hn => ?_)
@@ -960,7 +960,7 @@ lemma prod_ge_one_sub_sum {ι : Type*} [DecidableEq ι] (s : Finset ι) (g ε : 
   have hmin := one_sub_sum_le_prod s (fun i => min (g i) 1) ε hε
     (fun i hi => le_min (hg i hi) zero_le_one) (fun _ _ => min_le_right _ _)
     (fun i hi => le_min (hlb i hi) (by linarith [hε i hi]))
-  refine hmin.trans (Finset.prod_le_prod (fun i hi => le_min (hg i hi) zero_le_one)
+  refine hmin.trans (Finset.prod_le_prod₀ (fun i hi => le_min (hg i hi) zero_le_one)
     (fun i _ => min_le_left _ _))
 
 /-- Split a partial product at a cut `j₀`: a crude positive bound below the cut, a Weierstrass
@@ -975,7 +975,7 @@ lemma prod_Icc_split_lower (J j₀ : ℕ) (hj₀1 : 1 ≤ j₀) (g ε : ℕ → 
   have hgnn : ∀ j, 1 ≤ j → 0 ≤ g j := fun j hj => le_trans hp0.le (hlow j hj)
   by_cases hcase : J < j₀
   · have hp : ∏ j ∈ Finset.Icc 1 J, p ≤ ∏ j ∈ Finset.Icc 1 J, g j :=
-      Finset.prod_le_prod (fun i _ => hp0.le) (fun i hi => hlow i (Finset.mem_Icc.mp hi).1)
+      Finset.prod_le_prod₀ (fun i _ => hp0.le) (fun i hi => hlow i (Finset.mem_Icc.mp hi).1)
     have hcard : (Finset.Icc 1 J).card = J := by simp
     rw [Finset.prod_const, hcard] at hp
     have hmono : p ^ j₀ ≤ p ^ J := pow_le_pow_of_le_one hp0.le hp1 (by omega)
@@ -990,7 +990,7 @@ lemma prod_Icc_split_lower (J j₀ : ℕ) (hj₀1 : 1 ≤ j₀) (g ε : ℕ → 
     rw [hIcc, ← hsplit]
     have hhead : p ^ j₀ ≤ ∏ j ∈ Finset.Ico 1 j₀, g j := by
       have hp : ∏ j ∈ Finset.Ico 1 j₀, p ≤ ∏ j ∈ Finset.Ico 1 j₀, g j :=
-        Finset.prod_le_prod (fun i _ => hp0.le) (fun i hi => hlow i (Finset.mem_Ico.mp hi).1)
+        Finset.prod_le_prod₀ (fun i _ => hp0.le) (fun i hi => hlow i (Finset.mem_Ico.mp hi).1)
       have hcard : (Finset.Ico 1 j₀).card = j₀ - 1 := by simp
       rw [Finset.prod_const, hcard] at hp
       have hmono : p ^ j₀ ≤ p ^ (j₀ - 1) := pow_le_pow_of_le_one hp0.le hp1 (by omega)

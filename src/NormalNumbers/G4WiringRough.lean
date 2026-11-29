@@ -1,5 +1,6 @@
 import NormalNumbers.G4WiringCRT
 import Mathlib.NumberTheory.Primorial
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # N1 split: smooth (CRT, elementary) × rough (`RoughIndependence`, the crux)
@@ -152,7 +153,7 @@ theorem fullWindowMean_tendsto_zero_of_sched {h : ℤ} (hL : CRTConstantSched h)
   have hPle : P ≤ ‖fullSiteMean N h j₀‖ := by
     rw [hP, ← Finset.prod_erase_mul _ _ hmem]
     have h1 : (∏ j ∈ (Finset.Icc 1 J).erase j₀, ‖fullSiteMean N h j‖) ≤ 1 :=
-      Finset.prod_le_one (fun j _ => norm_nonneg _) (fun j _ => norm_fullSiteMean_le_one _ _ _)
+      Finset.prod_le_one₀ (fun j _ => norm_nonneg _) (fun j _ => norm_fullSiteMean_le_one _ _ _)
     nlinarith [norm_nonneg (fullSiteMean N h j₀),
       Finset.prod_nonneg (fun j (_ : j ∈ (Finset.Icc 1 J).erase j₀) => norm_nonneg
         (fullSiteMean N h j))]
@@ -343,7 +344,7 @@ theorem norm_prod_sub_prod_le {ι : Type*} [DecidableEq ι] (s : Finset ι) (f g
           = f a * ((∏ i ∈ s, f i) - ∏ i ∈ s, g i) + (f a - g a) * ∏ i ∈ s, g i := by ring
       have hgs : ‖∏ i ∈ s, g i‖ ≤ 1 := by
         rw [norm_prod]
-        exact Finset.prod_le_one (fun i _ => norm_nonneg _) hg'
+        exact Finset.prod_le_one₀ (fun i _ => norm_nonneg _) hg'
       have hcard : ((insert a s).card : ℝ) = s.card + 1 := by
         rw [Finset.card_insert_of_notMem ha]; push_cast; ring
       rw [hid, hcard]
@@ -730,7 +731,7 @@ theorem crtConstantSched_of_roughAt {h : ℤ} (hR : RoughIndependenceAt h 2)
     have hPRK : ‖PR‖ = K := by rw [hPR, hK, norm_prod]
     have hPSSn : ‖PS‖ = Sn := by rw [hPS, hSn, norm_prod]
     have hSnle : Sn ≤ 1 :=
-      Finset.prod_le_one (fun j _ => norm_nonneg _)
+      Finset.prod_le_one₀ (fun j _ => norm_nonneg _)
         (fun j _ => norm_smoothSiteMean_le_one _ _ _ _)
     -- (b) of the decoupling: transfer `K` to `F`
     have hKF : K ≤ κ * F := by
@@ -1007,7 +1008,7 @@ lemma ePhase_ne_neg_one_of_not_chowla {h : ℤ} (hh : h ≠ 0) (hc : ¬ ChowlaSe
       refine padicValInt.eq_zero_of_not_dvd ?_
       simpa using hnodd
     have hp : padicValInt 2 ((2 : ℤ) ^ k) = k := by
-      rw [padicValInt, show ((2 : ℤ) ^ k).natAbs = 2 ^ k from by simp,
+      rw [padicValInt, ← Nat.padicValNat_def, show ((2 : ℤ) ^ k).natAbs = 2 ^ k from by simp,
         padicValNat.prime_pow]
     rw [hz, hp, zero_add]
   exact hc (by rw [ChowlaSector, hval]; exact hkodd)
@@ -1028,7 +1029,7 @@ lemma one_sub_sum_le_prod {ι : Type*} (s : Finset ι) (f ε : ι → ℝ)
       have hpnn : 0 ≤ ∏ i ∈ t, f i :=
         Finset.prod_nonneg (fun i hi => h0 i (hmem i hi))
       have hple : (∏ i ∈ t, f i) ≤ 1 :=
-        Finset.prod_le_one (fun i hi => h0 i (hmem i hi)) (fun i hi => h1 i (hmem i hi))
+        Finset.prod_le_one₀ (fun i hi => h0 i (hmem i hi)) (fun i hi => h1 i (hmem i hi))
       rw [Finset.sum_insert ha, Finset.prod_insert ha]
       have hfa : 1 - ε a ≤ f a := hlb a hat
       have hεa : 0 ≤ ε a := hε a hat
@@ -1280,14 +1281,14 @@ theorem fullSiteMean_covariance_identity (N : ℕ) (h : ℤ) (j : ℕ) (hj : 1 �
   have hfull : ∑ n ∈ S, ePhase ((h : ℝ) * omegaR (n + j) / (4 : ℝ) ^ j) = ζ * Se + So := by
     rw [← Finset.sum_filter_add_sum_filter_not S (fun n => 2 ∣ n + j)]
     rw [hSe, hSo, Finset.mul_sum]
-    congr 1
+    refine congrArg₂ (· + ·) ?_ ?_
     · refine Finset.sum_congr rfl (fun n hn => ?_)
       rw [fullPhase_eq h j n hj, if_pos (Finset.mem_filter.mp hn).2]
     · refine Finset.sum_congr rfl (fun n hn => ?_)
       rw [fullPhase_eq h j n hj, if_neg (Finset.mem_filter.mp hn).2, one_mul]
   have hsmooth : ∑ n ∈ S, ePhase ((h : ℝ) * omegaLe 2 (n + j) / (4 : ℝ) ^ j) = ζ * ce + co := by
     rw [← Finset.sum_filter_add_sum_filter_not S (fun n => 2 ∣ n + j)]
-    congr 1
+    refine congrArg₂ (· + ·) ?_ ?_
     · rw [hce, Finset.sum_congr rfl (fun n hn => ?_), Finset.sum_const, nsmul_eq_mul, mul_comm]
       have hne : n + j ≠ 0 := by omega
       rw [omegaLe_two_eq _ hne, if_pos (Finset.mem_filter.mp hn).2]
@@ -1388,7 +1389,7 @@ lemma norm_prod_sub_prod_rel {ι : Type*} (s : Finset ι) (f g : ι → ℂ) (ε
         rw [hP]
         calc (1:ℝ) = ∏ i ∈ t, (1:ℝ) := by simp
           _ ≤ ∏ i ∈ t, (1 + ε i) :=
-              Finset.prod_le_prod (fun i _ => zero_le_one) (fun i _ => by linarith [hε i])
+              Finset.prod_le_prod₀ (fun i _ => zero_le_one) (fun i _ => by linarith [hε i])
       have hgt : ‖∏ i ∈ t, g i‖ ≤ P * F := by
         have h1 : ‖∏ i ∈ t, g i‖ ≤ ‖∏ i ∈ t, f i‖ + ‖(∏ i ∈ t, f i) - ∏ i ∈ t, g i‖ := by
           have := norm_sub_norm_le (∏ i ∈ t, g i) (∏ i ∈ t, f i)
@@ -1961,7 +1962,7 @@ def PrefixLimit (h : ℤ) : Prop :=
 lemma prod_one_add_le_exp {ι : Type*} (s : Finset ι) (a : ι → ℝ) (ha : ∀ i, 0 ≤ a i) :
     ∏ i ∈ s, (1 + a i) ≤ Real.exp (∑ i ∈ s, a i) := by
   rw [Real.exp_sum]
-  exact Finset.prod_le_prod (fun i _ => by linarith [ha i])
+  exact Finset.prod_le_prod₀ (fun i _ => by linarith [ha i])
     (fun i _ => by linarith [Real.add_one_le_exp (a i)])
 
 set_option maxHeartbeats 1000000 in
@@ -1992,7 +1993,7 @@ theorem roughIndependenceAt_two_of_prefixLimit {h : ℤ} (hL : PrefixLimit h) :
   refine ⟨fun J => ∏ k ∈ Finset.Icc 1 J, (1 + ρ k), M, C * M / 3, ?_, ?_⟩
   · intro J
     rw [norm_prod]
-    refine le_trans (Finset.prod_le_prod (fun k _ => norm_nonneg _)
+    refine le_trans (Finset.prod_le_prod₀ (fun k _ => norm_nonneg _)
       (fun k _ => ?_)) (hprodbound J)
     exact (norm_add_le _ _).trans (by rw [norm_one])
   · filter_upwards [hev, eventually_ge_atTop 3] with N hN hN3
@@ -2030,7 +2031,7 @@ theorem roughIndependenceAt_two_of_prefixLimit {h : ℤ} (hL : PrefixLimit h) :
           have hRk1 : 1 ≤ Rk := by
             rw [hRk]
             calc (1:ℝ) = ∏ i ∈ Finset.Icc 1 k, (1:ℝ) := by simp
-              _ ≤ _ := Finset.prod_le_prod (fun i _ => zero_le_one)
+              _ ≤ _ := Finset.prod_le_prod₀ (fun i _ => zero_le_one)
                     (fun i _ => by linarith [hρnn i])
           have hSknn : 0 ≤ Sk := by
             rw [hSk]
@@ -2194,7 +2195,7 @@ theorem exists_halfAvg_lower {h : ℤ} (hh : h ≠ 0) (hc : ¬ ChowlaSector h) :
     have hmem : j ∈ Finset.Ico 1 j₁ := Finset.mem_Ico.mpr ⟨hj, hcase⟩
     rw [hδ₀, ← Finset.prod_erase_mul _ _ hmem]
     have h1 : (∏ i ∈ (Finset.Ico 1 j₁).erase j, ‖halfAvg h i‖) ≤ 1 :=
-      Finset.prod_le_one (fun i _ => norm_nonneg _) (fun i _ => norm_halfAvg_le_one h i)
+      Finset.prod_le_one₀ (fun i _ => norm_nonneg _) (fun i _ => norm_halfAvg_le_one h i)
     nlinarith [norm_nonneg (halfAvg h j),
       Finset.prod_nonneg (fun i (_ : i ∈ (Finset.Ico 1 j₁).erase j) => norm_nonneg (halfAvg h i))]
 

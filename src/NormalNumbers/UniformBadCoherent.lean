@@ -746,6 +746,8 @@ theorem fold2_min_le (f : ℕ → ℕ → ℤ) (nj : ℕ) : ∀ (nx : ℕ) (init
     · exact g1.trans (h2 t ht u hu)
     · exact g2 u hu
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem rbin_le_jbin {r : ℤ} {k : ℕ} (h : (r : ℝ) ≤ (3 : ℝ) ^ pend k / 2 ^ k * 2 ^ 90) :
     rbin r ≤ jbin k := by
   unfold rbin jbin
@@ -815,6 +817,8 @@ theorem ibin_eq (k a : ℕ) (I : ℤ) (m : ℤ)
   unfold ibin; rw [← hP]
   exact (Int.floor_toNat _).symm
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem leafmin_le {k a s : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (h : Inv k a s xlo xhi rlo rhi zl zr) :
     leafmin s xlo xhi rlo rhi ≤ Wc k a := by
   obtain ⟨m, hm1, hm2⟩ := h.hx
@@ -888,6 +892,8 @@ theorem half_bounds {rlo rhi : ℤ} {r : ℝ} (h1 : (rlo : ℝ) ≤ r) (h2 : r �
     have : (rhi : ℝ) ≤ (((rhi + 1) / 2 : ℤ) : ℝ) * 2 := by exact_mod_cast this
     linarith
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 /-- **Zone transfer to the left child** (same stage coordinates). -/
 theorem child_zone0 {k a s : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (h : Inv k a s xlo xhi rlo rhi zl zr)
     {n' : ℕ} (hn' : n' < pend k) {A : ℕ} {t : ℝ}
@@ -923,6 +929,8 @@ theorem child_zone0 {k a s : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (h : Inv k a s x
     rw [if_pos this]; push_cast
     constructor <;> nlinarith
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 /-- **Zone transfer to the right child** (same stage coordinates). -/
 theorem child_zone1 {k a s : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (h : Inv k a s xlo xhi rlo rhi zl zr)
     {n' : ℕ} (hn' : n' < pend k) {A : ℕ} {t : ℝ}
@@ -977,9 +985,13 @@ theorem δ3_bounds : (8921239036815585702838272 / 2 ^ 90 : ℝ) < δ3 ∧
 
 theorem δ3_pos : 0 < δ3 := by unfold δ3; positivity
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem dlo_lt : ((dlo : ℤ) : ℝ) < δ3 * 2 ^ 90 := by
   have := δ3_bounds.1; unfold dlo; push_cast
   rw [div_lt_iff₀ (by positivity)] at this; linarith
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem lt_dhi : δ3 * 2 ^ 90 < ((dhi : ℤ) : ℝ) := by
   have := δ3_bounds.2; unfold dhi; push_cast
   rw [lt_div_iff₀ (by positivity)] at this; linarith
@@ -1079,6 +1091,8 @@ theorem Sum_nonneg (r k a : ℕ) : 0 ≤ Sum r k a := by
   · exact le_rfl
 
 set_option maxHeartbeats 2000000 in
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 /-- The resolved child: window pass at stage `pend k`, then stage `pend k + 1`. -/
 theorem kid_res {r k a s d : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (IH : GoSound r)
     (h : Inv k a s xlo xhi rlo rhi zl zr) (hd : d < 2) (ht : step s d ≠ 99)
@@ -1186,6 +1200,8 @@ theorem kid_res {r k a s d : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (IH : GoSound r)
       rw [if_pos this]; push_cast; constructor <;> linarith
 
 set_option maxHeartbeats 2000000 in
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem chF_sound {r k a s d : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (IH : GoSound r)
     (h : Inv k a s xlo xhi rlo rhi zl zr) (hd : d < 2) :
     (chF (go r) s xlo xhi rlo rhi zl zr d : ℝ) ≤ Sum r (k + 1) (2 * a + d) := by
@@ -1350,6 +1366,8 @@ theorem redge_nonneg (j : ℕ) : 0 ≤ redge j := by
       have := Array.all_eq_true.1 edges_pos (j - 1) hj; simpa using this
     · rw [getElem!_neg edges _ hj]; rfl
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem len_le_six {k : ℕ} (hk : 5 ≤ k) : (3 : ℝ) ^ pend k ≤ 6 * δ3 * 2 ^ k := by
   rcases Nat.eq_zero_or_pos (pend k) with h0 | hpos
   · rw [h0, pow_zero]
@@ -1365,6 +1383,8 @@ theorem len_le_six {k : ℕ} (hk : 5 ≤ k) : (3 : ℝ) ^ pend k ≤ 6 * δ3 * 2
 theorem jbin_lt (k : ℕ) : jbin k ≤ M - 1 := by
   unfold jbin; rw [← edges_size]; simpa using List.length_filter_le _ edges.toList
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem jbin_box {k : ℕ} (hk : 5 ≤ k) :
     (redge (jbin k) : ℝ) ≤ (3 : ℝ) ^ pend k / 2 ^ k * 2 ^ 90 ∧
       (3 : ℝ) ^ pend k / 2 ^ k * 2 ^ 90 ≤ redge (jbin k + 1) := by
@@ -1414,6 +1434,8 @@ theorem ibin_lt (k a : ℕ) : ibin k a < N := by
   have hN : (N : ℚ) = 128 := by norm_num [N]
   push_cast; rw [hN]; nlinarith
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem inv_of_good {k a : ℕ} (hk : 5 ≤ k) (hg : Good449 k a) (hs : sftRun k a ≠ 99) :
     Inv k a (sftRun k a) (Int.ofNat (ibin k a) * one / Int.ofNat N)
       ((Int.ofNat (ibin k a) + 1) * one / Int.ofNat N) (redge (jbin k)) (redge (jbin k + 1)) (-1) (-1) := by
@@ -1518,12 +1540,16 @@ def J0 : ℕ := (edges.toList.filter (fun (e : ℤ) => decide ((e : ℚ) < 2 ^ 8
 /-- Weighted count of the SFT-alive level-6 cells (the root block). -/
 def rootSum : ℤ := ∑ j ∈ (Finset.range 64).filter (fun j => sftRun 6 j ≠ 99), wt (sftRun 6 j) (2 * j) J0
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem pend6 : pend 6 = 0 := by
   unfold pend
   rw [Nat.find_eq_zero]
   have := δ3_bounds.2
   norm_num at this ⊢; linarith
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem good6 {j : ℕ} (hj : j < 64) (h : sftRun 6 j ≠ 99) : Good449 6 j := by
   refine ⟨by norm_num; exact hj, (acc2_of_sftRun 6 j h).2, fun n A hn => ?_⟩
   exfalso
@@ -1598,6 +1624,8 @@ theorem w_cls (hWsize : W.size = 76800) {k a : ℕ} (hk : 5 ≤ k) (hg : Good449
     rw [this]; unfold wq; norm_num
 
 open Classical in
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem cleanCertificate449_of_data (hAll : ∀ q < 76800, checkBin q = true)
     (hWsize : W.size = 76800) (hWmax : W.all (fun x => decide (x ≤ maxW)) = true)
     (hRoot : 531441 * maxW ≤ 15625 * rootSum) : CleanCertificate449 := by

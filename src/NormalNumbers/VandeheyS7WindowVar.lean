@@ -57,7 +57,8 @@ theorem blockCount_pairSet_le_err {w : List ℕ} (hw : w ≠ []) (hwpos : ∀ a 
     filter_upwards [eventually_gt_atTop 0] with p hp0
     have hpR : (0:ℝ) < (p : ℝ) := by exact_mod_cast hp0
     have hle : blockCount (pairSet w g) p y ≤ (p : ℝ) := by
-      refine le_trans (blockCount_mono (fun z hz => hz.1) p y) ?_
+      -- v4.36 port: binder type annotated (the projection `hz.1` is elaborated before unification).
+      refine le_trans (blockCount_mono (fun z (hz : z ∈ pairSet w g) => hz.1) p y) ?_
       exact blockCount_le_card _ _ _
     have hγ : (0:ℝ) ≤ (gaussMeasure (cfCylinder w)).toReal ^ 2 := by positivity
     have herr : pairErr w g = 1 := by rw [pairErr, if_pos hg]

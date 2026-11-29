@@ -5,6 +5,7 @@ Authors: Trevor Morris
 -/
 import NormalNumbers.ExplicitSquareNonNormal
 import NormalNumbers.CantorSelfSimilar
+import NormalNumbers.UniformPMF
 
 /-!
 # Missing-digit Cantor measures `ν_m` and their Frostman bound
@@ -32,7 +33,7 @@ variable (m : ℕ)
 
 /-- I.i.d. uniform digits in `{0, …, m}`. -/
 noncomputable def digitMeasure : Measure (ℕ → Fin (m + 1)) :=
-  Measure.infinitePi (fun _ : ℕ => (PMF.uniformOfFintype (Fin (m + 1))).toMeasure)
+  Measure.infinitePi (fun _ : ℕ => (uniformPMF (Fin (m + 1))).toMeasure)
 
 instance : IsProbabilityMeasure (digitMeasure m) := by
   unfold digitMeasure; infer_instance
@@ -83,7 +84,7 @@ theorem measurable_yReal : Measurable (yReal m) := by
 
 instance : IsProbabilityMeasure (nu m) := by
   unfold nu
-  exact Measure.isProbabilityMeasure_map measurable_yReal.aemeasurable
+  exact inferInstance
 
 /-! ## Non-normality -/
 
@@ -138,7 +139,7 @@ theorem summable_digs (ω : ℕ → Fin (m + 1)) :
 def consF (a : Fin (m + 1)) (ω : ℕ → Fin (m + 1)) : ℕ → Fin (m + 1) := fun i => Nat.casesOn i a ω
 
 theorem measurable_consF (a : Fin (m + 1)) : Measurable (consF a) := by
-  refine measurable_pi_lambda _ fun i => ?_
+  refine Measurable.of_eval fun i => ?_
   cases i with
   | zero => exact measurable_const
   | succ j => exact measurable_pi_apply j
@@ -172,12 +173,12 @@ theorem yReal_cons (a : Fin (m + 1)) (ω : ℕ → Fin (m + 1)) :
 
 open Classical in
 theorem uniform_apply (A : Set (Fin (m + 1))) :
-    (PMF.uniformOfFintype (Fin (m + 1))).toMeasure A =
+    (uniformPMF (Fin (m + 1))).toMeasure A =
       ∑ a, ((m + 1 : ℕ) : ℝ≥0∞)⁻¹ * (if a ∈ A then 1 else 0) := by
   classical
   rw [PMF.toMeasure_apply_fintype]
   refine Finset.sum_congr rfl fun a _ => ?_
-  simp [Set.indicator, PMF.uniformOfFintype_apply]
+  simp [Set.indicator, uniformPMF_apply]
 
 open Classical in
 theorem preimage_consF_pi (a : Fin (m + 1)) (s : Finset ℕ) (t : ℕ → Set (Fin (m + 1))) :
@@ -216,14 +217,14 @@ theorem digitMeasure_eq :
   have hc : digitMeasure m (Set.pi ↑(s.preimage Nat.succ (Nat.succ_injective.injOn))
       (fun j => t (j + 1))) =
       ∏ j ∈ s.preimage Nat.succ (Nat.succ_injective.injOn),
-        (PMF.uniformOfFintype (Fin (m + 1))).toMeasure (t (j + 1)) := by
+        (uniformPMF (Fin (m + 1))).toMeasure (t (j + 1)) := by
     unfold digitMeasure
     exact Measure.infinitePi_pi _ fun j _ => ht (j + 1)
   simp_rw [Measure.map_apply (measurable_consF _) hpi, preimage_consF_pi, apply_ite (digitMeasure m),
     measure_empty, hc]
   rw [CantorSelfSimilar.prod_split s]
   generalize (∏ j ∈ s.preimage Nat.succ (Nat.succ_injective.injOn),
-    (PMF.uniformOfFintype (Fin (m + 1))).toMeasure (t (j + 1))) = X
+    (uniformPMF (Fin (m + 1))).toMeasure (t (j + 1))) = X
   by_cases h0 : 0 ∈ s
   · simp only [h0, true_implies, if_true, uniform_apply]
     rw [Finset.sum_mul]
@@ -311,7 +312,7 @@ theorem cylinder_measure (ω₀ : ℕ → Fin (m + 1)) (n : ℕ) :
   rw [hset]
   unfold digitMeasure
   rw [Measure.infinitePi_pi _ fun j _ => measurableSet_singleton _]
-  simp [PMF.toMeasure_apply_singleton, PMF.uniformOfFintype_apply]
+  simp [PMF.toMeasure_apply_singleton, uniformPMF_apply]
 
 /-- **Frostman at scale `n`.** -/
 theorem nu_le_of_ediam_lt (s : Set ℝ) (n : ℕ)

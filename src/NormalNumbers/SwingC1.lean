@@ -893,10 +893,10 @@ def HDepth (b L : ℕ) : Prop :=
 theorem hWindowChar_of_hDepth (b L : ℕ) (h : HDepth b L) : HWindowChar b L := by
   obtain ⟨κ, _, hA, hB⟩ := h
   intro a ha haL
-  rw [NormedAddCommGroup.tendsto_nhds_zero]
+  rw [NormedAddGroup.tendsto_nhds_zero]
   intro ε hε
-  have hbad' := (NormedAddCommGroup.tendsto_nhds_zero.mp hB) (ε / 4) (by linarith)
-  have h1 := (NormedAddCommGroup.tendsto_nhds_zero.mp (hA a ha haL)) (ε / 4) (by linarith)
+  have hbad' := (NormedAddGroup.tendsto_nhds_zero.mp hB) (ε / 4) (by linarith)
+  have h1 := (NormedAddGroup.tendsto_nhds_zero.mp (hA a ha haL)) (ε / 4) (by linarith)
   filter_upwards [h1, hbad'] with N hN1 hN2
   have hbd := norm_windowCharSum_sub_trunc b L κ a N
   have hN2' : (carryBadCount b L κ N : ℝ) / N ≤ ε / 4 := le_of_lt (by simpa using hN2)

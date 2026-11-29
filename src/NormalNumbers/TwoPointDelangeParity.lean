@@ -747,7 +747,7 @@ lemma norm_kA_le {n : ℕ} (hn : n ≠ 0) : ‖kA n‖ ≤ 2 ^ omegaNat n := by
       = ∏ p ∈ n.primeFactors, ‖kA (p ^ n.factorization p)‖ := by
         rw [norm_prod]
     _ ≤ ∏ _p ∈ n.primeFactors, (2 : ℝ) :=
-        Finset.prod_le_prod (fun p _ => norm_nonneg _)
+        Finset.prod_le_prod₀ (fun p _ => norm_nonneg _)
           (fun p hp => norm_kA_prime_pow_le (Nat.prime_of_mem_primeFactors hp) _)
     _ = 2 ^ omegaNat n := by rw [Finset.prod_const, omegaNat]
 

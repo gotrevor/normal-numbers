@@ -246,7 +246,7 @@ theorem omegaVLS_le {Y P₀ m : ℕ} (hY : 2 ≤ Y) (hm : m < Y ^ 102) : omegaVL
 lemma exists_primes_card_gt (K : ℕ) : ∃ J : Finset ℕ, J.card = K ∧ ∀ p ∈ J, p.Prime ∧ K < p := by
   have hinf : {p : ℕ | p.Prime ∧ K < p}.Infinite := by
     have := Nat.infinite_setOfPred_prime.sdiff (Set.finite_le_nat K)
-    refine this.mono fun p hp => ⟨hp.1, by simpa using hp.2⟩
+    refine this.mono fun p (hp : p ∈ {p : ℕ | p.Prime} \ {i | i ≤ K}) => ⟨hp.1, by simpa using hp.2⟩
   obtain ⟨J, hJ, hc⟩ := hinf.exists_subset_card_eq K
   exact ⟨J, hc, fun p hp => hJ hp⟩
 

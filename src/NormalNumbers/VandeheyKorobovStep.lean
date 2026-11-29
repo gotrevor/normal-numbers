@@ -137,7 +137,7 @@ lemma one_le_cP (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
   calc
     (1 : ℝ) = ∏ p ∈ P, (1 : ℝ) := by simp
     _ ≤ ∏ p ∈ P, (p : ℝ) ^ x / ((p : ℝ) ^ x - 1) := by
-      apply Finset.prod_le_prod (fun _ _ => zero_le_one)
+      apply Finset.prod_le_prod₀ (fun _ _ => zero_le_one)
       intro p hp
       have hpR : (1 : ℝ) < p := by exact_mod_cast (hP p hp).two_le
       have hpow : 1 < (p : ℝ) ^ x := Real.one_lt_rpow hpR hx

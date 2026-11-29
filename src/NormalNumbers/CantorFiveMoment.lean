@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.CantorLiouvilleAll
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Base-5 coin points and their second moment
@@ -109,7 +110,7 @@ theorem phiF_add_int (t : ℝ) (n : ℤ) : phiF (t + n) = phiF t := by
 theorem phiF_neg (t : ℝ) : phiF (-t) = phiF t := by
   unfold phiF
   rw [← norm_star]
-  congr 1
+  refine congrArg (‖·‖) ?_
   simp only [star_div₀, star_add, star_one, RCLike.star_def, conj_ee, map_ofNat]
   ring_nf
 
@@ -291,7 +292,7 @@ theorem HfF_nonneg (free : ℕ → Bool) (v k : ℕ) (u : ℝ) : 0 ≤ HfF free 
   Finset.prod_nonneg fun _ _ => phiF_nonneg _
 
 theorem HfF_le_one (free : ℕ → Bool) (v k : ℕ) (u : ℝ) : HfF free v k u ≤ 1 :=
-  Finset.prod_le_one (fun _ _ => phiF_nonneg _) fun _ _ => phiF_le_one _
+  Finset.prod_le_one₀ (fun _ _ => phiF_nonneg _) fun _ _ => phiF_le_one _
 
 theorem HfF_periodic (free : ℕ → Bool) (v k : ℕ) (u : ℝ) (s : ℤ) :
     HfF free v k (u + 5 ^ k * s) = HfF free v k u := by
@@ -594,7 +595,7 @@ theorem BfF_nonneg (free : ℕ → Bool) (M : ℕ) (ξ : ℝ) : 0 ≤ BfF free M
   Finset.prod_nonneg fun _ _ => phiF_nonneg _
 
 theorem BfF_le_one (free : ℕ → Bool) (M : ℕ) (ξ : ℝ) : BfF free M ξ ≤ 1 :=
-  Finset.prod_le_one (fun _ _ => phiF_nonneg _) fun _ _ => phiF_le_one _
+  Finset.prod_le_one₀ (fun _ _ => phiF_nonneg _) fun _ _ => phiF_le_one _
 
 theorem BfF_neg (free : ℕ → Bool) (M : ℕ) (ξ : ℝ) : BfF free M (-ξ) = BfF free M ξ := by
   unfold BfF
@@ -612,7 +613,7 @@ theorem BfF_le_HfF (free : ℕ → Bool) (v k : ℕ) (u : ℝ) :
   rw [← Finset.prod_sdiff hsub]
   have h1 : ∏ p ∈ (Finset.range (v + k)).filter (fun p => free p = true) \ posSet free v k,
       phiF (5 ^ v * u / 5 ^ (p + 1)) ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => phiF_nonneg _) fun _ _ => phiF_le_one _
+    Finset.prod_le_one₀ (fun _ _ => phiF_nonneg _) fun _ _ => phiF_le_one _
   have h2 : 0 ≤ ∏ p ∈ posSet free v k, phiF (5 ^ v * u / 5 ^ (p + 1)) :=
     Finset.prod_nonneg fun _ _ => phiF_nonneg _
   nlinarith

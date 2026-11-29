@@ -209,8 +209,11 @@ lemma bump_sub_le {E : Set Ω} {ρ : ℝ} (hρ : 0 < ρ) (y z : Ω) :
   unfold bump
   linarith
 
-lemma continuous_bump (E : Set Ω) (ρ : ℝ) : Continuous (bump E ρ) :=
-  continuous_const.sub (continuous_const.min ((continuous_infDist_pt E).div_const ρ))
+lemma continuous_bump (E : Set Ω) (ρ : ℝ) : Continuous (bump E ρ) := by
+  -- v4.36 port: pin the constants so unification does not unfold `min` on `ℝ`.
+  unfold bump
+  exact (continuous_const (y := (1 : ℝ))).sub
+    ((continuous_const (y := (1 : ℝ))).min ((continuous_infDist_pt E).div_const ρ))
 
 end bump
 

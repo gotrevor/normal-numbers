@@ -282,7 +282,7 @@ theorem abs_shiftCorr_sub_trunc_le (b : ℕ) (hb : 2 ≤ b) (p q : ℕ) (t : ℝ
       = ‖∑ i ∈ range R, phase (t * (pairTail b p q (c + (i + j) * Q)
           - pairTail b p q (c + (i + j') * Q)))‖ := by
     rw [shiftCorr_largeProg]
-    congr 1
+    refine congrArg (‖·‖) ?_
     exact Finset.sum_congr rfl fun i _ => by rw [shiftPairDiff_eq_pairTail]
   rcases Nat.eq_zero_or_pos R with rfl | hR
   · simp [hrw, truncErr_nonneg b p q P c j j' t K 0 hb]

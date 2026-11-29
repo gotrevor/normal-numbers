@@ -383,7 +383,7 @@ lemma euler_prod_le (W : ℕ) (hW : 3 ≤ W) :
         exact one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast hpp.two_le)
       nlinarith
     refine (one_sub_inv_le_exp_tsw hx0 hxb).trans (Real.exp_le_exp.mpr (by linarith))
-  refine (prod_le_prod (fun p hp => by
+  refine (prod_le_prod₀ (fun p hp => by
     have hpp := (Nat.mem_primesBelow.mp hp).2
     have : (p : ℝ) ^ (-(1 - η)) < 1 := rpow_neg_lt_one_tsw hpp (by linarith)
     exact inv_nonneg.mpr (by linarith)) key).trans ?_

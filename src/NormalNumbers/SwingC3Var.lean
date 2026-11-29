@@ -259,7 +259,7 @@ theorem norm_sum_addChar_prod_le {Q j : ℕ} (hQ : 0 < Q) (hj0 : 0 < j) (hjQ : j
             have hne : p ≠ q := fun hpq => hq (hpq ▸ hp)
             exact hpair (hsmem p hp) hqmem hne
           have := ihs (m * q) c (Nat.mul_pos hm hqpos)
-            (Nat.Coprime.mul hmQ (hcopQ q hqmem)) hcop'
+            (Nat.Coprime.mul_left hmQ (hcopQ q hqmem)) hcop'
           exact mul_le_mul_of_nonneg_left this (norm_nonneg _)
         refine (Finset.sum_le_sum hterm).trans ?_
         rw [← Finset.sum_mul]
@@ -375,7 +375,7 @@ theorem var_pow_le_primePeriod {b P K : ℕ} (h : ℤ) (hb : 2 ≤ b)
   have hcast : ((primePeriod P K : ℕ) : ℝ) = ∏ p ∈ (Finset.Ioc P K).filter Nat.Prime, (p : ℝ) := by
     rw [primePeriod, Nat.cast_prod]
   rw [hcast, ← Finset.prod_const]
-  refine Finset.prod_le_prod (fun p _ => by linarith) (fun p hp => ?_)
+  refine Finset.prod_le_prod₀ (fun p _ => by linarith) (fun p hp => ?_)
   have hPp : P < p := (Finset.mem_Ioc.1 (Finset.mem_filter.1 hp).1).1
   have : (P : ℝ) + 1 ≤ (p : ℝ) := by exact_mod_cast hPp
   linarith

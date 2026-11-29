@@ -883,8 +883,11 @@ theorem integral_devAvg_sq_le (δ : S → ℕ → S) (d t : S) (q : List ℕ)
 /-! ## From the variance bound to a word-sum bound -/
 
 lemma measurable_devAvg (δ : S → ℕ → S) (d t : S) (q : List ℕ) (L : ℝ) (K : ℕ) :
-    Measurable (devAvg δ d t q L K) :=
-  measurable_const.mul (Finset.measurable_sum _ fun k _ => measurable_devFun δ d t q L k)
+    Measurable (devAvg δ d t q L K) := by
+  -- v4.36 port: unfold first and name the finset; unification unfolded the `Finset.sum`.
+  unfold devAvg
+  exact measurable_const.mul
+    (Finset.measurable_sum (Finset.range K) fun k _ => measurable_devFun δ d t q L k)
 
 omit [Fintype S] [DecidableEq S] in
 lemma abs_devAvg_le (δ : S → ℕ → S) (d t : S) (q : List ℕ) {L : ℝ} (hL0 : 0 ≤ L) (hL1 : L ≤ 1)

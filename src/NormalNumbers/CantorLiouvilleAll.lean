@@ -6,6 +6,7 @@ Authors: Trevor Morris
 import NormalNumbers.CantorLiouville
 import NormalNumbers.LevinSparse
 import NormalNumbers.SchedFamily
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # The exact normality profile of the Cantor–Liouville points: `IsNormal b x ↔ ¬ 3 ∣ b`

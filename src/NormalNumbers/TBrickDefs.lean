@@ -28,7 +28,7 @@ open MeasureTheory
 
 /-- The union of `r` consecutive d-ary intervals of order `m`, starting at
 index `j` (as a half-open interval `[j/d^m, (j+r)/d^m)`). -/
-def daryCell (d m : ℕ) (j : ℤ) (r : ℕ) : Set ℝ :=
+noncomputable def daryCell (d m : ℕ) (j : ℤ) (r : ℕ) : Set ℝ :=
   Set.Ico ((j : ℝ) / d ^ m) (((j : ℝ) + r) / d ^ m)
 
 /-- The Lebesgue measure of `r` consecutive order-`m` cells is `r/d^m`. -/

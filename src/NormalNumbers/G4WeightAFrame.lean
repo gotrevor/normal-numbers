@@ -208,7 +208,11 @@ lemma gridFrameWA_Ffull (W : TWeight) (bb : ℕ) (hbb : 2 ≤ bb) (G : GridParam
     (hne : (apSample X G.P₀ G.b₀).Nonempty) (sm : Finset ℕ) (γ : Torus G.rDim)
     {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) (D : ℕ) :
     (gridFrameWA W a bb hbb G X hne sm γ hη hε D).Ffull
-      = (gridFrameW W bb hbb G X hne sm γ hη hε D).Ffull := rfl
+      = (gridFrameW W bb hbb G X hne sm γ hη hε D).Ffull := by
+  -- v4.36 port: unfold `Ffull` first, so the kernel compares the shared fields rather than the
+  -- two frames (whose `S` fields differ) through the now-unfoldable real arithmetic.
+  unfold Frame.Ffull Frame.shift
+  rfl
 
 theorem gridFrameWA_weightAC_Ffull_decomp (W : TWeight)
     (hW : ∀ m : ℕ, ((W.wN m : ℕ) : ℝ) = weightAW a c m) (bb : ℕ)

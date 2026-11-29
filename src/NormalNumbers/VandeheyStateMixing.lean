@@ -114,7 +114,7 @@ theorem abs_gaussMeasure_cylinder_inter_sub_le
     rw [hX, setIntegral_inter_preimage v hpos hs B hB hB1]
   -- continuity ingredients
   have hcontw : ContinuousOn gaussDensityReal (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.inv₀
+    apply ContinuousOn.inv₀ (f := fun y : ℝ => (1 + y) * Real.log 2)
     · exact ((continuous_const.add continuous_id).mul continuous_const).continuousOn
     · intro y hy
       have := hy.1

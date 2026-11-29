@@ -1059,7 +1059,7 @@ theorem termE4c_tendsto (hS : SqrtFreshMassZero P) (hP : DivergentRecip P) :
       ≤ Real.exp (0.25 * Real.log (N : ℝ)) := by
     have h1 : (∏ j : Fin (JG P N), (Nat.floor (TG N j) : ℝ))
         ≤ ∏ j : Fin (JG P N), TG N j :=
-      Finset.prod_le_prod (fun j _ => Nat.cast_nonneg _)
+      Finset.prod_le_prod₀ (fun j _ => Nat.cast_nonneg _)
         (fun j _ => Nat.floor_le (by rw [hTeq]; positivity))
     have h2 : (∏ j : Fin (JG P N), TG N j)
         = Real.exp (∑ j : Fin (JG P N),

@@ -67,7 +67,9 @@ theorem volume_eball_le {R : ℝ} (hR : 0 < R) (hg : 0 < Fintype.card g) :
   have hf_eq : ∀ z, f z = Real.exp (-b * (z ⬝ᵥ z)) := by
     intro z
     simp only [f, dotProduct, ← Real.exp_sum, Finset.mul_sum, sq]
-  have hf_int : Integrable f := Integrable.fintype_prod (fun _ => integrable_exp_neg_mul_sq hb)
+  have hf_int : Integrable f :=
+    Integrable.fintype_prod (f := fun (_ : g) (t : ℝ) => Real.exp (-b * t ^ 2))
+      (μ := fun _ => volume) (fun _ => integrable_exp_neg_mul_sq hb)
   have hf_nonneg : ∀ z, 0 ≤ f z := fun z => Finset.prod_nonneg fun i _ => (Real.exp_pos _).le
   have h_total : ∫ z, f z = Real.sqrt (π / b) ^ n := by
     simp only [f]
@@ -99,11 +101,11 @@ theorem volume_eball_le {R : ℝ} (hR : 0 < R) (hg : 0 < Fintype.card g) :
   refine key.trans (le_of_eq ?_)
   -- `e^{n/2} (π/b)^{n/2} = (√(e π / b))^n = (√(2πe/n) R)^n`
   have he : Real.exp ((n : ℝ) / 2) = Real.sqrt (Real.exp 1) ^ n := by
-    rw [Real.sqrt_eq_rpow, ← Real.exp_mul, ← Real.exp_nat_mul]; congr 1; ring
+    rw [Real.sqrt_eq_rpow, ← Real.exp_mul, ← Real.exp_nat_mul]; exact congrArg Real.exp (by ring)
   rw [he, ← mul_pow]
-  congr 1
+  refine congrArg (· ^ n) ?_
   rw [← Real.sqrt_mul (Real.exp_pos 1).le, ← Real.sqrt_mul_self hR.le, ← Real.sqrt_mul (by positivity)]
-  congr 1
+  refine congrArg Real.sqrt ?_
   simp only [b]
   field_simp
 

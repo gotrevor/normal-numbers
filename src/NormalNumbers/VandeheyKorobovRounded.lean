@@ -228,7 +228,7 @@ lemma roundedDivisor_lower {m : ℕ} (hm : m ≠ 0) (x : ℝ) :
   rw [natCast_rpow_eq_prod_primeFactors hm x]
   unfold roundedDivisor
   push_cast
-  exact Finset.prod_le_prod (fun p hp => Real.rpow_nonneg (by positivity) _)
+  exact Finset.prod_le_prod₀ (fun p hp => Real.rpow_nonneg (by positivity) _)
     (fun p hp => prime_rpow_le_roundedFactor hp)
 
 lemma roundedDivisor_upper {m : ℕ} (hm : m ≠ 0) {x : ℝ} (hx0 : 0 ≤ x) :
@@ -240,7 +240,7 @@ lemma roundedDivisor_upper {m : ℕ} (hm : m ≠ 0) {x : ℝ} (hx0 : 0 ≤ x) :
           (p : ℝ) ^ (x * m.factorization p)) := by
     unfold roundedDivisor
     push_cast
-    exact Finset.prod_le_prod (fun p hp => by positivity)
+    exact Finset.prod_le_prod₀ (fun p hp => by positivity)
       (fun p hp => roundedFactor_le hx0 hp)
   rw [show (∏ p ∈ m.primeFactors,
         ((p : ℝ) ^ roundedCorrection m x p * p *
@@ -264,7 +264,7 @@ lemma supportProd_le_primeProd (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
     {m : ℕ} (hsupp : m.primeFactors ⊆ P) :
     supportProd m ≤ Literature.VandeheyDiff.primeProd P := by
   unfold supportProd Literature.VandeheyDiff.primeProd
-  exact Finset.prod_le_prod_of_subset_of_one_le hsupp
+  exact Finset.prod_le_prod_of_subset_of_one_le₀ hsupp
     (fun _ _ => Nat.zero_le _) fun p hp _ => (hP p hp).one_le
 
 lemma roundedDivisor_upper_primeProd (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)

@@ -248,7 +248,7 @@ theorem gaussMeasure_univ : gaussMeasure Set.univ = 1 := by
     nlinarith [hx.1]
   set g : ℝ → ℝ := fun x => ((1 + x) * Real.log 2)⁻¹ with hg
   have hc : ContinuousOn g (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.inv₀ (by fun_prop)
+    apply ContinuousOn.inv₀ (f := fun x : ℝ => (1 + x) * Real.log 2) (by fun_prop)
     intro x hx
     exact (hpos x hx).ne'
   have hInt : MeasureTheory.IntegrableOn g (Set.Ioo (0 : ℝ) 1) volume :=

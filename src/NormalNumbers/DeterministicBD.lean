@@ -850,7 +850,8 @@ theorem dimH_detRecipProducts (b : ℕ) (hb : 2 ≤ b) : dimH (detRecipProducts 
   refine le_antisymm ((dimH_mono hsub).trans ?_) zero_le
   rw [dimH_union, dimH_singleton]
   refine max_le zero_le ?_
-  refine (dimH_image_le_of_contDiffAt fun z hz => contDiffAt_inv ℝ hz.2).trans ?_
+  refine (dimH_image_le_of_contDiffAt
+    fun z (hz : z ∈ detProducts b \ {0}) => contDiffAt_inv ℝ hz.2).trans ?_
   exact (dimH_mono sdiff_subset).trans (dimH_detProducts b hb).le
 
 /-- `dimH s = 0` makes `s` Lebesgue-null. -/
