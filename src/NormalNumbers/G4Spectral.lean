@@ -48,7 +48,7 @@ lemma gramL_isLowerTriangular (s : ℕ) : (gramL s).IsLowerTriangular := by
   intro i j hij
   simp only [OrderDual.toDual_lt_toDual] at hij
   unfold gramL
-  rw [if_neg (ne_of_gt hij).symm, if_neg]
+  rw [ite_eq_right (ne_of_gt hij).symm, ite_eq_right]
   intro h
   have := Fin.lt_def.mp hij
   omega
@@ -81,10 +81,10 @@ noncomputable def ldlSummand (s : ℕ) (a b c : Fin s) : ℝ := gramL s a c * gr
 lemma ldlSummand_eq_zero {s : ℕ} {a b c : Fin s} (hca : c ≠ a) (hcb : c ≠ b)
     (h : ¬ ((c : ℕ) + 1 = a ∧ (c : ℕ) + 1 = b)) : ldlSummand s a b c = 0 := by
   unfold ldlSummand gramL
-  rw [if_neg hca.symm, if_neg hcb.symm]
+  rw [ite_eq_right hca.symm, ite_eq_right hcb.symm]
   by_cases h1 : (c : ℕ) + 1 = a
-  · rw [if_pos h1, if_neg (fun h2 => h ⟨h1, h2⟩)]; ring
-  · rw [if_neg h1]; ring
+  · rw [ite_eq_left h1, ite_eq_right (fun h2 => h ⟨h1, h2⟩)]; ring
+  · rw [ite_eq_right h1]; ring
 
 /-- The factorisation `T = L D Lᵀ`, entrywise. -/
 lemma ldl_apply (s : ℕ) (a b : Fin s) :
@@ -115,7 +115,7 @@ lemma gram_eq_LDLt (s : ℕ) : gram s = gramL s * diagonal (gramD s) * (gramL s)
       rw [Finset.sum_eq_add_of_mem a a' (Finset.mem_univ _) (Finset.mem_univ _) hne]
       · unfold ldlSummand gramL gramD gram
         have h1 : (a' : ℕ) + 1 = a := by simp [ha']; omega
-        simp only [if_true, if_neg hne, h1]
+        simp only [if_true, ite_eq_right hne, h1]
         have : ((a : ℕ) : ℝ) = ((a' : ℕ) : ℝ) + 1 := by
           rw [ha']; simp; push_cast [Nat.cast_sub (by omega : 1 ≤ (a : ℕ))]; ring
         rw [this]
@@ -165,7 +165,7 @@ lemma gram_eq_LDLt (s : ℕ) : gram s = gramL s * diagonal (gramD s) * (gramL s)
         · simp
       · rw [Finset.sum_eq_zero]
         · unfold gram
-          rw [if_neg hab, if_neg (by tauto)]
+          rw [ite_eq_right hab, ite_eq_right (by tauto)]
         · intro c _
           by_cases hca : c = a
           · subst hca
@@ -191,7 +191,7 @@ lemma gram_apply_eq (s : ℕ) (k c : Fin s) :
   by_cases hck : c = k
   · subst hck; simp
   · have hkc : k ≠ c := Ne.symm hck
-    rw [if_neg hkc, if_neg hck]
+    rw [ite_eq_right hkc, ite_eq_right hck]
     by_cases h1 : (k : ℕ) + 1 = c
     · have h2 : ¬ ((c : ℕ) + 1 = k) := by omega
       simp [h1, h2]
@@ -206,12 +206,12 @@ lemma sum_ite_succ {s : ℕ} (k : Fin s) (v : Fin s → ℝ) :
   · rw [Finset.sum_eq_single ⟨(k : ℕ) + 1, h⟩]
     · simp
     · intro c _ hc
-      rw [if_neg]
+      rw [ite_eq_right]
       intro h'; apply hc; ext; simp [← h']
     · simp
   · apply Finset.sum_eq_zero
     intro c _
-    rw [if_neg]
+    rw [ite_eq_right]
     intro h'
     exact h (h' ▸ c.isLt)
 
@@ -221,14 +221,14 @@ lemma sum_ite_pred {s : ℕ} (k : Fin s) (v : Fin s → ℝ) :
   split_ifs with h
   · rw [Finset.sum_eq_single ⟨(k : ℕ) - 1, by omega⟩]
     · simp only
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
     · intro c _ hc
-      rw [if_neg]
+      rw [ite_eq_right]
       intro h'; apply hc; ext; simp; omega
     · simp
   · apply Finset.sum_eq_zero
     intro c _
-    rw [if_neg]
+    rw [ite_eq_right]
     omega
 
 /-- `(T v)_k = 2 v_k − v_{k+1} − v_{k−1}` with the boundary terms read as `0`. -/
@@ -343,7 +343,7 @@ lemma gram_transpose (s : ℕ) : (gram s)ᵀ = gram s := by
   simp only [gram]
   by_cases h : a = b
   · subst h; simp
-  · rw [if_neg (Ne.symm h), if_neg h]
+  · rw [ite_eq_right (Ne.symm h), ite_eq_right h]
     simp only [or_comm]
 
 /-- Eigenvectors of the symmetric `gram` for distinct eigenvalues are orthogonal. -/

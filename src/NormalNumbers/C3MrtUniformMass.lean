@@ -284,14 +284,14 @@ theorem resonant_big_mass_le {z : ℂ} (hz : ‖z‖ = 1) {t δ A : ℝ} (hδ0 :
     intro x
     rw [hfm]
     by_cases h : 1 ≤ x
-    · simp only [if_pos h]
+    · simp only [ite_eq_left h]
       rcases le_or_gt (2 * π * x - π - δ) 0 with hd | hd
       · have : 64 * δ / (2 * π * x - π - δ) ≤ 0 := div_nonpos_of_nonneg_of_nonpos (by positivity) hd
         -- impossible: the denominator is positive for x ≥ 1
         exfalso
         nlinarith
       · positivity
-    · simp only [if_neg h]; norm_num
+    · simp only [ite_eq_right h]; norm_num
   have hfenn : ∀ x, 0 ≤ ferr x := by intro x; rw [hfe]; positivity
   -- the per-window bound, put in the symmetric shape
   have hstep : ∀ m ∈ Finset.Icc (-(K : ℤ)) (K : ℤ),
@@ -314,7 +314,7 @@ theorem resonant_big_mass_le {z : ℂ} (hz : ‖z‖ = 1) {t δ A : ℝ} (hδ0 :
         ring
       rw [heq, hfm]
       by_cases h1 : (1 : ℝ) ≤ |(m : ℝ)|
-      · simp only [if_pos h1]
+      · simp only [ite_eq_left h1]
         have hm1 : (1 : ℝ) ≤ |(m : ℝ)| := h1
         have hlow : 2 * π * |(m : ℝ)| - π ≤ resGamma z m := by
           have h2 : |z.arg| ≤ π := Complex.abs_arg_le_pi z
@@ -327,7 +327,7 @@ theorem resonant_big_mass_le {z : ℂ} (hz : ‖z‖ = 1) {t δ A : ℝ} (hδ0 :
         have hd2 : (0 : ℝ) < 2 * π * |(m : ℝ)| - π - δ := by nlinarith
         refine div_le_div_of_nonneg_left (by positivity) hd2 ?_
         linarith
-      · simp only [if_neg h1]
+      · simp only [ite_eq_right h1]
         rw [div_le_iff₀ hden]
         linarith
     · -- the error term decays in `|m|`
@@ -390,7 +390,7 @@ theorem resonant_big_mass_le {z : ℂ} (hz : ‖z‖ = 1) {t δ A : ℝ} (hδ0 :
         have := (Finset.mem_Icc.1 hm).1
         exact_mod_cast this
       rw [hfm]
-      simp only [if_pos hm1]
+      simp only [ite_eq_left hm1]
       rw [div_eq_mul_inv]
     rw [Finset.sum_congr rfl hbody, ← Finset.mul_sum]
     have := sum_inv_gap_le (δ := δ) hδ0.le hδpi K

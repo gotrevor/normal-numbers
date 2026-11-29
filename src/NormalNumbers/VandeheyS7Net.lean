@@ -105,7 +105,7 @@ theorem exists_stateNet (Φ : MapState) (x : ℝ) {η ρ : ℝ} (hη : 0 < η) (
       refine ⟨⟨(j : ℕ), by omega⟩, fun _ => ?_⟩
       have hlt : ((⟨(j : ℕ), by omega⟩ : Fin (F.card + 1)) : ℕ) < F.card := j.2
       have hcenval : cen ⟨(j : ℕ), by omega⟩ = cen0 ⟨(j : ℕ), hlt⟩ := by
-        rw [hcendef]; exact dif_pos hlt
+        rw [hcendef]; exact dite_eq_left hlt
       have hjj : (⟨(j : ℕ), hlt⟩ : Fin F.card) = j := by exact Fin.ext rfl
       have hent : entryVec (cen ⟨(j : ℕ), by omega⟩) = y := by
         rw [hcenval, hjj, hcen0 j, hj, Equiv.symm_apply_apply]

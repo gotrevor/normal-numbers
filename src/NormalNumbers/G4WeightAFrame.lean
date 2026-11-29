@@ -355,13 +355,13 @@ lemma omegaBigA_layer_cake {Ca : ℕ} (hCa : ∀ p, a p ≤ Ca) (R P₀ m : ℕ)
   rw [Finset.sum_comm, Finset.sum_filter]
   refine Finset.sum_congr rfl fun p _ => ?_
   by_cases hQ : ¬ p ∣ P₀ ∧ R < p
-  · rw [if_pos hQ]
+  · rw [ite_eq_left hQ]
     have hterm : ∀ k : ℕ, (if k ≤ a p ∧ ¬ p ∣ P₀ ∧ R < p then 1 else 0)
         = (if k ≤ a p then 1 else 0) := by
       intro k
       by_cases hk : k ≤ a p
-      · rw [if_pos ⟨hk, hQ⟩, if_pos hk]
-      · rw [if_neg (by tauto), if_neg hk]
+      · rw [ite_eq_left ⟨hk, hQ⟩, ite_eq_left hk]
+      · rw [ite_eq_right (by tauto), ite_eq_right hk]
     rw [Finset.sum_congr rfl fun k _ => hterm k]
     rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, smul_eq_mul, mul_one, add_zero]
     have hset : (Finset.Icc 1 Ca).filter (fun k => k ≤ a p) = Finset.Icc 1 (a p) := by
@@ -372,9 +372,9 @@ lemma omegaBigA_layer_cake {Ca : ℕ} (hCa : ∀ p, a p ≤ Ca) (R P₀ m : ℕ)
       · rintro ⟨h1, h2⟩; exact ⟨⟨h1, h2.trans (hCa p)⟩, h2⟩
     rw [hset, Nat.card_Icc]
     omega
-  · rw [if_neg hQ]
+  · rw [ite_eq_right hQ]
     refine (Finset.sum_eq_zero fun k _ => ?_).symm
-    rw [if_neg (by tauto)]
+    rw [ite_eq_right (by tauto)]
 
 /-- The `a`-weighted large-prime average is at most the sum of the `Ca` subset averages. -/
 theorem bigAvgA_le_sum {Ca : ℕ} (hCa : ∀ p, a p ≤ Ca) (bb : ℕ) (G : GridParams) (X R : ℕ) :

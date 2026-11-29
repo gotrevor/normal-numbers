@@ -586,7 +586,7 @@ lemma bad_weight_le (m n : ℕ) :
     have hJ : J ∈ range (S + 1) := by
       rw [mem_range, Nat.lt_succ_iff]; exact J_le_of_NJ_le (by omega)
     have hiI : i ∈ I J := by simp only [I, mem_Ico]; omega
-    calc (1 : ℝ) / (i + 1) = if i ∈ I J then (1 : ℝ) / (i + 1) else 0 := by rw [if_pos hiI]
+    calc (1 : ℝ) / (i + 1) = if i ∈ I J then (1 : ℝ) / (i + 1) else 0 := by rw [ite_eq_left hiI]
       _ ≤ _ := single_le_sum (f := fun J => if i ∈ I J then (1 : ℝ) / (i + 1) else 0)
           (fun J _ => by split_ifs <;> positivity) hJ
   calc ∑ i ∈ (range n).filter (Bad m), (1 : ℝ) / (i + 1)
@@ -706,7 +706,7 @@ theorem isLogNormal_zeroed (b : ℕ) (hb : 2 ≤ b) (z : ℝ) (hz : IsNormal b z
     unfold MatchesAt
     refine forall_congr' fun j => imp_congr_right fun hj => ?_
     have : ¬ InBlk (i + j) := fun hb' => hi ⟨j, hj, hb'⟩
-    simp only [u, zeroed, if_neg this]
+    simp only [u, zeroed, ite_eq_right this]
   have hdiff : ∀ n, |(∑ i ∈ range n, fu i) - ∑ i ∈ range n, ft i| ≤
       ∑ i ∈ (range n).filter (Bad m), (1 : ℝ) / (i + 1) := by
     intro n
@@ -771,7 +771,7 @@ theorem exists_isLogNormal_not_isSimplyNormal (b : ℕ) (hb : 2 ≤ b) :
     · exact hb0
     · exact ht i
   have hblk : ∀ J i, LogNormalWitness.NJ J ≤ i → i < 2 * LogNormalWitness.NJ J → u i = 0 := fun J i h1 h2 => by
-    simp only [u, LogNormalWitness.zeroed]; exact if_pos (show LogNormalWitness.InBlk i from ⟨J, h1, h2⟩)
+    simp only [u, LogNormalWitness.zeroed]; exact ite_eq_left (show LogNormalWitness.InBlk i from ⟨J, h1, h2⟩)
   have hp : ProperDigits b u := by
     intro N
     refine ⟨LogNormalWitness.NJ N, ?_, ?_⟩
@@ -822,8 +822,8 @@ theorem exists_isLogNormal_not_isSimplyNormal (b : ℕ) (hb : 2 ≤ b) :
           rw [hblk J i (by omega) hi1] at hi2; exact absurd hi2 (by norm_num)
         refine ⟨hlt, ?_⟩
         have hnb : ¬ LogNormalWitness.InBlk i := by
-          intro hin; simp only [u, LogNormalWitness.zeroed, if_pos hin] at hi2; exact absurd hi2 (by norm_num)
-        simpa [u, LogNormalWitness.zeroed, if_neg hnb] using hi2
+          intro hin; simp only [u, LogNormalWitness.zeroed, ite_eq_left hin] at hi2; exact absurd hi2 (by norm_num)
+        simpa [u, LogNormalWitness.zeroed, ite_eq_right hnb] using hi2
       have := card_le_card hsub
       simp only [Cu, Ct]; simp at h2; omega
     have hS' := hS.comp LogNormalWitness.two_mul_NJ_tendsto

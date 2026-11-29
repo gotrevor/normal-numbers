@@ -88,13 +88,13 @@ theorem main_bound (hV : VandeheyThm51) {S : ℕ → Prop} {z N G H B : ℕ} (h 
     intro j hj
     rw [Finset.mem_range] at hj
     by_cases hbj : bad j
-    · rw [if_pos hbj]
+    · rw [ite_eq_left hbj]
       have : ‖∑ t ∈ range H, f (j * H + t)‖ ≤ H := by
         refine (norm_sum_le _ _).trans ?_
         simp [hf1]
       have : 0 ≤ δ / 2 * H := by positivity
       linarith
-    rw [if_neg hbj, zero_add]
+    rw [ite_eq_right hbj, zero_add]
     simp only [bad, not_or, not_exists, not_and] at hbj
     obtain ⟨hj0, hjm⟩ := hbj
     set n₀ := j * H with hn₀

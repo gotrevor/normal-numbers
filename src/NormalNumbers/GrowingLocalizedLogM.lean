@@ -79,7 +79,7 @@ theorem bigM_two_le {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) :
   have hQ : 0 < primeProd P :=
     Finset.prod_pos fun p hp => (hP p hp).1.pos
   unfold bigM
-  apply Finset.prod_le_prod' 
+  apply Finset.prod_le_prod 
   intro p hp
   exact factor_two_le (hP p hp).1 (hP p hp).2 (Finset.dvd_prod_of_mem _ hp) hQ
 

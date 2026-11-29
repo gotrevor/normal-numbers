@@ -85,7 +85,7 @@ theorem delangeOmegaT_eq (z : ℂ) (N : ℕ) :
     rw [delangeKernel_prime_mul hpp hm0]
     by_cases hdvd : p ∣ m
     · simp [hdvd]
-    · simp only [hdvd, not_false_eq_true, if_true, if_neg]
+    · simp only [hdvd, not_false_eq_true, if_true, ite_eq_right]
       push_cast
       field_simp
       try ring
@@ -234,15 +234,15 @@ theorem delangeSvDeriv_eq (N : ℕ) (v : ℂ) :
     have hpc : ((p : ℂ)) ≠ 0 := Nat.cast_ne_zero.mpr hpp.pos.ne'
     have hmc : ((m : ℂ)) ≠ 0 := Nat.cast_ne_zero.mpr hm0
     by_cases hdvd : p ∣ m
-    · rw [if_neg (not_squarefree_mul_self hpp hdvd)]
+    · rw [ite_eq_right (not_squarefree_mul_self hpp hdvd)]
       simp [hdvd]
     · obtain ⟨hiff, homega⟩ := squarefree_mul_prime_iff hpp hm0 hdvd
       simp only [hdvd, not_false_eq_true, if_true]
       by_cases hsq : Squarefree m
-      · rw [if_pos (hiff.mpr hsq), if_pos hsq, homega]
+      · rw [ite_eq_left (hiff.mpr hsq), ite_eq_left hsq, homega]
         push_cast
         field_simp
-      · rw [if_neg (fun h => hsq (hiff.mp h)), if_neg hsq]
+      · rw [ite_eq_right (fun h => hsq (hiff.mp h)), ite_eq_right hsq]
         simp
   rw [Finset.sum_congr rfl hinner, ← Finset.mul_sum, ← Finset.sum_filter, delangeSvRestr]
 
@@ -599,12 +599,12 @@ theorem tendsto_delangeL_atTop : Tendsto delangeL atTop atTop := by
   classical
   have hf : ∀ n : ℕ, 0 ≤ Set.indicator {p : ℕ | p.Prime} (fun n : ℕ => (1 : ℝ) / n) n := by
     intro n
-    simp only [Set.indicator_apply, Set.mem_setOf_eq]
+    simp only [Set.indicator_apply, Set.mem_ofPred_eq]
     split <;> positivity
   have hg := (not_summable_iff_tendsto_nat_atTop_of_nonneg hf).mp not_summable_one_div_on_primes
   have hcomp := hg.comp (Filter.tendsto_add_atTop_nat 1)
   refine hcomp.congr fun N => ?_
-  simp only [Function.comp_apply, Set.indicator_apply, Set.mem_setOf_eq]
+  simp only [Function.comp_apply, Set.indicator_apply, Set.mem_ofPred_eq]
   rw [← Finset.sum_filter, delangeL, primesLe]
 
 /-- **THE REDUCTION.**  If the scale-comparison error is bounded along the ray `[0,1]·v`,

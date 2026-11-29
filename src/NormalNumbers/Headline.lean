@@ -92,9 +92,9 @@ private theorem count_map_range_eq_card_filter (f : ℕ → ℕ) (c p : ℕ) :
     rw [List.range_succ, List.map_append, List.count_append, Finset.range_add_one]
     simp only [List.map_cons, List.map_nil, List.count_cons, List.count_nil, zero_add]
     by_cases h : f n = c
-    · rw [Finset.filter_insert, if_pos h, Finset.card_insert_of_notMem (by simp), ih]
+    · rw [Finset.filter_insert, ite_eq_left h, Finset.card_insert_of_notMem (by simp), ih]
       simp [h]
-    · rw [Finset.filter_insert, if_neg h, ih]
+    · rw [Finset.filter_insert, ite_eq_right h, ih]
       simp [h]
 
 /-- `xstar` is absolutely normal (Track A's full `IsNormal` in every base

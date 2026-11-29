@@ -42,7 +42,7 @@ theorem two_mul_dpK_le (k p : ℕ) : 2 * dpK k p ≤ p := by
   · omega
   · omega
 
-theorem dpK_eq (k p : ℕ) (h : 2 * k ≤ p) : dpK k p = k := by rw [dpK, if_pos h]
+theorem dpK_eq (k p : ℕ) (h : 2 * k ≤ p) : dpK k p = k := by rw [dpK, ite_eq_left h]
 
 /-- With `d_p = k` on the sieve range the graded sifted condition is the ungraded one. -/
 theorem siftedCondD_const_iff {k : ℕ} (A U : Finset ℕ) (dd : ℕ → ℕ)

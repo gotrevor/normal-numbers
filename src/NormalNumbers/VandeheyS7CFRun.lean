@@ -53,7 +53,7 @@ theorem readMap_cfDigit_mob {x : ℝ} (hx : ∀ k, gaussMap^[k] x ∈ Set.Ioo (0
       (by exact_mod_cast one_le_cfDigit hx n)).mob (gaussMap^[n + 1] x) = gaussMap^[n] x := by
   have h0 : gaussMap^[n] x ∈ Set.Ioo (0:ℝ) 1 := hx n
   have hstep : gaussMap^[n + 1] x = Int.fract (gaussMap^[n] x)⁻¹ := by
-    rw [Function.iterate_succ_apply', gaussMap, if_neg h0.1.ne']
+    rw [Function.iterate_succ_apply', gaussMap, ite_eq_right h0.1.ne']
   have hcast : ((cfDigit x n : ℕ) : ℝ) = (⌊(gaussMap^[n] x)⁻¹⌋ : ℝ) := by
     rw [cfDigit]
     exact natCast_floor_eq_intCast_floor (le_of_lt (inv_pos.2 h0.1))

@@ -64,7 +64,7 @@ lemma gaussMap_readState_mob {a : ℝ} (ha : 1 ≤ a) (han : ∃ m : ℤ, a = (m
   have h1 : 0 < t + (m : ℝ) := by linarith [ht.1]
   rw [readState_mob]
   have hne : (1:ℝ) / (t + (m : ℝ)) ≠ 0 := by positivity
-  rw [gaussMap, if_neg hne, one_div, inv_inv, Int.fract_add_intCast,
+  rw [gaussMap, ite_eq_right hne, one_div, inv_inv, Int.fract_add_intCast,
     Int.fract_eq_self.2 ⟨ht.1.le, ht.2⟩]
 
 /-- `cylState w` maps `(0,1)` into `(0,1)` when all digits are genuine. -/
@@ -101,7 +101,7 @@ lemma one_le_readDigit {x : ℝ} (hx : ∀ k, gaussMap^[k] x ∈ Set.Ioo (0:ℝ)
     1 ≤ readDigit x n := by
   have h0 : gaussMap^[n] x ∈ Set.Ioo (0:ℝ) 1 := hx n
   have hstep : gaussMap^[n + 1] x = Int.fract (gaussMap^[n] x)⁻¹ := by
-    rw [Function.iterate_succ_apply', gaussMap, if_neg h0.1.ne']
+    rw [Function.iterate_succ_apply', gaussMap, ite_eq_right h0.1.ne']
   have hone : (1:ℝ) < (gaussMap^[n] x)⁻¹ := by
     rw [lt_inv_comm₀ one_pos h0.1]; simpa using h0.2
   have hfl : (1:ℝ) ≤ (⌊(gaussMap^[n] x)⁻¹⌋ : ℝ) := by
@@ -122,7 +122,7 @@ theorem readStateAt_mob {x : ℝ} (hx : ∀ k, gaussMap^[k] x ∈ Set.Ioo (0:ℝ
     (readStateAt x n).mob (gaussMap^[n + 1] x) = gaussMap^[n] x := by
   have h1 := one_le_readDigit hx n
   have hpos : 0 < readDigit x n := lt_of_lt_of_le zero_lt_one h1
-  rw [readStateAt, dif_pos hpos, readState_mob]
+  rw [readStateAt, dite_eq_left hpos, readState_mob]
   have hsum : gaussMap^[n + 1] x + readDigit x n = 1 / gaussMap^[n] x := by
     unfold readDigit; ring
   rw [hsum, one_div, one_div, inv_inv]

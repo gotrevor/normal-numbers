@@ -50,7 +50,7 @@ lemma gaussMap_two_one_sub_of_lt {t : ℝ} (ht0 : 0 < t) (ht : t < 1 / 2) :
     rw [Int.floor_eq_iff]
     constructor <;> [exact_mod_cast hinv1.le; exact_mod_cast hinv]
   have hstep : gaussMap (1 - t) = t / (1 - t) := by
-    rw [gaussMap, if_neg hune, Int.fract, hfloor]
+    rw [gaussMap, ite_eq_right hune, Int.fract, hfloor]
     push_cast
     field_simp
     ring
@@ -59,7 +59,7 @@ lemma gaussMap_two_one_sub_of_lt {t : ℝ} (ht0 : 0 < t) (ht : t < 1 / 2) :
   have hvinv : (t / (1 - t))⁻¹ = t⁻¹ - 1 := by
     rw [inv_div]
     field_simp
-  rw [gaussMap, if_neg hv0, hvinv, gaussMap, if_neg (ne_of_gt ht0)]
+  rw [gaussMap, ite_eq_right hv0, hvinv, gaussMap, ite_eq_right (ne_of_gt ht0)]
   rw [show t⁻¹ - 1 = t⁻¹ - (1 : ℤ) by push_cast; ring, Int.fract_sub_intCast]
 
 /-- `T (1 − t) = T² t` when `t > 1/2`. -/
@@ -78,12 +78,12 @@ lemma gaussMap_one_sub_of_gt {t : ℝ} (ht : 1 / 2 < t) (ht1 : t < 1) :
     rw [Int.floor_eq_iff]
     constructor <;> [exact_mod_cast hinv1.le; exact_mod_cast hinv]
   have hstep : gaussMap t = (1 - t) / t := by
-    rw [gaussMap, if_neg (ne_of_gt ht0), Int.fract, hfloor]
+    rw [gaussMap, ite_eq_right (ne_of_gt ht0), Int.fract, hfloor]
     push_cast
     field_simp
   rw [hstep]
   have hw0 : (1 - t) / t ≠ 0 := by positivity
-  rw [gaussMap, if_neg hune, gaussMap, if_neg hw0, inv_div]
+  rw [gaussMap, ite_eq_right hune, gaussMap, ite_eq_right hw0, inv_div]
   have hdiff : (1 - t)⁻¹ = t / (1 - t) + 1 := by field_simp; ring
   rw [hdiff, Int.fract_add_one]
 
@@ -142,7 +142,7 @@ lemma isCFNormal_fract_inv_of_pos {x : ℝ} (hx : 0 < x) (h : IsCFNormal (Int.fr
   rcases lt_trichotomy x 1 with hlt | heq | hgt
   · -- `x ∈ (0,1)`: `fract x⁻¹ = T x`
     have hfx : Int.fract x = x := Int.fract_eq_self.mpr ⟨hx.le, hlt⟩
-    have hgauss : gaussMap x = Int.fract x⁻¹ := by rw [gaussMap, if_neg hx0]
+    have hgauss : gaussMap x = Int.fract x⁻¹ := by rw [gaussMap, ite_eq_right hx0]
     rw [← hgauss]
     exact isCFNormal_gaussMap (by rwa [hfx] at h)
   · exact absurd heq (by intro h0; exact hirr ⟨1, by rw [h0]; norm_num⟩)
@@ -154,7 +154,7 @@ lemma isCFNormal_fract_inv_of_pos {x : ℝ} (hx : 0 < x) (h : IsCFNormal (Int.fr
     have hfinv : Int.fract x⁻¹ = x⁻¹ := Int.fract_eq_self.mpr ⟨hinv0.le, hinv1⟩
     rw [hfinv]
     refine isCFNormal_of_gaussMap ?_
-    rw [gaussMap, if_neg (ne_of_gt hinv0), inv_inv]
+    rw [gaussMap, ite_eq_right (ne_of_gt hinv0), inv_inv]
     exact h
 
 /-- `x ↦ 1/x`. -/
@@ -390,14 +390,14 @@ lemma cfEquiv_fract_inv_of_pos {x : ℝ} (hx : 0 < x) (hirr : Irrational x) :
   · have hfx : Int.fract x = x := Int.fract_eq_self.mpr ⟨hx.le, hlt⟩
     refine ⟨0, 1, ?_⟩
     simp only [Function.iterate_zero, id_eq, Function.iterate_one, hfx]
-    rw [gaussMap, if_neg hx0]
+    rw [gaussMap, ite_eq_right hx0]
   · exact absurd heq (by intro h; exact hirr ⟨1, by rw [h]; norm_num⟩)
   · have hinv0 : 0 < x⁻¹ := by positivity
     have hinv1 : x⁻¹ < 1 := by rw [inv_lt_one_iff₀]; exact Or.inr hgt
     have hfinv : Int.fract x⁻¹ = x⁻¹ := Int.fract_eq_self.mpr ⟨hinv0.le, hinv1⟩
     refine ⟨1, 0, ?_⟩
     simp only [Function.iterate_one, Function.iterate_zero, id_eq, hfinv]
-    rw [gaussMap, if_neg (ne_of_gt hinv0), inv_inv]
+    rw [gaussMap, ite_eq_right (ne_of_gt hinv0), inv_inv]
 
 theorem mobiusCFEquiv_inv : MobiusCFEquiv 0 1 1 0 := by
   intro x hirr hden

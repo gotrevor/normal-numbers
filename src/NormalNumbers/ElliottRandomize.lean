@@ -66,7 +66,7 @@ theorem phase_mul_norm (z : ℂ) : phase z * (‖z‖ : ℂ) = z := by
   · simp [hz]
   · have hn : ((‖z‖ : ℝ) : ℂ) ≠ 0 := by
       simpa using (norm_ne_zero_iff.mpr hz)
-    rw [phase, if_neg hz, div_mul_cancel₀ _ hn]
+    rw [phase, ite_eq_right hz, div_mul_cancel₀ _ hn]
 
 /-- `phase z * conj z = ‖z‖` — the phase cancels against the conjugate. -/
 theorem phase_mul_conj (z : ℂ) : phase z * conj z = (‖z‖ : ℂ) := by
@@ -78,7 +78,7 @@ theorem phase_mul_conj (z : ℂ) : phase z * conj z = (‖z‖ : ℂ) := by
       rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
       push_cast
       ring
-    rw [phase, if_neg hz, div_mul_eq_mul_div, hzz, mul_div_assoc, div_self hn, mul_one]
+    rw [phase, ite_eq_right hz, div_mul_eq_mul_div, hzz, mul_div_assoc, div_self hn, mul_one]
 
 /-- The sign attached to a Boolean. -/
 def sgn (b : Bool) : ℝ := if b then 1 else -1

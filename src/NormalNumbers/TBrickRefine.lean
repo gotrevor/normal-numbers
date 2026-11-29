@@ -46,8 +46,8 @@ theorem exists_word_of_mem_goodExtSet {w : List ℕ} {C : ℝ} {n : ℕ} {x : �
   simp only [goodExtSet, Set.mem_iUnion] at hx
   obtain ⟨u, hu, hxu⟩ := hx
   by_cases h : (cfK u : ℝ) ≤ Real.exp (C * n)
-  · exact ⟨u, hu, h, by rwa [if_pos h] at hxu⟩
-  · rw [if_neg h] at hxu
+  · exact ⟨u, hu, h, by rwa [ite_eq_left h] at hxu⟩
+  · rw [ite_eq_right h] at hxu
     exact absurd hxu (Set.notMem_empty x)
 
 /-- A point of `cfCylinder (w ++ u)` has `u` as its CF digits at offsets
@@ -752,26 +752,26 @@ theorem TBrick.exists_extend_succ {t : ℕ} (B : TBrick t) :
       ?_, ?_, ?_, ?_⟩, rfl, ?_⟩
     · intro d hd2 hdt
       by_cases h : d = t + 1
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         norm_num
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         exact B.hr1 d hd2 (by omega)
     · intro d hd2 hdt
       by_cases h : d = t + 1
-      · rw [if_pos h]
-      · rw [if_neg h]
+      · rw [ite_eq_left h]
+      · rw [ite_eq_right h]
         exact B.hr2 d hd2 (by omega)
     · intro d hd2 hdt
       by_cases h : d = t + 1
       · subst h
         simpa using hsub'
-      · simp only [if_neg h]
+      · simp only [ite_eq_right h]
         exact B.hsub d hd2 (by omega)
     · intro d hd2 hdt
       by_cases h : d = t + 1
       · subst h
         simpa using hrat'
-      · simp only [if_neg h]
+      · simp only [ite_eq_right h]
         exact B.hratio d hd2 (by omega)
     · intro d hd2 hdt
       have h : d ≠ t + 1 := by omega

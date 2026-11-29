@@ -130,21 +130,21 @@ lemma card_res_eq_winCount (c : ℕ → ℕ) (w : List ℕ) (r N : ℕ) (hr : r 
   rw [winCount]
   refine Finset.card_nbij' (fun n => n / 4) (fun m => 4 * m + r) ?_ ?_ ?_ ?_
   · intro n hn
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hn
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hn
     obtain ⟨hlt, hmod, hmatch⟩ := hn
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range]
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range]
     refine ⟨(lt_blocks_iff hr N (n / 4)).2 ?_, hmatch⟩
     omega
   · intro m hm
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hm
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hm
     obtain ⟨hlt, hmatch⟩ := hm
     have hlt' := (lt_blocks_iff hr N m).1 hlt
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range]
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range]
     refine ⟨hlt', by omega, ?_⟩
     rw [show (4 * m + r) / 4 = m by omega]
     exact hmatch
   · intro n hn
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hn
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hn
     obtain ⟨-, hmod, -⟩ := hn
     show 4 * (n / 4) + r = n
     omega
@@ -249,18 +249,18 @@ lemma indicator_decomp (hc16 : ∀ m, c m < 16) (n : ℕ) :
   rw [Finset.sum_eq_single (n % 4)]
   · rw [Finset.sum_eq_single k₀]
     · rw [show (if n % 4 = n % 4 ∧ blk c S m = wordOf 16 S k₀ then (1:ℝ) else 0) = 1 from
-        if_pos ⟨rfl, hblk⟩, mul_one, ← hblk]
+        ite_eq_left ⟨rfl, hblk⟩, mul_one, ← hblk]
     · intro k hk hne
       have : ¬ (n % 4 = n % 4 ∧ blk c S m = wordOf 16 S k) := by
         rintro ⟨-, h⟩
         exact hne (wordOf_injOn 16 (by norm_num) S k₀ k hk₀lt (Finset.mem_range.mp hk)
           (hblk ▸ h)).symm
-      rw [if_neg this, mul_zero]
+      rw [ite_eq_right this, mul_zero]
     · intro h; exact absurd (Finset.mem_range.mpr hk₀lt) h
   · intro r hr hne
     refine Finset.sum_eq_zero (fun k _ => ?_)
     have : ¬ (n % 4 = r ∧ blk c S m = wordOf 16 S k) := fun h => hne h.1.symm
-    rw [if_neg this, mul_zero]
+    rw [ite_eq_right this, mul_zero]
   · intro h; exact absurd hr₀ h
 
 /-- **Block-density workhorse.**  Any event determined by the residue of the bit position mod `4`

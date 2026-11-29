@@ -91,7 +91,7 @@ theorem statePhaseG_truncState (k : ℕ) (y : Fin k → ℕ) (Y : ℕ) (h : ℤ)
           truncState_eq_none_iff.mpr (fun u hu => by
             rw [hsi] at hu; rw [← Option.some.inj hu]; omega)
         have hz : zSee k y h (i : ℕ) t = 1 := by
-          rw [zSee, if_neg (fun hc => ht ((hdp (i : ℕ) t).1 hc))]
+          rw [zSee, ite_eq_right (fun hc => ht ((hdp (i : ℕ) t).1 hc))]
         rw [hnone]
         simp [hz]
 
@@ -262,7 +262,7 @@ theorem sum_jointModelG_testFG_eq (k : ℕ) (y : Fin k → ℕ) (Y : ℕ) (h : �
   have hz : ∀ i : {q // q ∈ P}, ∀ j : Fin k,
       dp (i : ℕ) ≤ (j : ℕ) → zSee k y h (i : ℕ) j = 1 := by
     intro i j hij
-    rw [zSee, if_neg (fun hc => absurd ((hdp (i : ℕ) j).1 hc) (by omega))]
+    rw [zSee, ite_eq_right (fun hc => absurd ((hdp (i : ℕ) j).1 hc) (by omega))]
   have key := radical_phase_productG_eq (ι := {q // q ∈ P}) k
     (fun i : {q // q ∈ P} => dp (i : ℕ)) (fun i => hdpk (i : ℕ))
     (primeRecip (primeOf P)) (fun i => zSee k y h (i : ℕ)) hz

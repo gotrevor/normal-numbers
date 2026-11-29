@@ -131,12 +131,12 @@ theorem gadBit_low (q p a d : ℕ) (ha : 2 ≤ a) :
   refine ⟨?_, ?_⟩
   · unfold gadBit
     by_cases h : gadTrig q p a d
-    · rw [if_pos h, if_neg (by omega : ¬ p = p + a), if_neg (by omega : ¬ p = p + a + 1)]
-    · rw [if_neg h]
+    · rw [ite_eq_left h, ite_eq_right (by omega : ¬ p = p + a), ite_eq_right (by omega : ¬ p = p + a + 1)]
+    · rw [ite_eq_right h]
   · unfold gadBit
     by_cases h : gadTrig q p a d
-    · rw [if_pos h, if_neg (by omega : ¬ p + 1 = p + a), if_neg (by omega : ¬ p + 1 = p + a + 1)]
-    · rw [if_neg h]
+    · rw [ite_eq_left h, ite_eq_right (by omega : ¬ p + 1 = p + a), ite_eq_right (by omega : ¬ p + 1 = p + a + 1)]
+    · rw [ite_eq_right h]
 
 /-- The table carrying a whole list of gadgets. -/
 def multiG (q : ℕ) : List (ℕ × ℕ) → ℕ → ℕ → ℕ
@@ -166,7 +166,7 @@ theorem multiG_of_notMem (q : ℕ) (gs : List (ℕ × ℕ)) (r d : ℕ)
   | nil => rfl
   | cons pa gs ih =>
       obtain ⟨p, a⟩ := pa
-      rw [multiG_cons, if_neg (h (p, a) (by simp))]
+      rw [multiG_cons, ite_eq_right (h (p, a) (by simp))]
       exact ih (fun qa hqa => h qa (by simp [hqa]))
 
 /-- The gadget reads only the bits on its own quadruple. -/
@@ -181,8 +181,8 @@ theorem gadBit_congr (q p a : ℕ) (d e : ℕ) (h : ∀ u ∈ quadSet p a, bitw 
     rw [h0, h1, h2, h3]
   unfold gadBit
   by_cases hT : gadTrig q p a d
-  · rw [if_pos (htrig.mpr hT), if_pos hT, h2, h3, h r hr]
-  · rw [if_neg (fun hc => hT (htrig.mp hc)), if_neg hT, h r hr]
+  · rw [ite_eq_left (htrig.mpr hT), ite_eq_left hT, h2, h3, h r hr]
+  · rw [ite_eq_right (fun hc => hT (htrig.mp hc)), ite_eq_right hT, h r hr]
 
 /-- Changing the digit only inside one quadruple leaves the other gadgets' output alone. -/
 theorem multiG_congr_off (q : ℕ) (gs : List (ℕ × ℕ)) (p a : ℕ) (d e : ℕ)
@@ -195,10 +195,10 @@ theorem multiG_congr_off (q : ℕ) (gs : List (ℕ × ℕ)) (p a : ℕ) (d e : �
       obtain ⟨p', a'⟩ := pa
       rw [multiG_cons, multiG_cons]
       by_cases hmem : r ∈ quadSet p' a'
-      · rw [if_pos hmem, if_pos hmem]
+      · rw [ite_eq_left hmem, ite_eq_left hmem]
         exact gadBit_congr q p' a' d e
           (fun u hu => hbits u (hdisj (p', a') (by simp) u hu)) r hmem
-      · rw [if_neg hmem, if_neg hmem]
+      · rw [ite_eq_right hmem, ite_eq_right hmem]
         exact ih (fun qa hqa => hdisj qa (by simp [hqa]))
 
 /-! ## The removal involution -/
@@ -214,28 +214,28 @@ theorem gadSwap_lt (q p a d : ℕ) : gadSwap q p a d < 2 ^ q := swapBits_lt _ _ 
 theorem bitw_gadSwap_low (q p a d : ℕ) (ha : 2 ≤ a) (hq : p + a + 1 < q) :
     bitw q (gadSwap q p a d) p = bitw q d (p + 1) := by
   rw [gadSwap, bitw_swapBits q (p + a) (p + a + 1) _ p (by omega),
-    if_neg (by omega : ¬ p = p + a), if_neg (by omega : ¬ p = p + a + 1),
-    bitw_swapBits q p (p + 1) d p (by omega), if_pos rfl]
+    ite_eq_right (by omega : ¬ p = p + a), ite_eq_right (by omega : ¬ p = p + a + 1),
+    bitw_swapBits q p (p + 1) d p (by omega), ite_eq_left rfl]
 
 theorem bitw_gadSwap_low' (q p a d : ℕ) (ha : 2 ≤ a) (hq : p + a + 1 < q) :
     bitw q (gadSwap q p a d) (p + 1) = bitw q d p := by
   rw [gadSwap, bitw_swapBits q (p + a) (p + a + 1) _ (p + 1) (by omega),
-    if_neg (by omega : ¬ p + 1 = p + a), if_neg (by omega : ¬ p + 1 = p + a + 1),
-    bitw_swapBits q p (p + 1) d (p + 1) (by omega), if_neg (by omega : ¬ p + 1 = p),
-    if_pos rfl]
+    ite_eq_right (by omega : ¬ p + 1 = p + a), ite_eq_right (by omega : ¬ p + 1 = p + a + 1),
+    bitw_swapBits q p (p + 1) d (p + 1) (by omega), ite_eq_right (by omega : ¬ p + 1 = p),
+    ite_eq_left rfl]
 
 theorem bitw_gadSwap_high (q p a d : ℕ) (ha : 2 ≤ a) (hq : p + a + 1 < q) :
     bitw q (gadSwap q p a d) (p + a) = bitw q d (p + a + 1) := by
-  rw [gadSwap, bitw_swapBits q (p + a) (p + a + 1) _ (p + a) (by omega), if_pos rfl,
+  rw [gadSwap, bitw_swapBits q (p + a) (p + a + 1) _ (p + a) (by omega), ite_eq_left rfl,
     bitw_swapBits q p (p + 1) d (p + a + 1) (by omega),
-    if_neg (by omega : ¬ p + a + 1 = p), if_neg (by omega : ¬ p + a + 1 = p + 1)]
+    ite_eq_right (by omega : ¬ p + a + 1 = p), ite_eq_right (by omega : ¬ p + a + 1 = p + 1)]
 
 theorem bitw_gadSwap_high' (q p a d : ℕ) (ha : 2 ≤ a) (hq : p + a + 1 < q) :
     bitw q (gadSwap q p a d) (p + a + 1) = bitw q d (p + a) := by
   rw [gadSwap, bitw_swapBits q (p + a) (p + a + 1) _ (p + a + 1) (by omega),
-    if_neg (by omega : ¬ p + a + 1 = p + a), if_pos rfl,
+    ite_eq_right (by omega : ¬ p + a + 1 = p + a), ite_eq_left rfl,
     bitw_swapBits q p (p + 1) d (p + a) (by omega),
-    if_neg (by omega : ¬ p + a = p), if_neg (by omega : ¬ p + a = p + 1)]
+    ite_eq_right (by omega : ¬ p + a = p), ite_eq_right (by omega : ¬ p + a = p + 1)]
 
 theorem bitw_gadSwap_other (q p a d r : ℕ) (ha : 2 ≤ a) (hq : p + a + 1 < q)
     (hmem : r ∉ quadSet p a) : bitw q (gadSwap q p a d) r = bitw q d r := by
@@ -243,8 +243,8 @@ theorem bitw_gadSwap_other (q p a d r : ℕ) (ha : 2 ≤ a) (hq : p + a + 1 < q)
   push_neg at hmem
   obtain ⟨h0, h1, h2, h3⟩ := hmem
   rcases Nat.lt_or_ge r q with hr | hr
-  · rw [gadSwap, bitw_swapBits q (p + a) (p + a + 1) _ r hr, if_neg h2, if_neg h3,
-      bitw_swapBits q p (p + 1) d r hr, if_neg h0, if_neg h1]
+  · rw [gadSwap, bitw_swapBits q (p + a) (p + a + 1) _ r hr, ite_eq_right h2, ite_eq_right h3,
+      bitw_swapBits q p (p + 1) d r hr, ite_eq_right h0, ite_eq_right h1]
   · rw [bitw_of_ge _ _ _ hr, bitw_of_ge _ _ _ hr]
 
 /-- **The involution preserves the trigger.** -/
@@ -284,10 +284,10 @@ theorem gadPhi_lt (q p a d : ℕ) (hd : d < 2 ^ q) : gadPhi q p a d < 2 ^ q := b
 theorem gadPhi_involutive (q p a d : ℕ) (ha : 2 ≤ a) (hq : p + a + 1 < q) (hd : d < 2 ^ q) :
     gadPhi q p a (gadPhi q p a d) = d := by
   by_cases hT : gadTrig q p a d
-  · have h1 : gadPhi q p a d = gadSwap q p a d := by rw [gadPhi, if_pos hT]
-    rw [h1, gadPhi, if_pos ((gadTrig_gadSwap q p a d ha hq).mpr hT),
+  · have h1 : gadPhi q p a d = gadSwap q p a d := by rw [gadPhi, ite_eq_left hT]
+    rw [h1, gadPhi, ite_eq_left ((gadTrig_gadSwap q p a d ha hq).mpr hT),
       gadSwap_involutive q p a d ha hq hd]
-  · have h1 : gadPhi q p a d = d := by rw [gadPhi, if_neg hT]
+  · have h1 : gadPhi q p a d = d := by rw [gadPhi, ite_eq_right hT]
     rw [h1, h1]
 
 theorem bitw_gadPhi_off (q p a d u : ℕ) (ha : 2 ≤ a) (hq : p + a + 1 < q)
@@ -344,10 +344,10 @@ theorem pair_swap_eq {I : Finset ℕ} {i j : ℕ} (h : i ∈ I ↔ j ∈ I) (x y
     (if i ∈ I then x else 0) + (if j ∈ I then y else 0)
       = (if i ∈ I then y else 0) + (if j ∈ I then x else 0) := by
   by_cases hi : i ∈ I
-  · rw [if_pos hi, if_pos hi, if_pos (h.mp hi), if_pos (h.mp hi)]
+  · rw [ite_eq_left hi, ite_eq_left hi, ite_eq_left (h.mp hi), ite_eq_left (h.mp hi)]
     omega
   · have hj : j ∉ I := fun hc => hi (h.mpr hc)
-    rw [if_neg hi, if_neg hi, if_neg hj, if_neg hj]
+    rw [ite_eq_right hi, ite_eq_right hi, ite_eq_right hj, ite_eq_right hj]
 
 section Removal
 
@@ -356,7 +356,7 @@ variable (q p a : ℕ) (gs : List (ℕ × ℕ))
 /-- Off the head gadget's quadruple the two tables agree. -/
 theorem multiG_cons_off (r d : ℕ) (hr : r ∉ quadSet p a) :
     multiG q ((p, a) :: gs) r d = multiG q gs r d := by
-  rw [multiG_cons, if_neg hr]
+  rw [multiG_cons, ite_eq_right hr]
 
 /-- On the head gadget's quadruple the tail table is the plain bit. -/
 theorem multiG_tail_on (hdisj : ∀ pa ∈ gs, ∀ u ∈ quadSet pa.1 pa.2, u ∉ quadSet p a)
@@ -371,7 +371,7 @@ theorem multiG_cons_sum_of_high (ha : 2 ≤ a)
     ∑ r ∈ I, multiG q ((p, a) :: gs) r d = ∑ r ∈ I, multiG q gs r d := by
   classical
   have hL : ∀ r ∈ quadSet p a, multiG q ((p, a) :: gs) r d = gadBit q p a r d := fun r hr => by
-    rw [multiG_cons, if_pos hr]
+    rw [multiG_cons, ite_eq_left hr]
   have hR : ∀ r ∈ quadSet p a, multiG q gs r d = bitw q d r :=
     fun r hr => multiG_tail_on q p a gs hdisj r d hr
   have hmp : p ∈ quadSet p a := mem_quadSet.mpr (Or.inl rfl)
@@ -390,13 +390,13 @@ theorem multiG_cons_sum_of_high (ha : 2 ≤ a)
   · rw [hL (p + a) hmh, hL (p + a + 1) hmh1, hR (p + a) hmh, hR (p + a + 1) hmh1]
     by_cases hT : gadTrig q p a d
     · have hhi : gadBit q p a (p + a) d = bitw q d (p + a + 1) := by
-        rw [gadBit, if_pos hT, if_pos rfl]
+        rw [gadBit, ite_eq_left hT, ite_eq_left rfl]
       have hhi' : gadBit q p a (p + a + 1) d = bitw q d (p + a) := by
-        rw [gadBit, if_pos hT, if_neg (by omega : ¬ p + a + 1 = p + a), if_pos rfl]
+        rw [gadBit, ite_eq_left hT, ite_eq_right (by omega : ¬ p + a + 1 = p + a), ite_eq_left rfl]
       rw [hhi, hhi']
       exact pair_swap_eq hhigh _ _
-    · have hhi : gadBit q p a (p + a) d = bitw q d (p + a) := by rw [gadBit, if_neg hT]
-      have hhi' : gadBit q p a (p + a + 1) d = bitw q d (p + a + 1) := by rw [gadBit, if_neg hT]
+    · have hhi : gadBit q p a (p + a) d = bitw q d (p + a) := by rw [gadBit, ite_eq_right hT]
+      have hhi' : gadBit q p a (p + a + 1) d = bitw q d (p + a + 1) := by rw [gadBit, ite_eq_right hT]
       rw [hhi, hhi']
 
 /-- **Removal, low case.**  If the trace holds both or neither of the low pair `{p, p+1}`, the
@@ -407,7 +407,7 @@ theorem multiG_cons_sum_of_low (ha : 2 ≤ a) (hq : p + a + 1 < q)
     ∑ r ∈ I, multiG q ((p, a) :: gs) r d = ∑ r ∈ I, multiG q gs r (gadPhi q p a d) := by
   classical
   have hL : ∀ r ∈ quadSet p a, multiG q ((p, a) :: gs) r d = gadBit q p a r d := fun r hr => by
-    rw [multiG_cons, if_pos hr]
+    rw [multiG_cons, ite_eq_left hr]
   have hR : ∀ r ∈ quadSet p a, multiG q gs r (gadPhi q p a d) = bitw q (gadPhi q p a d) r :=
     fun r hr => multiG_tail_on q p a gs hdisj r (gadPhi q p a d) hr
   have hmp : p ∈ quadSet p a := mem_quadSet.mpr (Or.inl rfl)
@@ -427,30 +427,30 @@ theorem multiG_cons_sum_of_low (ha : 2 ≤ a) (hq : p + a + 1 < q)
   · rw [hL p hmp, hL (p + 1) hmp1, hR p hmp, hR (p + 1) hmp1, hb.1, hb.2]
     by_cases hT : gadTrig q p a d
     · have e0 : bitw q (gadPhi q p a d) p = bitw q d (p + 1) := by
-        rw [gadPhi, if_pos hT]; exact bitw_gadSwap_low q p a d ha hq
+        rw [gadPhi, ite_eq_left hT]; exact bitw_gadSwap_low q p a d ha hq
       have e1 : bitw q (gadPhi q p a d) (p + 1) = bitw q d p := by
-        rw [gadPhi, if_pos hT]; exact bitw_gadSwap_low' q p a d ha hq
+        rw [gadPhi, ite_eq_left hT]; exact bitw_gadSwap_low' q p a d ha hq
       rw [e0, e1]
       exact pair_swap_eq hlow _ _
-    · have e0 : bitw q (gadPhi q p a d) p = bitw q d p := by rw [gadPhi, if_neg hT]
-      have e1 : bitw q (gadPhi q p a d) (p + 1) = bitw q d (p + 1) := by rw [gadPhi, if_neg hT]
+    · have e0 : bitw q (gadPhi q p a d) p = bitw q d p := by rw [gadPhi, ite_eq_right hT]
+      have e1 : bitw q (gadPhi q p a d) (p + 1) = bitw q d (p + 1) := by rw [gadPhi, ite_eq_right hT]
       rw [e0, e1]
   · rw [hL (p + a) hmh, hL (p + a + 1) hmh1, hR (p + a) hmh, hR (p + a + 1) hmh1]
     by_cases hT : gadTrig q p a d
     · have hhi : gadBit q p a (p + a) d = bitw q d (p + a + 1) := by
-        rw [gadBit, if_pos hT, if_pos rfl]
+        rw [gadBit, ite_eq_left hT, ite_eq_left rfl]
       have hhi' : gadBit q p a (p + a + 1) d = bitw q d (p + a) := by
-        rw [gadBit, if_pos hT, if_neg (by omega : ¬ p + a + 1 = p + a), if_pos rfl]
+        rw [gadBit, ite_eq_left hT, ite_eq_right (by omega : ¬ p + a + 1 = p + a), ite_eq_left rfl]
       have e2 : bitw q (gadPhi q p a d) (p + a) = bitw q d (p + a + 1) := by
-        rw [gadPhi, if_pos hT]; exact bitw_gadSwap_high q p a d ha hq
+        rw [gadPhi, ite_eq_left hT]; exact bitw_gadSwap_high q p a d ha hq
       have e3 : bitw q (gadPhi q p a d) (p + a + 1) = bitw q d (p + a) := by
-        rw [gadPhi, if_pos hT]; exact bitw_gadSwap_high' q p a d ha hq
+        rw [gadPhi, ite_eq_left hT]; exact bitw_gadSwap_high' q p a d ha hq
       rw [hhi, hhi', e2, e3]
-    · have hhi : gadBit q p a (p + a) d = bitw q d (p + a) := by rw [gadBit, if_neg hT]
-      have hhi' : gadBit q p a (p + a + 1) d = bitw q d (p + a + 1) := by rw [gadBit, if_neg hT]
-      have e2 : bitw q (gadPhi q p a d) (p + a) = bitw q d (p + a) := by rw [gadPhi, if_neg hT]
+    · have hhi : gadBit q p a (p + a) d = bitw q d (p + a) := by rw [gadBit, ite_eq_right hT]
+      have hhi' : gadBit q p a (p + a + 1) d = bitw q d (p + a + 1) := by rw [gadBit, ite_eq_right hT]
+      have e2 : bitw q (gadPhi q p a d) (p + a) = bitw q d (p + a) := by rw [gadPhi, ite_eq_right hT]
       have e3 : bitw q (gadPhi q p a d) (p + a + 1) = bitw q d (p + a + 1) := by
-        rw [gadPhi, if_neg hT]
+        rw [gadPhi, ite_eq_right hT]
       rw [hhi, hhi', e2, e3]
 
 /-! ### The removal lemmas, at the level of the digit generating function -/
@@ -510,8 +510,8 @@ variable (q p a : ℕ)
 theorem multiG_single (r d : ℕ) : multiG q [(p, a)] r d = gadBit q p a r d := by
   rw [multiG_cons]
   by_cases hr : r ∈ quadSet p a
-  · rw [if_pos hr]
-  · rw [if_neg hr, multiG_nil, gadBit]
+  · rw [ite_eq_left hr]
+  · rw [ite_eq_right hr, multiG_nil, gadBit]
     rw [mem_quadSet] at hr
     push_neg at hr
     obtain ⟨-, -, h3, h4⟩ := hr
@@ -569,8 +569,8 @@ theorem gad_sum_forced (hq : p + a + 1 < q) (I : Finset ℕ) (v o : ℕ → ℕ)
     Finset.prod_congr rfl (fun i _ => gfac_sum p a I v o hv i),
     ← Finset.prod_sdiff (quadSet_subset hq), mul_comm]
   congr 1
-  · exact Finset.prod_congr rfl (fun i hi => by rw [if_pos hi])
-  · exact Finset.prod_congr rfl (fun i hi => by rw [if_neg (Finset.mem_sdiff.mp hi).2])
+  · exact Finset.prod_congr rfl (fun i hi => by rw [ite_eq_left hi])
+  · exact Finset.prod_congr rfl (fun i hi => by rw [ite_eq_right (Finset.mem_sdiff.mp hi).2])
 
 /-- Under `gadTrig`, the four coupled bits are exactly `vvg ε` and the table outputs `wwg ε`. -/
 theorem gad_pattern (ha : 2 ≤ a) (d : ℕ) (hP : gadTrig q p a d) {ε : ℕ} (h0 : bitw q d p = ε) :
@@ -584,25 +584,25 @@ theorem gad_pattern (ha : 2 ≤ a) (d : ℕ) (hP : gadTrig q p a d) {ε : ℕ} (
   · intro i hi
     rw [mem_quadSet] at hi
     rcases hi with rfl | rfl | rfl | rfl
-    · rw [vvg, if_pos rfl]; exact h0
-    · rw [vvg, if_neg (by omega), if_pos rfl]; exact h1
-    · rw [vvg, if_neg (by omega), if_neg (by omega), if_pos rfl, hA, h1]
-    · rw [vvg, if_neg (by omega), if_neg (by omega), if_neg (by omega), hB, h0]
+    · rw [vvg, ite_eq_left rfl]; exact h0
+    · rw [vvg, ite_eq_right (by omega), ite_eq_left rfl]; exact h1
+    · rw [vvg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl, hA, h1]
+    · rw [vvg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), hB, h0]
   · intro i
     by_cases hi : i ∈ quadSet p a
-    · rw [if_pos hi, gadBit, if_pos ⟨hne, hA, hB⟩]
+    · rw [ite_eq_left hi, gadBit, ite_eq_left ⟨hne, hA, hB⟩]
       rw [mem_quadSet] at hi
       rcases hi with rfl | rfl | rfl | rfl
-      · rw [if_neg (by omega), if_neg (by omega), wwg, if_pos rfl]; exact h0
-      · rw [if_neg (by omega), if_neg (by omega), wwg, if_neg (by omega), if_pos rfl]; exact h1
-      · rw [if_pos rfl, wwg, if_neg (by omega), if_neg (by omega), if_pos rfl, hB, h0]
-      · rw [if_neg (by omega), if_pos rfl, wwg, if_neg (by omega), if_neg (by omega),
-          if_neg (by omega), hA, h1]
-    · rw [if_neg hi, gadBit, if_pos ⟨hne, hA, hB⟩]
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), wwg, ite_eq_left rfl]; exact h0
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), wwg, ite_eq_right (by omega), ite_eq_left rfl]; exact h1
+      · rw [ite_eq_left rfl, wwg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl, hB, h0]
+      · rw [ite_eq_right (by omega), ite_eq_left rfl, wwg, ite_eq_right (by omega), ite_eq_right (by omega),
+          ite_eq_right (by omega), hA, h1]
+    · rw [ite_eq_right hi, gadBit, ite_eq_left ⟨hne, hA, hB⟩]
       rw [mem_quadSet] at hi
       push_neg at hi
       obtain ⟨-, -, h3, h4⟩ := hi
-      rw [if_neg h3, if_neg h4]
+      rw [ite_eq_right h3, ite_eq_right h4]
 
 /-- Off `gadTrig`, no forced pattern can be matched. -/
 theorem gad_not_pattern (ha : 2 ≤ a) (d : ℕ) (hP : ¬ gadTrig q p a d) {ε : ℕ} (hε : ε < 2) :
@@ -610,16 +610,16 @@ theorem gad_not_pattern (ha : 2 ≤ a) (d : ℕ) (hP : ¬ gadTrig q p a d) {ε :
   by_contra hcon
   push_neg at hcon
   have e0 : bitw q d p = ε := by
-    have := hcon p (mem_quadSet.mpr (Or.inl rfl)); rwa [vvg, if_pos rfl] at this
+    have := hcon p (mem_quadSet.mpr (Or.inl rfl)); rwa [vvg, ite_eq_left rfl] at this
   have e1 : bitw q d (p + 1) = 1 - ε := by
     have := hcon (p + 1) (mem_quadSet.mpr (Or.inr (Or.inl rfl)))
-    rwa [vvg, if_neg (by omega), if_pos rfl] at this
+    rwa [vvg, ite_eq_right (by omega), ite_eq_left rfl] at this
   have e2 : bitw q d (p + a) = 1 - ε := by
     have := hcon (p + a) (mem_quadSet.mpr (Or.inr (Or.inr (Or.inl rfl))))
-    rwa [vvg, if_neg (by omega), if_neg (by omega), if_pos rfl] at this
+    rwa [vvg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl] at this
   have e3 : bitw q d (p + a + 1) = ε := by
     have := hcon (p + a + 1) (mem_quadSet.mpr (Or.inr (Or.inr (Or.inr rfl))))
-    rwa [vvg, if_neg (by omega), if_neg (by omega), if_neg (by omega)] at this
+    rwa [vvg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)] at this
   exact hP ⟨by omega, by omega, by omega⟩
 
 theorem gfac_prod_matched (I : Finset ℕ) (v o : ℕ → ℕ) (d : ℕ)
@@ -629,9 +629,9 @@ theorem gfac_prod_matched (I : Finset ℕ) (v o : ℕ → ℕ) (d : ℕ)
           (if i ∈ I then (if i ∈ quadSet p a then o i else bitw q d i) else 0) := by
   refine Finset.prod_congr rfl (fun i _ => ?_)
   by_cases hs : i ∈ quadSet p a
-  · rw [gfac, if_pos hs, if_pos (hm i hs)]
+  · rw [gfac, ite_eq_left hs, ite_eq_left (hm i hs)]
     by_cases hI : i ∈ I <;> simp [hI, hs]
-  · rw [gfac, if_neg hs]
+  · rw [gfac, ite_eq_right hs]
     by_cases hI : i ∈ I <;> simp [hI, hs]
 
 theorem gfac_prod_unmatched (hq : p + a + 1 < q) (I : Finset ℕ) (v o : ℕ → ℕ) (d : ℕ)
@@ -639,7 +639,7 @@ theorem gfac_prod_unmatched (hq : p + a + 1 < q) (I : Finset ℕ) (v o : ℕ →
     ∏ i ∈ range q, gfac p a I v o i (bitw q d i) = 0 := by
   obtain ⟨i, hi, hne⟩ := hm
   refine Finset.prod_eq_zero (quadSet_subset hq hi) ?_
-  rw [gfac, if_pos hi, if_neg hne]
+  rw [gfac, ite_eq_left hi, ite_eq_right hne]
 
 /-- **The pointwise identity** at width `q`, position `p`. -/
 theorem gad_key (ha : 2 ≤ a) (hq : p + a + 1 < q) (I : Finset ℕ) (d : ℕ) :
@@ -660,7 +660,7 @@ theorem gad_key (ha : 2 ≤ a) (hq : p + a + 1 < q) (I : Finset ℕ) (d : ℕ) :
             = ∏ i ∈ range q, (X : ℝ[X]) ^ (if i ∈ I then bitw q d i else 0)) := by
       intro ε hmε
       have h0 : bitw q d p = ε := by
-        have := hmε p (mem_quadSet.mpr (Or.inl rfl)); rwa [vvg, if_pos rfl] at this
+        have := hmε p (mem_quadSet.mpr (Or.inl rfl)); rwa [vvg, ite_eq_left rfl] at this
       obtain ⟨-, houtε⟩ := gad_pattern q p a ha d hP (ε := ε) h0
       refine ⟨?_, ?_⟩
       · rw [gfac_prod_matched q p a I _ _ d hmε]
@@ -668,13 +668,13 @@ theorem gad_key (ha : 2 ≤ a) (hq : p + a + 1 < q) (I : Finset ℕ) (d : ℕ) :
       · rw [gfac_prod_matched q p a I _ _ d hmε]
         refine Finset.prod_congr rfl (fun i _ => ?_)
         by_cases hs : i ∈ quadSet p a
-        · rw [if_pos hs, hmε i hs]
-        · rw [if_neg hs]
+        · rw [ite_eq_left hs, hmε i hs]
+        · rw [ite_eq_right hs]
     have hzero : ∀ ε : ℕ, ε < 2 → bitw q d p ≠ ε →
         ∀ o : ℕ → ℕ, ∏ i ∈ range q, gfac p a I (vvg p a ε) o i (bitw q d i) = 0 := by
       intro ε hε hne o
       refine gfac_prod_unmatched q p a hq I _ o d ⟨p, mem_quadSet.mpr (Or.inl rfl), ?_⟩
-      rw [vvg, if_pos rfl]; exact hne
+      rw [vvg, ite_eq_left rfl]; exact hne
     rcases (by omega : bitw q d p = 0 ∨ bitw q d p = 1) with h | h
     · obtain ⟨e1, e2⟩ := hkey 0 (by rw [← h]; exact hm)
       rw [e1, e2, hzero 1 (by norm_num) (by omega) _, hzero 1 (by norm_num) (by omega) _]
@@ -682,7 +682,7 @@ theorem gad_key (ha : 2 ≤ a) (hq : p + a + 1 < q) (I : Finset ℕ) (d : ℕ) :
     · obtain ⟨e1, e2⟩ := hkey 1 (by rw [← h]; exact hm)
       rw [e1, e2, hzero 0 (by norm_num) (by omega) _, hzero 0 (by norm_num) (by omega) _]
       ring
-  · have hg : ∀ i, gadBit q p a i d = bitw q d i := fun i => by rw [gadBit, if_neg hP]
+  · have hg : ∀ i, gadBit q p a i d = bitw q d i := fun i => by rw [gadBit, ite_eq_right hP]
     have hz : ∀ ε : ℕ, ε < 2 → ∀ o : ℕ → ℕ,
         ∏ i ∈ range q, gfac p a I (vvg p a ε) o i (bitw q d i) = 0 := by
       intro ε hε o
@@ -724,30 +724,30 @@ theorem blockGf_single (ha : 2 ≤ a) (hq : p + a + 1 < q) (I : Finset ℕ) (hI 
     gad_sum_forced q p a hq I _ _ (vvg_lt_two p a (by norm_num)),
     gad_sum_forced q p a hq I _ _ (vvg_lt_two p a (by norm_num)),
     gad_sum_forced q p a hq I _ _ (vvg_lt_two p a (by norm_num))]
-  have hv00 : vvg p a 0 p = 0 := by rw [vvg, if_pos rfl]
-  have hv01 : vvg p a 0 (p + 1) = 1 := by rw [vvg, if_neg (by omega), if_pos rfl]
+  have hv00 : vvg p a 0 p = 0 := by rw [vvg, ite_eq_left rfl]
+  have hv01 : vvg p a 0 (p + 1) = 1 := by rw [vvg, ite_eq_right (by omega), ite_eq_left rfl]
   have hv0a : vvg p a 0 (p + a) = 1 := by
-    rw [vvg, if_neg (by omega), if_neg (by omega), if_pos rfl]
+    rw [vvg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
   have hv0b : vvg p a 0 (p + a + 1) = 0 := by
-    rw [vvg, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  have hw00 : wwg p a 0 p = 0 := by rw [wwg, if_pos rfl]
-  have hw01 : wwg p a 0 (p + 1) = 1 := by rw [wwg, if_neg (by omega), if_pos rfl]
+    rw [vvg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  have hw00 : wwg p a 0 p = 0 := by rw [wwg, ite_eq_left rfl]
+  have hw01 : wwg p a 0 (p + 1) = 1 := by rw [wwg, ite_eq_right (by omega), ite_eq_left rfl]
   have hw0a : wwg p a 0 (p + a) = 0 := by
-    rw [wwg, if_neg (by omega), if_neg (by omega), if_pos rfl]
+    rw [wwg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
   have hw0b : wwg p a 0 (p + a + 1) = 1 := by
-    rw [wwg, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  have hv10 : vvg p a 1 p = 1 := by rw [vvg, if_pos rfl]
-  have hv11 : vvg p a 1 (p + 1) = 0 := by rw [vvg, if_neg (by omega), if_pos rfl]
+    rw [wwg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  have hv10 : vvg p a 1 p = 1 := by rw [vvg, ite_eq_left rfl]
+  have hv11 : vvg p a 1 (p + 1) = 0 := by rw [vvg, ite_eq_right (by omega), ite_eq_left rfl]
   have hv1a : vvg p a 1 (p + a) = 0 := by
-    rw [vvg, if_neg (by omega), if_neg (by omega), if_pos rfl]
+    rw [vvg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
   have hv1b : vvg p a 1 (p + a + 1) = 1 := by
-    rw [vvg, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  have hw10 : wwg p a 1 p = 1 := by rw [wwg, if_pos rfl]
-  have hw11 : wwg p a 1 (p + 1) = 0 := by rw [wwg, if_neg (by omega), if_pos rfl]
+    rw [vvg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  have hw10 : wwg p a 1 p = 1 := by rw [wwg, ite_eq_left rfl]
+  have hw11 : wwg p a 1 (p + 1) = 0 := by rw [wwg, ite_eq_right (by omega), ite_eq_left rfl]
   have hw1a : wwg p a 1 (p + a) = 1 := by
-    rw [wwg, if_neg (by omega), if_neg (by omega), if_pos rfl]
+    rw [wwg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
   have hw1b : wwg p a 1 (p + a + 1) = 0 := by
-    rw [wwg, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [wwg, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   rw [prod_quadSet p a ha, prod_quadSet p a ha, prod_quadSet p a ha, prod_quadSet p a ha,
     hv00, hv01, hv0a, hv0b, hw00, hw01, hw0a, hw0b,
     hv10, hv11, hv1a, hv1b, hw10, hw11, hw1a, hw1b]

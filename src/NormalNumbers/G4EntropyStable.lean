@@ -52,7 +52,7 @@ noncomputable def badIdx (D : ℕ → Prop) [DecidablePred D] (ℓ n i : ℕ) : 
 lemma badIdx_spec {ℓ n i : ℕ} (h : BadWin D ℓ n i) :
     badIdx D ℓ n i < ℓ ∧ i + badIdx D ℓ n i < n ∧ D (i + badIdx D ℓ n i) := by
   unfold badIdx
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact Nat.find_spec h
 
 /-- **At most `ℓ` disturbed windows per changed digit.** -/

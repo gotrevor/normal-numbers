@@ -92,8 +92,8 @@ lemma lag_succ (Φ : MapState) (x : ℝ) (n : ℕ) :
   have hlen := runWord_length_le_one Φ x n
   rw [lag, lag, runClock_succ]
   by_cases h : runWord Φ x n = []
-  · rw [if_pos h, h]; simp; omega
-  · rw [if_neg h]
+  · rw [ite_eq_left h, h]; simp; omega
+  · rw [ite_eq_right h]
     have : (runWord Φ x n).length = 1 := by
       rcases Nat.lt_or_ge (runWord Φ x n).length 1 with h1 | h1
       · exact absurd (List.eq_nil_of_length_eq_zero (by omega)) h
@@ -114,8 +114,8 @@ theorem lag_eq_card_stalls (Φ : MapState) (x : ℝ) (n : ℕ) :
   | succ n ih =>
       rw [lag_succ, ih, Finset.range_add_one, Finset.filter_insert]
       by_cases h : runWord Φ x n = []
-      · rw [if_pos h, if_pos h, Finset.card_insert_of_notMem (by simp)]
-      · rw [if_neg h, if_neg h]; simp
+      · rw [ite_eq_left h, ite_eq_left h, Finset.card_insert_of_notMem (by simp)]
+      · rw [ite_eq_right h, ite_eq_right h]; simp
 
 /-! ## The read step: never widens -/
 

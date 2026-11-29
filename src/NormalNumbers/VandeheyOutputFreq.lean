@@ -842,8 +842,8 @@ lemma wLimit_trigInd_le {k : List ℕ → S → ℕ} {ρ : List ℕ → S → �
     rw [hPdef, Finset.sum_filter]
     refine Finset.sum_congr rfl fun w _ => ?_
     by_cases h : w ∈ trigPrefix k t m
-    · rw [if_pos h, trigInd, Set.indicator_of_mem h]; ring
-    · rw [if_neg h, trigInd, Set.indicator_of_notMem h]; ring
+    · rw [ite_eq_left h, trigInd, Set.indicator_of_mem h]; ring
+    · rw [ite_eq_right h, trigInd, Set.indicator_of_notMem h]; ring
   rw [hsplit]
   refine le_trans (Finset.sum_le_sum fun w _ => (hρ w t).2) ?_
   have hPlen : ∀ w ∈ P, w.length = m := by
@@ -874,7 +874,7 @@ lemma exists_isCFNormal : ∃ x : ℝ, IsCFNormal x := by
   have hnull : gaussMeasure {y | ¬ IsCFNormal y} = 0 := by
     rw [← MeasureTheory.ae_iff]; exact ae_isCFNormal
   have hu : {y : ℝ | ¬ IsCFNormal y} = Set.univ := by
-    ext y; simp only [Set.mem_setOf_eq, Set.mem_univ, iff_true]; exact h y
+    ext y; simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]; exact h y
   rw [hu, gaussMeasure_univ] at hnull
   exact one_ne_zero hnull
 

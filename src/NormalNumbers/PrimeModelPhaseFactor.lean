@@ -325,16 +325,16 @@ private lemma prod_ite_eq_localPhase {k p n : ℕ} (hp : k < p) (z : Fin k → �
   | none =>
       have hnone := hitShift_eq_none_iff.mp hs
       simp only [localPhase]
-      exact Finset.prod_eq_one fun j _ => if_neg (hnone j)
+      exact Finset.prod_eq_one fun j _ => ite_eq_right (hnone j)
   | some t =>
       have ht := (hitShift_eq_some_iff hp t).mp hs
       have hsingle : ∏ j : Fin k, (if p ∣ n + j.val + 1 then z j else 1)
           = if p ∣ n + t.val + 1 then z t else 1 :=
         Finset.prod_eq_single t
-          (fun j _ hjt => if_neg (fun hd => hjt (hit_unique hp hd ht)))
+          (fun j _ hjt => ite_eq_right (fun hd => hjt (hit_unique hp hd ht)))
           (fun hmem => absurd (Finset.mem_univ t) hmem)
       simp only [localPhase]
-      rw [hsingle, if_pos ht]
+      rw [hsingle, ite_eq_left ht]
 
 /-- **Phase factorisation.**  The `y`-truncated window term is the residue factor at `n mod k#`
 times the state factor at the actual radical state. -/

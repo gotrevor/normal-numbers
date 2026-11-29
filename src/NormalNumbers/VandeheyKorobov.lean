@@ -273,7 +273,7 @@ theorem le_bigM_mul_orderOf
         Nat.prod_primeFactors_pow_factorization (by omega)
       _ ≤ ∏ p ∈ m.primeFactors,
           p ^ (padicValNat p fixed + (m.factorization p - padicValNat p fixed)) := by
-        apply Finset.prod_le_prod'
+        apply Finset.prod_le_prod
         intro p hp
         apply Nat.pow_le_pow_right (Nat.pos_of_mem_primeFactors hp)
         omega

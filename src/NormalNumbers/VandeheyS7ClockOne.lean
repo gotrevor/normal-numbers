@@ -87,7 +87,7 @@ theorem slotCount_nil (Φ : MapState) {x : ℝ}
   have : ∀ i ∈ range (runClock Φ x p),
       (if gaussMap^[i] (Φ.mob x) ∈ cfCylinder ([] : List ℕ) then (1:ℝ) else 0) = 1 := by
     intro i _
-    refine if_pos ?_
+    refine ite_eq_left ?_
     rw [cfCylinder_nil]
     exact (irrational_orbit (Φ.mob x) hyirr hy i).2
   rw [Finset.sum_congr rfl this, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_range]

@@ -95,7 +95,7 @@ theorem brun_remainder_le_square {h : ℕ} {U : Finset ℕ}
     refine Finset.sum_congr rfl fun E _ => ?_
     by_cases hE : lam E = 0
     · simp [hE]
-    · rw [if_pos hE]
+    · rw [ite_eq_left hE]
   -- each retained summand is at most `R`
   have hterm : ∀ E ∈ S, |lam E| * (h : ℝ) ^ E.card ≤ R := by
     intro E hES
@@ -210,8 +210,8 @@ theorem weighted_counts_le_sifted {h : ℕ} (lam : Finset ℕ → ℝ) (A U : Fi
       intro E hEp
       have hE : E ⊆ U := Finset.mem_powerset.1 hEp
       by_cases hsub : E ⊆ hitU h U n
-      · rw [if_pos hsub, if_pos ((sieveCond_iff_sub A E U Q r j n hE).2 ⟨hbase, hsub⟩), mul_one]
-      · rw [if_neg hsub, if_neg (fun hc =>
+      · rw [ite_eq_left hsub, ite_eq_left ((sieveCond_iff_sub A E U Q r j n hE).2 ⟨hbase, hsub⟩), mul_one]
+      · rw [ite_eq_right hsub, ite_eq_right (fun hc =>
           hsub ((sieveCond_iff_sub A E U Q r j n hE).1 hc).2), mul_zero]
     rw [Finset.sum_congr rfl h1, ← Finset.sum_filter]
     have h2 : U.powerset.filter (fun E => E ⊆ hitU h U n) = (hitU h U n).powerset := by
@@ -221,15 +221,15 @@ theorem weighted_counts_le_sifted {h : ℕ} (lam : Finset ℕ → ℝ) (A U : Fi
     rw [h2]
     refine le_trans (hminor _ (hitU_subset h U n)) ?_
     by_cases hemp : hitU h U n = ∅
-    · rw [if_pos hemp, if_pos ((siftedCond_iff_hit_empty A U Q r j n).2 ⟨hbase, hemp⟩)]
-    · rw [if_neg hemp]
+    · rw [ite_eq_left hemp, ite_eq_left ((siftedCond_iff_hit_empty A U Q r j n).2 ⟨hbase, hemp⟩)]
+    · rw [ite_eq_right hemp]
       split <;> norm_num
   · have hz : ∀ E ∈ U.powerset,
         lam E * (if SieveCond h A E Q r j n then (1 : ℝ) else 0) = 0 := by
       intro E _
-      rw [if_neg (fun hc => hbase ⟨hc.1, hc.2.1⟩), mul_zero]
+      rw [ite_eq_right (fun hc => hbase ⟨hc.1, hc.2.1⟩), mul_zero]
     rw [Finset.sum_congr rfl hz, Finset.sum_const_zero,
-      if_neg (fun hc => hbase ⟨hc.1, hc.2.1⟩)]
+      ite_eq_right (fun hc => hbase ⟨hc.1, hc.2.1⟩)]
 
 /-- The per-subset main term factors as `X/(Q D) · ∏_{p ∈ E} (h/p)`. -/
 lemma main_term_factor (h : ℕ) (A E : Finset ℕ) (Q X : ℕ) :

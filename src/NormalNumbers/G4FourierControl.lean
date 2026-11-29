@@ -91,7 +91,7 @@ noncomputable def θ (n : ℕ) : ℝ := if n % p ∈ L.roots then L.x (n % p) el
 abbrev Active (n : ℕ) : Prop := n % p ∈ L.roots
 
 lemma θ_eq_zero_of_not_active {n : ℕ} (h : ¬ L.Active n) : L.θ n = 0 := by
-  unfold Active at h; unfold θ; rw [if_neg h]
+  unfold Active at h; unfold θ; rw [ite_eq_right h]
 
 lemma periodicMod_ee_theta (hp : 0 < p) : PeriodicMod (fun n => ee (L.θ n)) p := by
   intro n
@@ -135,7 +135,7 @@ lemma resMean_ee_theta (hp : 0 < p) :
   rw [hsplit, h1, h2, add_comm]
   refine congrArg _ (Finset.sum_congr rfl fun b hb => ?_)
   simp only [θ]
-  rw [Nat.mod_eq_of_lt (Finset.mem_range.1 (L.hroots hb)), if_pos hb]
+  rw [Nat.mod_eq_of_lt (Finset.mem_range.1 (L.hroots hb)), ite_eq_left hb]
 
 /-- **C2 for the residue mean**: `‖μ_p‖ ≤ 1 − 4θ/p` whenever `θ ≤ ∑_{roots} dist(x_b,ℤ)²`. -/
 lemma norm_resMean_ee_theta_le (hp : 0 < p) {θ₀ : ℝ}

@@ -101,7 +101,7 @@ theorem runValue_spec (Φ : MapState) {x : ℝ}
           · intro h; exact hirr' ⟨1, by push_cast; exact h.symm⟩
         have hgauss : gaussMap z = z' := by
           have h1 : (1:ℝ) / z = z' + (b : ℝ) := hsum.symm
-          rw [gaussMap, if_neg hmem.1.ne']
+          rw [gaussMap, ite_eq_right hmem.1.ne']
           rw [show z⁻¹ = 1 / z from (one_div z).symm, h1]
           have hcast : (b : ℝ) = ((b : ℤ) : ℝ) := by push_cast; ring
           rw [hcast, Int.fract_add_intCast, Int.fract_eq_self.2 ⟨hmem'.1.le, hmem'.2⟩]

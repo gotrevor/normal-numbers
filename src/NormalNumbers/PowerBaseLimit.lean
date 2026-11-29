@@ -40,8 +40,8 @@ lemma resCount_succ (K c : ℕ) (s : ℕ → ℕ) (v : List ℕ) (n : ℕ) :
   classical
   rw [resCount, resCount, Finset.range_add_one, Finset.filter_insert]
   by_cases h : n % K = c % K ∧ MatchesAt s v n
-  · rw [if_pos h, if_pos h, Finset.card_insert_of_notMem (by simp)]
-  · rw [if_neg h, if_neg h, Nat.add_zero]
+  · rw [ite_eq_left h, ite_eq_left h, Finset.card_insert_of_notMem (by simp)]
+  · rw [ite_eq_right h, ite_eq_right h, Nat.add_zero]
 
 lemma resCount_mono (K c : ℕ) (s : ℕ → ℕ) (v : List ℕ) {m n : ℕ} (h : m ≤ n) :
     resCount K c s v m ≤ resCount K c s v n := by

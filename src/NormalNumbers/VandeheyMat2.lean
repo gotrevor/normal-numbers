@@ -149,7 +149,7 @@ lemma act_E_cfDigit {z : ℝ} (hz0 : 0 < z) (hz1 : z < 1) :
     linarith
   have hfl : ((cfDigit z 0 : ℕ) : ℝ) = (⌊z⁻¹⌋ : ℝ) := by
     rw [cfDigit, Function.iterate_zero_apply, natCast_floor_eq_intCast_floor (by positivity)]
-  rw [act_E _ hz, gaussMap, if_neg hz, Int.fract, hfl, one_div]
+  rw [act_E _ hz, gaussMap, ite_eq_right hz, Int.fract, hfl, one_div]
 
 /-- One CF step undone: `z = (B a) · (T z)` with `a` the current digit. -/
 lemma act_B_gaussMap {z : ℝ} (hz0 : 0 < z) (hz1 : z < 1) :
@@ -161,7 +161,7 @@ lemma act_B_gaussMap {z : ℝ} (hz0 : 0 < z) (hz1 : z < 1) :
   have hfl : ((cfDigit z 0 : ℕ) : ℝ) = (⌊z⁻¹⌋ : ℝ) := by
     rw [cfDigit, Function.iterate_zero_apply, natCast_floor_eq_intCast_floor (by positivity)]
   have hg : gaussMap z = z⁻¹ - (cfDigit z 0 : ℝ) := by
-    rw [gaussMap, if_neg hz, Int.fract, hfl]
+    rw [gaussMap, ite_eq_right hz, Int.fract, hfl]
   have hsum : gaussMap z + ((cfDigit z 0 : ℕ) : ℝ) = z⁻¹ := by rw [hg]; ring
   rw [act_B _ (by rw [hsum]; positivity), hsum, one_div, inv_inv]
 

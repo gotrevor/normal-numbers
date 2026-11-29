@@ -298,7 +298,7 @@ theorem goodDepth_spec (b : ℕ) (hb : 3 ≤ b) (L n : ℕ) :
     exists_good_depth b hb L n n
   have hgd : goodDepth b L n = hex.choose := by
     rw [goodDepth]
-    exact dif_pos hex
+    exact dite_eq_left hex
   obtain ⟨h1, h2⟩ := hex.choose_spec
   rw [hgd]
   exact ⟨h1, windowVal_eq_trunc_of_tail_le b (by omega) L _ n h2⟩

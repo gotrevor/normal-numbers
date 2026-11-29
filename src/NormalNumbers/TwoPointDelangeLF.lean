@@ -43,14 +43,14 @@ lemma delangeKernel_prime_mul {z : ℂ} {p m : ℕ} (hp : p.Prime) (hm : m ≠ 0
     delangeKernel z (p * m) = if p ∣ m then 0 else (z - 1) * delangeKernel z m := by
   classical
   by_cases hdvd : p ∣ m
-  · rw [if_pos hdvd]
+  · rw [ite_eq_left hdvd]
     obtain ⟨c, rfl⟩ := hdvd
     have hns : ¬ Squarefree (p * (p * c)) := by
       intro hsq
       have : p * p ∣ p * (p * c) := ⟨c, by ring⟩
       exact hp.not_isUnit (hsq p this)
-    rw [delangeKernel, if_neg hns]
-  · rw [if_neg hdvd]
+    rw [delangeKernel, ite_eq_right hns]
+  · rw [ite_eq_right hdvd]
     have hcop : Nat.Coprime p m := (Nat.Prime.coprime_iff_not_dvd hp).mpr hdvd
     have hsqiff : Squarefree (p * m) ↔ Squarefree m := by
       rw [Nat.squarefree_mul hcop]
@@ -61,9 +61,9 @@ lemma delangeKernel_prime_mul {z : ℂ} {p m : ℕ} (hp : p.Prime) (hm : m ≠ 0
         simp [omegaNat, Nat.Prime.primeFactors hp]
       omega
     by_cases hsq : Squarefree m
-    · rw [delangeKernel, delangeKernel, if_pos (hsqiff.mpr hsq), if_pos hsq, homega]
+    · rw [delangeKernel, delangeKernel, ite_eq_left (hsqiff.mpr hsq), ite_eq_left hsq, homega]
       ring
-    · rw [delangeKernel, delangeKernel, if_neg (fun h => hsq (hsqiff.mp h)), if_neg hsq, mul_zero]
+    · rw [delangeKernel, delangeKernel, ite_eq_right (fun h => hsq (hsqiff.mp h)), ite_eq_right hsq, mul_zero]
 
 /-- **THE LEVIN–FAINLEIB IDENTITY.**  Exact, for every `N`. -/
 theorem sum_delangeKernel_mul_log (z : ℂ) (N : ℕ) :
@@ -126,7 +126,7 @@ theorem sum_delangeKernel_mul_log (z : ℂ) (N : ℕ) :
     rw [delangeKernel_prime_mul hpp hm0]
     by_cases hdvd : p ∣ m
     · simp [hdvd]
-    · simp only [hdvd, if_false, not_false_eq_true, if_true, if_neg]
+    · simp only [hdvd, if_false, not_false_eq_true, if_true, ite_eq_right]
       push_cast
       field_simp
       try ring
@@ -178,9 +178,9 @@ theorem delangeSrestr_rec (z : ℂ) {p : ℕ} (hp : p.Prime) (M : ℕ) :
     have hjc : ((j : ℂ)) ≠ 0 := Nat.cast_ne_zero.mpr hj0
     rw [delangeKernel_prime_mul hp hj0]
     by_cases hdvd : p ∣ j
-    · rw [if_pos hdvd, if_neg (not_not_intro hdvd)]
+    · rw [ite_eq_left hdvd, ite_eq_right (not_not_intro hdvd)]
       simp
-    · rw [if_neg hdvd, if_pos hdvd]
+    · rw [ite_eq_right hdvd, ite_eq_left hdvd]
       push_cast
       field_simp
       try ring
@@ -372,7 +372,7 @@ theorem delangeA_le_prod (z : ℂ) (N : ℕ) :
         ‖delangeKernel z n‖ / (n : ℝ) = 0 := by
       refine Finset.sum_eq_zero fun n hn => ?_
       simp only [Finset.mem_filter] at hn
-      rw [norm_delangeKernel, if_neg hn.2, zero_div]
+      rw [norm_delangeKernel, ite_eq_right hn.2, zero_div]
     rw [hzero, add_zero]
   -- reindex the sum by prime-factor sets
   have hterm : ∀ n ∈ (Finset.Ioc 0 N).filter (fun n => Squarefree n),
@@ -380,7 +380,7 @@ theorem delangeA_le_prod (z : ℂ) (N : ℕ) :
     intro n hn
     simp only [Finset.mem_filter, Finset.mem_Ioc] at hn
     have hn0 : n ≠ 0 := by omega
-    rw [norm_delangeKernel, if_pos hn.2, Finset.prod_div_distrib, Finset.prod_const,
+    rw [norm_delangeKernel, ite_eq_left hn.2, Finset.prod_div_distrib, Finset.prod_const,
       ← Nat.cast_prod, Nat.prod_primeFactors_of_squarefree hn.2]
     rfl
   have hinj : ∀ x ∈ (Finset.Ioc 0 N).filter (fun n => Squarefree n),

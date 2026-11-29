@@ -77,13 +77,13 @@ lemma cP_nonneg {P : Finset ℕ} (hP : ∀ p ∈ P, 2 ≤ p) {x : ℝ} (hx : 0 <
 
 lemma primeProd_ge_one {P : Finset ℕ} (hP : ∀ p ∈ P, 2 ≤ p) : (1 : ℝ) ≤ primeProd P := by
   unfold primeProd
-  have : 1 ≤ ∏ p ∈ P, p := Finset.one_le_prod' fun p hp => by have := hP p hp; omega
+  have : 1 ≤ ∏ p ∈ P, p := Finset.one_le_prod fun p hp => by have := hP p hp; omega
   exact_mod_cast this
 
 lemma bigM_ge_one (b : ℕ) {P : Finset ℕ} (hP : ∀ p ∈ P, 2 ≤ p) : (1 : ℝ) ≤ bigM b P := by
   unfold bigM
   have : 1 ≤ ∏ p ∈ P, p ^ padicValNat p (b ^ (2 * orderOf (b : ZMod (primeProd P))) - 1) :=
-    Finset.one_le_prod' fun p hp => Nat.one_le_pow _ _ (by have := hP p hp; omega)
+    Finset.one_le_prod fun p hp => Nat.one_le_pow _ _ (by have := hP p hp; omega)
   exact_mod_cast this
 
 /-- `X = 2^{3s+2} Q M`. -/

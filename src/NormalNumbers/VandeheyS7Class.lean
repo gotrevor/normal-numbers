@@ -125,16 +125,16 @@ lemma sum_cellCount (net : StateNet Φ x η ρ M) (q : ℕ) :
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun m _ => ?_
   by_cases hw : η ≤ (runState Φ x (m + 2)).width
-  · rw [if_pos hw]
+  · rw [ite_eq_left hw]
     have : ∀ i : Fin M,
         (if net.idx m = i ∧ η ≤ (runState Φ x (m + 2)).width then emitIndic Φ x (m + 2) else 0)
           = (if net.idx m = i then emitIndic Φ x (m + 2) else 0) := by
       intro i; by_cases h : net.idx m = i <;> simp [h, hw]
     rw [Finset.sum_congr rfl (fun i _ => this i)]
     simp
-  · rw [if_neg hw]
+  · rw [ite_eq_right hw]
     refine Finset.sum_eq_zero fun i _ => ?_
-    rw [if_neg (by tauto)]
+    rw [ite_eq_right (by tauto)]
 
 /-- **The emission mass in all cells is at most the clock.** -/
 theorem sum_cellCount_le_runClock (net : StateNet Φ x η ρ M) (q : ℕ) :
@@ -146,8 +146,8 @@ theorem sum_cellCount_le_runClock (net : StateNet Φ x η ρ M) (q : ℕ) :
       ≤ ∑ m ∈ range q, emitIndic Φ x (m + 2) := by
     refine Finset.sum_le_sum fun m _ => ?_
     by_cases hw : η ≤ (runState Φ x (m + 2)).width
-    · rw [if_pos hw]
-    · rw [if_neg hw]; exact emitIndic_nonneg Φ x (m + 2)
+    · rw [ite_eq_left hw]
+    · rw [ite_eq_right hw]; exact emitIndic_nonneg Φ x (m + 2)
   have h2 : 0 ≤ emitIndic Φ x 0 + emitIndic Φ x 1 := by
     have := emitIndic_nonneg Φ x 0; have := emitIndic_nonneg Φ x 1; linarith
   linarith
@@ -188,7 +188,7 @@ theorem slotCount_le_split (net : StateNet Φ x η ρ M) (w : List ℕ) (q : ℕ
     set e := emitIndic Φ x (m + 2) with he
     have hen : 0 ≤ e := emitIndic_nonneg Φ x (m + 2)
     by_cases hw : η ≤ (runState Φ x (m + 2)).width
-    · rw [if_pos hw, zero_add]
+    · rw [ite_eq_left hw, zero_add]
       obtain ⟨ha, hb, hc, hd⟩ := net.near m hw
       have hsub := mapBlockSet_subset_clusterSet (Φ := Φ) x m ha hb hc hd w
       have hind : blockIndic (mapBlockSet (runState Φ x (m + 2)) w 0) z
@@ -217,11 +217,11 @@ theorem slotCount_le_split (net : StateNet Φ x η ρ M) (w : List ℕ) (q : ℕ
         simp
       rw [hcell]
       exact mul_le_mul_of_nonneg_left hind hen
-    · rw [if_neg hw]
+    · rw [ite_eq_right hw]
       have hz0 : ∑ i : Fin M,
           (if net.idx m = i ∧ η ≤ (runState Φ x (m + 2)).width then
             e * blockIndic (clusterSet (net.cen i) w (4 * ρ / Real.sqrt (|Φ.det| / 6))) z
-          else 0) = 0 := Finset.sum_eq_zero fun i _ => by rw [if_neg (by tauto)]
+          else 0) = 0 := Finset.sum_eq_zero fun i _ => by rw [ite_eq_right (by tauto)]
       rw [hz0, add_zero]
       have hb : blockIndic (mapBlockSet (runState Φ x (m + 2)) w 0) z ≤ 1 := by
         rw [blockIndic]

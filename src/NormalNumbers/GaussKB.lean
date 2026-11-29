@@ -347,7 +347,7 @@ noncomputable def linStieltjes {C : ℝ} (hC : 0 ≤ C) : StieltjesFunction ℝ 
 lemma linStieltjes_measure {C : ℝ} (hC : 0 ≤ C) :
     (linStieltjes hC).measure = ENNReal.ofReal C • volume := by
   refine Measure.ext_of_Ioc _ _ fun a b hab => ?_
-  rw [StieltjesFunction.measure_Ioc, Measure.smul_apply, smul_eq_mul, Real.volume_Ioc,
+  rw [StieltjesFunction.measure_Ioc, smul_apply, smul_eq_mul, Real.volume_Ioc,
     ← ENNReal.ofReal_mul hC]
   simp only [linStieltjes_apply]
   ring_nf

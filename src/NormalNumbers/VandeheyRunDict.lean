@@ -72,15 +72,15 @@ theorem numAlt_lrExpandWord : ∀ L : ℕ,
       rw [runIdx_succ_eq hirr hw L]
       have hiff := lrExpand_ne_succ_iff hirr hw L
       by_cases hb : L + 1 = lrPos w (runIdx w L + 1)
-      · rw [if_pos hb]
+      · rw [ite_eq_left hb]
         have hne : lrExpand w L ≠ lrExpand w (L + 1) := hiff.mpr hb
-        rw [numAlt, if_neg hne]
+        rw [numAlt, ite_eq_right hne]
         simp
-      · rw [if_neg hb]
+      · rw [ite_eq_right hb]
         have heq : lrExpand w L = lrExpand w (L + 1) := by
           by_contra hcon
           exact hb (hiff.mp hcon)
-        rw [numAlt, if_pos heq]
+        rw [numAlt, ite_eq_left heq]
         simp
 
 include hirr hw in

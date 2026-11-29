@@ -141,12 +141,12 @@ variable {p D c₀ b}
 theorem num_far (c : ℕ) (hD : 0 < D) : num p D c₀ b (far D c) = (c % D) * p ^ 3 := by
   have hv := far_val D c hD
   unfold num
-  rw [if_pos (by rw [hv]; exact Nat.mod_lt _ hD), hv]
+  rw [ite_eq_left (by rw [hv]; exact Nat.mod_lt _ hD), hv]
 
 theorem dig_far (c : ℕ) (hD : 0 < D) : dig p D c₀ b (far D c) = (c % D) * p / D := by
   have hv := far_val D c hD
   unfold dig
-  rw [if_pos (by rw [hv]; exact Nat.mod_lt _ hD), hv]
+  rw [ite_eq_left (by rw [hv]; exact Nat.mod_lt _ hD), hv]
 
 theorem num_nm1 : num p D c₀ b (nm1 D) = (c₁ p D c₀ * p ^ 2 + b) * p := by
   unfold num nm1; simp
@@ -165,7 +165,7 @@ theorem nxt_far (c : ℕ) (hD : 0 < D) :
       if c % D = c₀ % D then [far D (c % D * p), nm1 D] else [far D (c % D * p)] := by
   have hv := far_val D c hD
   unfold nxt
-  rw [if_pos (by rw [hv]; exact Nat.mod_lt _ hD), hv]
+  rw [ite_eq_left (by rw [hv]; exact Nat.mod_lt _ hD), hv]
 
 theorem nxt_nm1 : nxt p D c₀ b (nm1 D) = [n0 D] := by unfold nxt nm1; simp
 
@@ -575,7 +575,7 @@ theorem walkA_two : walkA p D c₀ j 2 = n0 D := by simp [walkA]
 
 theorem walkA_ge (i : ℕ) (hi : 3 ≤ i) :
     walkA p D c₀ j i = far D (c₀ * p ^ (j + (i - 3))) := by
-  unfold walkA; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  unfold walkA; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem pow_mul_e (hpow : p ^ e % D = 1) (hD2 : 2 ≤ D) (t : ℕ) : p ^ (e * t) % D = 1 := by
   induction t with
@@ -602,7 +602,7 @@ theorem walkA_closed (h : Hyp p D b) (C : Closure p D c₀ b e j) :
   · intro i hi
     match i with
     | 0 =>
-      rw [walkA_zero, walkA_one, nxt_far (c₀ := c₀) (b := b) c₀ hD, if_pos rfl]; simp
+      rw [walkA_zero, walkA_one, nxt_far (c₀ := c₀) (b := b) c₀ hD, ite_eq_left rfl]; simp
     | 1 => rw [walkA_one, walkA_two, nxt_nm1]; simp
     | 2 =>
       rw [walkA_two, walkA_ge 3 le_rfl, nxt_n0]

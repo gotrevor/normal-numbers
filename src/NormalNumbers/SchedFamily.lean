@@ -158,7 +158,7 @@ theorem visit_deviation_wb {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [
       {ω | t < ‖(∑ k ∈ Finset.range N, fL (((b : ℝ) ^ k * G ω : ℝ) : AddCircle (1 : ℝ))) / N -
         fourierCoeff fL 0‖} := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω
+    simp only [Set.mem_ofPred_eq] at hω
     set u := orbit b (G ω)
     have hu : ∀ k, u k ∈ Set.Ico (0 : ℝ) 1 := fun k => ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
     have hcoe : ∀ k, ((u k : ℝ) : AddCircle (1 : ℝ)) = (((b : ℝ) ^ k * G ω : ℝ) : AddCircle (1 : ℝ)) := by
@@ -178,15 +178,15 @@ theorem visit_deviation_wb {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [
       rw [hcard]
       refine Finset.sum_le_sum fun k _ => ?_
       by_cases h : a ≤ u k ∧ u k < c
-      · rw [if_pos h]; exact trapUp_ge_indicator a c ρ (u k) hρ h
-      · rw [if_neg h]; exact trapUp_nonneg a c ρ hρ _
+      · rw [ite_eq_left h]; exact trapUp_ge_indicator a c ρ (u k) hρ h
+      · rw [ite_eq_right h]; exact trapUp_nonneg a c ρ hρ _
     have hLo : (∑ k ∈ Finset.range N, trapLo a c ρ ((u k : ℝ) : AddCircle (1 : ℝ)))
         ≤ (visitCount u a c N : ℝ) := by
       rw [hcard]
       refine Finset.sum_le_sum fun k _ => ?_
       by_cases h : a ≤ u k ∧ u k < c
-      · rw [if_pos h]; exact trapLo_le_one a c ρ _
-      · rw [if_neg h]
+      · rw [ite_eq_left h]; exact trapLo_le_one a c ρ _
+      · rw [ite_eq_right h]
         have hk := hu k
         rw [trapLo_eq_zero_outside a c ρ (u k) ha hac hc hk.1 hk.2 h hρ]
     set SU := ∑ k ∈ Finset.range N, trapUp a c ρ ((u k : ℝ) : AddCircle (1 : ℝ))
@@ -199,7 +199,7 @@ theorem visit_deviation_wb {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [
     have heL : (∑ k ∈ Finset.range N, fL (((b : ℝ) ^ k * G ω : ℝ) : AddCircle (1 : ℝ))) / N -
         fourierCoeff fL 0 = ((SL / N - IL : ℝ) : ℂ) := by
       rw [hcL]; simp only [SL, ← hcoe, plateau_coe_trapLo, fL]; push_cast; rfl
-    simp only [Set.mem_union, Set.mem_setOf_eq, heU, heL, Complex.norm_real, Real.norm_eq_abs]
+    simp only [Set.mem_union, Set.mem_ofPred_eq, heU, heL, Complex.norm_real, Real.norm_eq_abs]
     have hdU' : (visitCount u a c N : ℝ) / N ≤ SU / N := div_le_div_of_nonneg_right hUp hNR.le
     have hdL' : SL / N ≤ (visitCount u a c N : ℝ) / N := div_le_div_of_nonneg_right hLo hNR.le
     rcases lt_abs.1 hω with h | h
@@ -288,7 +288,7 @@ theorem tail_prob_wb (hG : Measurable G) (b : ℕ) {κ Wv : ℝ} (hκ : 0 ≤ κ
       {ω | 2 * ρ + ρ <
         |(visitCount (orbit b (G ω)) a c (N + n) : ℝ) / ((N + n : ℕ) : ℝ) - (c - a)|} := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω ⊢
+    simp only [Set.mem_ofPred_eq] at hω ⊢
     set V := (visitCount (orbit b (G ω)) a c (N + n) : ℝ)
     have hNn : (0 : ℝ) < ((N + n : ℕ) : ℝ) := by positivity
     have hle : ((N + n : ℕ) : ℝ) ≤ 2 * (N : ℝ) := by
@@ -332,7 +332,7 @@ theorem levelBadB_pos_cases {b n N : ℕ} {p : List Bool} (h : 0 < levelBadB Ψ 
   by_cases ht : failsTop Ψ b n N p
   · exact Or.inl ht
   · right
-    rw [if_neg ht, zero_add, list_sum_range_map] at h
+    rw [ite_eq_right ht, zero_add, list_sum_range_map] at h
     obtain ⟨ℓ, hℓ, hpos⟩ := exists_pos_of_sum_pos h
     split_ifs at hpos with hc
     · rw [list_sum_range_map] at hpos
@@ -346,13 +346,13 @@ theorem pass_of_levelBadB_zero {b n N : ℕ} (hb : 2 ≤ b) {p : List Bool} (h :
     ¬ failsTop Ψ b n N p ∧ ∀ ℓ, 1 ≤ ℓ → b ^ ℓ ≤ n → ∀ v, v < b ^ ℓ → ¬ fails Ψ b n N ℓ v p := by
   rw [levelBadB, Nat.add_eq_zero_iff] at h
   obtain ⟨h1, h2⟩ := h
-  refine ⟨fun ht => by rw [if_pos ht] at h1; exact one_ne_zero h1, fun ℓ hℓ hℓn v hv hf => ?_⟩
+  refine ⟨fun ht => by rw [ite_eq_left ht] at h1; exact one_ne_zero h1, fun ℓ hℓ hℓn v hv hf => ?_⟩
   rw [list_sum_range_map, Finset.sum_eq_zero_iff] at h2
   have hℓle : ℓ ≤ n := (Nat.lt_pow_self (by omega : 1 < b)).le.trans hℓn
   have h3 := h2 ℓ (Finset.mem_range.2 (by omega))
-  rw [if_pos ⟨hℓ, hℓn⟩, list_sum_range_map, Finset.sum_eq_zero_iff] at h3
+  rw [ite_eq_left ⟨hℓ, hℓn⟩, list_sum_range_map, Finset.sum_eq_zero_iff] at h3
   have h4 := h3 v (Finset.mem_range.2 hv)
-  rw [if_pos hf] at h4
+  rw [ite_eq_left hf] at h4
   exact one_ne_zero h4
 
 
@@ -678,7 +678,7 @@ theorem exists_computable_normal_sched_family' (Ψ : ℕ → ℕ → List Bool �
     have hsub : {ω | bad j (pre ω (d j)) = true} ⊆
         (⋃ b ∈ Finset.range (J + 1), Lv b) ∪ {ω | bad' J (pre ω (d' J)) = true} := by
       intro ω hω
-      simp only [Set.mem_setOf_eq, hbaddef, Bool.or_eq_true, decide_eq_true_eq] at hω
+      simp only [Set.mem_ofPred_eq, hbaddef, Bool.or_eq_true, decide_eq_true_eq] at hω
       rw [pre_take' ω (le_max_right _ _), hcnt_pre J ω _ (le_max_left _ _)] at hω
       rcases hω with h | h
       · left
@@ -803,7 +803,7 @@ theorem exists_computable_normal_sched_family' (Ψ : ℕ → ℕ → List Bool �
     simp only [hcnt] at hcnt0
     rw [pre_take' e le_rfl, list_sum_range_map, Finset.sum_eq_zero_iff] at hcnt0
     have := hcnt0 b (Finset.mem_range.2 (by omega))
-    rwa [if_pos hact] at this
+    rwa [ite_eq_left hact] at this
   obtain ⟨htop, hp⟩ := pass_of_levelBadB_zero Ψ hb hlev
   have hℓle : ℓ ≤ res b J' := (Nat.lt_pow_self (by omega : 1 < b)).le.trans (by omega)
   have hresN : res b J' ≤ Ns J' := (Nat.div_le_self _ _).trans hnN

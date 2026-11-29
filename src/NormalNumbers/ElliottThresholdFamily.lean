@@ -96,7 +96,7 @@ theorem memberThreshold_spec (h : AffineCMLogElliott) (a₁ a₂ : ℕ) (b₁ b�
         (finalDil₁ a₁ q.2.2.1) (finalDil₂ a₂ q.1)
         (finalShift₁ a₁ b₁ q.1 q.2.1 q.2.2.2) (finalShift₂ a₂ b₂ q.1 q.2.1 q.2.2.1 q.2.2.2)
         X W‖ ≤ ε * Real.log W := by
-  rw [memberThreshold, dif_pos ⟨hp₁, hp₂, hdet⟩] at hA
+  rw [memberThreshold, dite_eq_left ⟨hp₁, hp₂, hdet⟩] at hA
   exact (h _ _ _ _ hp₁ hp₂ hdet ε hε).choose_spec.2 A X W hA hAW hWX f₁ f₂ hc₁ hc₂ hu₁ hu₂ hMRT
 
 /-- The index set of the family: `(d₁, n₀₁, d₂, n₀₂)` with all four entries `≤ D`. -/

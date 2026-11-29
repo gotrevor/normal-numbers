@@ -563,9 +563,9 @@ lemma residue_expand {q : ℕ} [NeZero q] {a : ℕ} (ha : Nat.Coprime a q) (n : 
   have hq : (q.totient : ℂ) ≠ 0 := by
     exact_mod_cast (Nat.totient_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne q))).ne'
   by_cases h : residueClass q a n
-  · rw [if_pos h, if_pos ((ZMod.natCast_eq_natCast_iff' _ _ _).mpr (h : n % q = a % q).symm),
+  · rw [ite_eq_left h, ite_eq_left ((ZMod.natCast_eq_natCast_iff' _ _ _).mpr (h : n % q = a % q).symm),
       inv_mul_cancel₀ hq]
-  · rw [if_neg h, if_neg (fun h' => h ((ZMod.natCast_eq_natCast_iff' _ _ _).mp h').symm),
+  · rw [ite_eq_right h, ite_eq_right (fun h' => h ((ZMod.natCast_eq_natCast_iff' _ _ _).mp h').symm),
       mul_zero]
 
 lemma primeCharSW_interval (hSW : PrimeCharacterSW) (A1 B1 : ℝ) (hA : 0 < A1) (hB : 0 < B1) :

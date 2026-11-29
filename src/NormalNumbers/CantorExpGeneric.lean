@@ -215,7 +215,7 @@ theorem ball_le (free : ℕ → Bool) (y r : ℝ) (n : ℕ) (hr : r ≤ 1 / 3 ^ 
     set S := (Finset.range n).filter fun i => free i = true
     have hsub : {ω | |pt free ω - y| < r} ⊆ {ω | ∀ i ∈ S, ω i = ω₀ i} := by
       intro ω hω
-      simp only [Set.mem_setOf_eq] at hω ⊢
+      simp only [Set.mem_ofPred_eq] at hω ⊢
       intro i hi
       simp only [S, Finset.mem_filter, Finset.mem_range] at hi
       refine agree_of_close free ω ω₀ n ?_ i hi.1 hi.2
@@ -232,7 +232,7 @@ theorem ball_le (free : ℕ → Bool) (y r : ℝ) (n : ℕ) (hr : r ≤ 1 / 3 ^ 
     rw [coins_real_cyl]; rfl
   · push Not at hE
     have : {ω | |pt free ω - y| < r} = ∅ := by
-      ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_lt]; exact hE ω
+      ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]; exact hE ω
     rw [this, measureReal_empty]; positivity
 
 /-! ## Counting numerators near the support -/
@@ -271,7 +271,7 @@ theorem hd_mem_HS (free : ℕ → Bool) (ω : ℕ → Bool) (n : ℕ) : hd free 
     rw [HS, hd_succ]
     unfold ptDigit
     by_cases hf : free n = true
-    · rw [if_pos hf]
+    · rw [ite_eq_left hf]
       by_cases hω : ω n = true
       · simp only [hf, hω, Bool.and_self, if_true]
         exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ ih)
@@ -373,7 +373,7 @@ theorem coins_zero_window (free : ℕ → Bool) (m n : ℕ) :
   have hset : {ω : ℕ → Bool | ∀ i, m ≤ i → i < n → free i = true → ω i = false} =
       {ω | ∀ i ∈ (Finset.Ico m n).filter fun i => free i = true, ω i = (fun _ => false) i} := by
     ext ω
-    simp only [Set.mem_setOf_eq, Finset.mem_filter, Finset.mem_Ico, and_imp]
+    simp only [Set.mem_ofPred_eq, Finset.mem_filter, Finset.mem_Ico, and_imp]
   rw [hset, coins_real_cyl]; rfl
 
 /-! ## Digit-structure lemmas -/
@@ -595,7 +595,7 @@ theorem hit_mass_bc (free : ℕ → Bool) (m L : ℕ) (hL : m + 3 ≤ L) :
       ⋃ q ∈ Finset.Ico (3 ^ m) (3 ^ (m + 1)), ⋃ pp ∈ near q, {ω | |pt free ω - pp / q| < r} := by
     intro ω hω
     obtain ⟨q, pp, hq1, hq2, hpp, hlt⟩ := near_of_hitB free ω m L hω
-    simp only [Set.mem_iUnion, Finset.mem_Ico, Set.mem_setOf_eq]
+    simp only [Set.mem_iUnion, Finset.mem_Ico, Set.mem_ofPred_eq]
     refine ⟨q, ⟨hq1, hq2⟩, pp, ?_, hlt⟩
     simp only [near, Finset.mem_filter, Finset.mem_range]
     exact ⟨by omega, ω, hlt⟩
@@ -648,7 +648,7 @@ theorem hit_mass_tri (free : ℕ → Bool) (m L a E : ℕ)
     coins.real {ω | hitB free m L (pre ω (L + 1)) = true} ≤ (1 / 2 : ℝ) ^ fc free m L := by
   rw [← coins_zero_window]
   refine measureReal_mono fun ω hω => ?_
-  simp only [Set.mem_setOf_eq] at hω ⊢
+  simp only [Set.mem_ofPred_eq] at hω ⊢
   obtain ⟨q, pp, hq1, hq2, hpp, hlt⟩ := near_of_hitB free ω m L hω
   have hq0 : 0 < q := lt_of_lt_of_le (by positivity) hq1
   set P := hd free ω a

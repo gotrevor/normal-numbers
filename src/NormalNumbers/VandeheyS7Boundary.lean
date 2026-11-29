@@ -57,7 +57,7 @@ theorem mem_boundaryBad_of_close {δ x : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) {k : �
 /-- Degenerate case: no content below `δ = 0`. -/
 theorem boundaryBad_eq_empty_of_nonpos {δ : ℝ} (hδ : δ ≤ 0) : boundaryBad δ = ∅ := by
   ext x
-  simp only [boundaryBad, mem_setOf_eq, mem_empty_iff_false, iff_false]
+  simp only [boundaryBad, mem_ofPred_eq, mem_empty_iff_false, iff_false]
   rintro ⟨-, k, -, h⟩
   exact absurd (lt_of_lt_of_le h hδ) (not_lt.2 (abs_nonneg _))
 
@@ -235,7 +235,7 @@ theorem gaussMap_eq_sub {u : ℝ} {n : ℕ} (hn : 1 ≤ n) (hu0 : 0 < u)
     rw [Int.floor_eq_iff]
     exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
   have hne : u ≠ 0 := hu0.ne'
-  rw [gaussMap, if_neg hne, Int.fract, hfloor]
+  rw [gaussMap, ite_eq_right hne, Int.fract, hfloor]
   norm_num
 
 /-- **One Gauss step costs a factor `(n+1)²`.**  The integer part cancels exactly. -/
@@ -352,7 +352,7 @@ theorem boundaryBad_eq_iUnion (δ : ℝ) :
     boundaryBad δ = Ioo (0:ℝ) 1 ∩
       ⋃ k : ℕ, Ioo ((((k : ℝ) + 1))⁻¹ - δ) ((((k : ℝ) + 1))⁻¹ + δ) := by
   ext x
-  simp only [boundaryBad, mem_setOf_eq, mem_inter_iff, mem_iUnion, mem_Ioo]
+  simp only [boundaryBad, mem_ofPred_eq, mem_inter_iff, mem_iUnion, mem_Ioo]
   constructor
   · rintro ⟨hx, k, hk, hclose⟩
     refine ⟨hx, k - 1, ?_⟩
@@ -431,7 +431,7 @@ theorem log_digit_succ_le (K : ℕ) (x : ℝ) :
     have hK0 : 0 ≤ Real.log ((K : ℝ) + 1) :=
       Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) K])
     have htail : logTailFn K x = Real.log ((a : ℝ)) := by
-      simp only [logTailFn, ← ha, if_pos hK]
+      simp only [logTailFn, ← ha, ite_eq_left hK]
     rw [htail]
     linarith
   · -- truncated regime: `a ≤ K`
@@ -439,7 +439,7 @@ theorem log_digit_succ_le (K : ℕ) (x : ℝ) :
     have hstep : Real.log ((a : ℝ) + 1) ≤ Real.log ((K : ℝ) + 1) :=
       Real.log_le_log (by linarith [Nat.cast_nonneg (α := ℝ) a]) (by linarith)
     have htail : logTailFn K x = 0 := by
-      simp only [logTailFn, ← ha, if_neg hK]
+      simp only [logTailFn, ← ha, ite_eq_right hK]
     rw [htail]
     linarith
 

@@ -49,7 +49,7 @@ lemma lrTail_iter_R : ∀ (k : ℕ) {z : ℝ}, (k : ℝ) ≤ z → lrTail^[k] z 
       have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
       have : (1 : ℝ) ≤ z := by linarith
       linarith
-    rw [Function.iterate_succ_apply, lrTail, if_neg hnlt, ih (by linarith)]
+    rw [Function.iterate_succ_apply, lrTail, ite_eq_right hnlt, ih (by linarith)]
     push_cast
     ring
 
@@ -84,7 +84,7 @@ lemma lrTail_iter_L : ∀ (k : ℕ) {z : ℝ}, 0 < z → (k : ℝ) < z⁻¹ →
     have hinv : (z / (1 - z))⁻¹ = z⁻¹ - 1 := by
       rw [inv_div]
       field_simp
-    rw [Function.iterate_succ_apply, lrTail, if_pos hzlt, ih hz' (by rw [hinv]; linarith), hinv]
+    rw [Function.iterate_succ_apply, lrTail, ite_eq_left hzlt, ih hz' (by rw [hinv]; linarith), hinv]
     push_cast
     ring_nf
 
@@ -112,7 +112,7 @@ lemma lrPos_succ (w : ℝ) (n : ℕ) : lrPos w (n + 1) = lrPos w n + cfDigit w n
 /-- `gaussMap` in reciprocal form. -/
 lemma gaussMap_eq_sub (y : ℝ) (hy : y ≠ 0) (hy0 : 0 ≤ y⁻¹) :
     gaussMap y = y⁻¹ - (⌊y⁻¹⌋₊ : ℝ) := by
-  rw [gaussMap, if_neg hy, Int.fract, natCast_floor_eq_intCast_floor hy0]
+  rw [gaussMap, ite_eq_right hy, Int.fract, natCast_floor_eq_intCast_floor hy0]
 
 /-- **The run dictionary.**  After the first `n` runs of the `L/R` expansion of an irrational
 `w ∈ (0,1)` — that is, after `cfDigit w 0 + ⋯ + cfDigit w (n-1)` letters — the remaining point is
@@ -140,7 +140,7 @@ theorem lrTail_lrPos (w : ℝ) (hirr : Irrational w) (hw : w ∈ Set.Ioo (0 : �
     · -- `n` even: the point is `Tⁿw ∈ (0,1)`, and an `L`-run of length `cfDigit w n` follows
       have hmod : n % 2 = 0 := Nat.even_iff.mp he
       have hmod' : (n + 1) % 2 ≠ 0 := by omega
-      rw [if_pos hmod, if_neg hmod']
+      rw [ite_eq_left hmod, ite_eq_right hmod']
       have hlt : ((cfDigit w n : ℕ) : ℝ) < p⁻¹ := by
         rw [hd]
         refine lt_of_le_of_ne (Nat.floor_le hpinv.le) fun hcon => ?_
@@ -149,7 +149,7 @@ theorem lrTail_lrPos (w : ℝ) (hirr : Irrational w) (hw : w ∈ Set.Ioo (0 : �
     · -- `n` odd: the point is `(Tⁿw)⁻¹ > 1`, and an `R`-run of length `cfDigit w n` follows
       have hmod : n % 2 ≠ 0 := Nat.odd_iff.mp ho ▸ one_ne_zero
       have hmod' : (n + 1) % 2 = 0 := by omega
-      rw [if_neg hmod, if_pos hmod']
+      rw [ite_eq_right hmod, ite_eq_left hmod']
       have hle : ((cfDigit w n : ℕ) : ℝ) ≤ p⁻¹ := by
         rw [hd]; exact Nat.floor_le hpinv.le
       rw [lrTail_iter_R (cfDigit w n) hle, hnext, hfract]
@@ -169,14 +169,14 @@ theorem lrExpand_run (w : ℝ) (hirr : Irrational w) (hw : w ∈ Set.Ioo (0 : �
   rw [hshift, hbase]
   rcases Nat.even_or_odd n with he | ho
   · have hmod : n % 2 = 0 := Nat.even_iff.mp he
-    rw [if_pos hmod, decide_eq_true hmod]
+    rw [ite_eq_left hmod, decide_eq_true hmod]
     have hlt : ((cfDigit w n : ℕ) : ℝ) < p⁻¹ := by
       rw [hd]
       refine lt_of_le_of_ne (Nat.floor_le hpinv.le) fun hcon => ?_
       exact hirrn.inv.ne_nat _ hcon.symm
     exact lrExpand_L_run hn0 hlt hi
   · have hmod : n % 2 ≠ 0 := Nat.odd_iff.mp ho ▸ one_ne_zero
-    rw [if_neg hmod, decide_eq_false hmod]
+    rw [ite_eq_right hmod, decide_eq_false hmod]
     have hle : ((cfDigit w n : ℕ) : ℝ) ≤ p⁻¹ := by
       rw [hd]; exact Nat.floor_le hpinv.le
     exact lrExpand_R_run hle hi

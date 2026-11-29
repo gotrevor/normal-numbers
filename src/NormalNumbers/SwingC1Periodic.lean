@@ -47,7 +47,7 @@ lemma ppCell_nonneg (b N k p : ℕ) : 0 ≤ ppCell b N k p := by
 
 lemma ppCell_eq_zero_of_not_prime (b N k p : ℕ) (hp : ¬ p.Prime) : ppCell b N k p = 0 := by
   unfold ppCell
-  rw [if_neg]
+  rw [ite_eq_right]
   intro hmem
   exact hp (Nat.prime_of_mem_primeFactors hmem)
 
@@ -56,8 +56,8 @@ lemma ppCell_prime_eq (b N k p : ℕ) (hp : p.Prime) :
   have hne : N + 1 + k ≠ 0 := by omega
   unfold ppCell
   by_cases h : p ∣ N + 1 + k
-  · rw [if_pos h, if_pos (Nat.mem_primeFactors.mpr ⟨hp, h, hne⟩)]
-  · rw [if_neg h, if_neg]
+  · rw [ite_eq_left h, ite_eq_left (Nat.mem_primeFactors.mpr ⟨hp, h, hne⟩)]
+  · rw [ite_eq_right h, ite_eq_right]
     intro hmem
     exact h (Nat.mem_primeFactors.mp hmem).2.1
 
@@ -66,9 +66,9 @@ lemma tsum_ppCell_p (b N k : ℕ) :
     ∑' p : ℕ, ppCell b N k p = (omegaNat (N + 1 + k) : ℝ) / (b : ℝ) ^ (k + 1) := by
   classical
   rw [tsum_eq_sum (s := (N + 1 + k).primeFactors)
-    (fun p hp => by unfold ppCell; rw [if_neg hp])]
+    (fun p hp => by unfold ppCell; rw [ite_eq_right hp])]
   rw [Finset.sum_congr rfl (g := fun _ => ((b : ℝ) ^ (k + 1))⁻¹)
-    (fun p hp => by unfold ppCell; rw [if_pos hp])]
+    (fun p hp => by unfold ppCell; rw [ite_eq_left hp])]
   rw [Finset.sum_const, nsmul_eq_mul, omegaNat, div_eq_mul_inv]
 
 /-! ### The arithmetic progression carrying one prime -/
@@ -139,7 +139,7 @@ lemma tsum_ppCell_k (b : ℕ) (hb : 2 ≤ b) (N p : ℕ) (hp : p.Prime) :
       by_contra hcon
       apply hk
       show ppCell b N k p = 0
-      rw [ppCell_prime_eq b N k p hp, if_neg hcon]
+      rw [ppCell_prime_eq b N k p hp, ite_eq_right hcon]
     have hmod : k % p = k₀ := (dvd_shift_iff_mod N p k hp2).mp hdvd
     refine ⟨k / p, ?_⟩
     have hdm := Nat.div_add_mod k p
@@ -153,7 +153,7 @@ lemma tsum_ppCell_k (b : ℕ) (hb : 2 ≤ b) (N p : ℕ) (hp : p.Prime) :
   have hterm : ∀ i : ℕ, ppCell b N (k₀ + i * p) p
       = ((b : ℝ) ^ (k₀ + 1))⁻¹ * (((b : ℝ) ^ p)⁻¹) ^ i := by
     intro i
-    rw [ppCell_prime_eq b N _ p hp, if_pos (hhit i)]
+    rw [ppCell_prime_eq b N _ p hp, ite_eq_left (hhit i)]
     have e : k₀ + i * p + 1 = (k₀ + 1) + p * i := by ring
     rw [e, pow_add, pow_mul, mul_inv, inv_pow]
   rw [tsum_congr hterm, tsum_mul_left,
@@ -172,7 +172,7 @@ lemma tsum_ppCell_k (b : ℕ) (hb : 2 ≤ b) (N p : ℕ) (hp : p.Prime) :
 
 lemma summable_ppCell_p (b N k : ℕ) : Summable (fun p : ℕ => ppCell b N k p) :=
   summable_of_ne_finset_zero (s := (N + 1 + k).primeFactors)
-    (fun p hp => by unfold ppCell; rw [if_neg hp])
+    (fun p hp => by unfold ppCell; rw [ite_eq_right hp])
 
 lemma summable_ppCell_uncurry (b : ℕ) (hb : 2 ≤ b) (N : ℕ) :
     Summable (Function.uncurry (fun k p => ppCell b N k p)) := by
@@ -192,8 +192,8 @@ theorem omegaTail_eq_tsum_primePeriodic (b : ℕ) (hb : 2 ≤ b) (N : ℕ) :
   rw [h1, ← (summable_ppCell_uncurry b hb N).tsum_comm]
   refine tsum_congr (fun p => ?_)
   by_cases hp : p.Prime
-  · rw [tsum_ppCell_k b hb N p hp, primePeriodicTerm, if_pos hp]
-  · rw [primePeriodicTerm, if_neg hp, tsum_congr (fun k => ppCell_eq_zero_of_not_prime b N k p hp),
+  · rw [tsum_ppCell_k b hb N p hp, primePeriodicTerm, ite_eq_left hp]
+  · rw [primePeriodicTerm, ite_eq_right hp, tsum_congr (fun k => ppCell_eq_zero_of_not_prime b N k p hp),
       tsum_zero]
 
 /-! ### Periodicity, and the exact mean over one period -/
@@ -228,7 +228,7 @@ theorem sum_primePeriodicTerm_period (b : ℕ) (hb : 2 ≤ b) (p : ℕ) (hp : p.
   have hterm : ∀ s ∈ range p, primePeriodicTerm b p s = (b : ℝ) ^ s / ((b : ℝ) ^ p - 1) := by
     intro s hs
     rw [Finset.mem_range] at hs
-    rw [primePeriodicTerm, if_pos hp, Nat.mod_eq_of_lt hs]
+    rw [primePeriodicTerm, ite_eq_left hp, Nat.mod_eq_of_lt hs]
   rw [Finset.sum_congr rfl hterm, ← Finset.sum_div, hgeom]
   field_simp
 
@@ -288,7 +288,7 @@ theorem truncTail_add_period (b P N M : ℕ) (hM : ∀ p, p ≤ P → p.Prime �
   by_cases hpp : p.Prime
   · obtain ⟨t, ht⟩ := hM p (by omega) hpp
     rw [ht, primePeriodicTerm_add_mul]
-  · unfold primePeriodicTerm; rw [if_neg hpp, if_neg hpp]
+  · unfold primePeriodicTerm; rw [ite_eq_right hpp, ite_eq_right hpp]
 
 /-- **The exact mass of one prime over `t` full periods.**  No error term. -/
 theorem sum_primePeriodicTerm_range_mul (b : ℕ) (hb : 2 ≤ b) (p : ℕ) (hp : p.Prime) (t : ℕ) :

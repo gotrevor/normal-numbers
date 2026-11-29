@@ -293,7 +293,7 @@ theorem castLaw_of_isNormal (b : ℕ) (hb : 3 ≤ b) (x : ℝ) (hx : IsNormal b 
     · subst h
       have : ((range N).filter (fun n => windowDigitSum b x n 0 % q = 0)) = range N := by
         apply Finset.filter_true_of_mem; intro n _; simp [hval n]
-      rw [this, Finset.card_range, if_pos rfl, div_self hNR]
+      rw [this, Finset.card_range, ite_eq_left rfl, div_self hNR]
     · have : ((range N).filter (fun n => windowDigitSum b x n 0 % q = r)) = ∅ := by
         apply Finset.filter_false_of_mem; intro n _; simp [hval n]; exact fun hc => h hc.symm
       rw [this]

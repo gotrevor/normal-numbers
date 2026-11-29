@@ -25,8 +25,8 @@ theorem rationalExit_six_eq (m : ℕ) (hp : Nat.Prime (120*m+89)) :
     rationalExit 6 (20*m+14) = (2:ℚ)^(20*m+18) / (120*m+89) := by
   unfold rationalExit
   rw [Finset.sum_eq_single (15*m+11)]
-  · rw [if_pos ⟨by convert hp using 1; ring, by omega, by omega⟩,
-      if_neg (by omega)]
+  · rw [ite_eq_left ⟨by convert hp using 1; ring, by omega, by omega⟩,
+      ite_eq_right (by omega)]
     rw [show 20*m+14+1-(15*m+11) = 5*m+4 by omega]
     push_cast
     rw [show (8*((15*m:ℚ)+11)+1) = 120*m+89 by ring,
@@ -35,7 +35,7 @@ theorem rationalExit_six_eq (m : ℕ) (hp : Nat.Prime (120*m+89)) :
         rw [show 20*m+18 = 4*(5*m+4)+2 by ring, pow_add]; norm_num]
     ring
   · intro j _ hj
-    rw [if_neg (by omega), if_neg]
+    rw [ite_eq_right (by omega), ite_eq_right]
     · simp
     rintro ⟨hpr, h1, h2⟩
     have : 8*j+5 = 5*(24*m+17) := by omega
@@ -50,7 +50,7 @@ theorem dvd_cube_sub (m : ℕ) (hp : Nat.Prime (120*m+89)) (b : ℤ)
   have := Fact.mk hp
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
   have he := two_pow_half_eq (p := 120*m+89) (by omega)
-  rw [if_pos (by omega), show (120*m+89)/2 = 60*m+44 by omega] at he
+  rw [ite_eq_left (by omega), show (120*m+89)/2 = 60*m+44 by omega] at he
   push_cast
   rw [hb, ← pow_mul, show (20*m+18)*3 = 60*m+44+10 by ring, pow_add, he]
   norm_num

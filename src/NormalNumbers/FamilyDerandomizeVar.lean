@@ -75,10 +75,10 @@ theorem exists_computable_absNormal_family_var (Ψ : ℕ → ℕ → ℕ → Lis
         ⋃ i ∈ Finset.range (j + 1),
           {ω | 0 < levelBad (Ψ i) (Mf i * (j + 8)) (pre ω (depthL (Mf i * (j + 8))))} := by
       intro ω hω
-      simp only [Set.mem_setOf_eq, badF, decide_eq_true_eq] at hω
+      simp only [Set.mem_ofPred_eq, badF, decide_eq_true_eq] at hω
       rw [ComputableNormalB.list_sum_range_map] at hω
       obtain ⟨i, hi, hpos⟩ := ComputableNormalB.exists_pos_of_sum_pos hω
-      simp only [Set.mem_iUnion, Set.mem_setOf_eq]
+      simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
       refine ⟨i, hi, ?_⟩
       rwa [pre_take ω (le_dF Mf (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)))] at hpos
     refine (measureReal_mono hsub (measure_ne_top _ _)).trans

@@ -36,7 +36,7 @@ open PrimeLambert
 theorem two_pow_omega_le_card_divisors {m : ℕ} (hm : m ≠ 0) :
     2 ^ m.primeFactors.card ≤ m.divisors.card := by
   rw [Nat.card_divisors hm, ← Finset.prod_const]
-  refine Finset.prod_le_prod' fun p hp => ?_
+  refine Finset.prod_le_prod fun p hp => ?_
   have := Nat.Prime.factorization_pos_of_dvd (Nat.prime_of_mem_primeFactors hp) hm
     (Nat.dvd_of_mem_primeFactors hp)
   omega

@@ -391,13 +391,13 @@ theorem card_shared_le (G : GridParams) {α β : G.Atom} (hαβ : α ≠ β) (M 
       ≤ (Finset.range (M / G.P₀ + 1)).card := by
     refine Finset.card_le_card_of_injOn (fun k => k / G.P₀) ?_ ?_
     · intro k hk
-      simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hk
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hk
       have h1 : k < M := hk.1
       have h2 : k / G.P₀ ≤ M / G.P₀ := Nat.div_le_div_right (le_of_lt h1)
       simp only [Finset.coe_range, Set.mem_Iio]
       omega
     · intro k hk k' hk' heq
-      simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hk hk'
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hk hk'
       simp only at heq
       by_contra hne
       rcases Nat.lt_or_ge k k' with hlt | hge
@@ -432,7 +432,7 @@ theorem card_collide_pair_le (i : ℕ) {α β : (gridAt i).Atom} (hαβ : α ≠
   refine le_trans ?_ (card_shared_le (gridAt i) hαβ (X (KK i) / (gridAt i).d α + 1))
   refine Finset.card_le_card_of_injOn (fun n => kIdx (gridAt i) n α) ?_ ?_
   · intro n hn
-    simp only [Finset.coe_filter, Set.mem_setOf_eq] at hn ⊢
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hn ⊢
     refine ⟨Finset.mem_range.2 ?_, activeIdx_kIdx (gridAt i) hn.1 α, hn.2⟩
     have hnX : n < X (KK i) := Finset.mem_range.1 (Finset.mem_filter.1 hn.1).1
     have hle : kIdx (gridAt i) n α ≤ n / (gridAt i).d α :=
@@ -441,7 +441,7 @@ theorem card_collide_pair_le (i : ℕ) {α β : (gridAt i).Atom} (hαβ : α ≠
       Nat.div_le_div_right (le_of_lt hnX)
     omega
   · intro n hn n' hn' heq
-    simp only [Finset.coe_filter, Set.mem_setOf_eq] at hn hn'
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hn hn'
     simp only at heq
     by_contra hne
     rcases Nat.lt_or_ge n n' with hlt | hge

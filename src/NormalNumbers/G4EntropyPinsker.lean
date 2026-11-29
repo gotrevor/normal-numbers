@@ -163,12 +163,12 @@ theorem sq_prob_sub_le_logb_card_sub_H₂ (L : FinLaw Ω) {B : Finset Ω}
         = ∑ ω ∈ B, twoPt B p ω + ∑ ω ∈ Bᶜ, twoPt B p ω :=
       (Finset.sum_add_sum_compl B _).symm
     have h1 : ∑ ω ∈ B, twoPt B p ω = p := by
-      rw [Finset.sum_congr rfl fun ω hω => by rw [twoPt, if_pos hω]]
+      rw [Finset.sum_congr rfl fun ω hω => by rw [twoPt, ite_eq_left hω]]
       rw [Finset.sum_const, nsmul_eq_mul, ← hc]
       field_simp
     have h2 : ∑ ω ∈ Bᶜ, twoPt B p ω = 1 - p := by
       rw [Finset.sum_congr rfl fun ω hω =>
-        by rw [twoPt, if_neg (Finset.mem_compl.1 hω)]]
+        by rw [twoPt, ite_eq_right (Finset.mem_compl.1 hω)]]
       rw [Finset.sum_const, nsmul_eq_mul, ← hd]
       field_simp
     rw [hsplit, h1, h2]; linarith
@@ -196,12 +196,12 @@ theorem sq_prob_sub_le_logb_card_sub_H₂ (L : FinLaw Ω) {B : Finset Ω}
           + ∑ ω ∈ Bᶜ, L.p ω * Real.logb 2 (twoPt B p ω) :=
       (Finset.sum_add_sum_compl B _).symm
     have h1 : ∑ ω ∈ B, L.p ω * Real.logb 2 (twoPt B p ω) = p * Real.logb 2 (p / c) := by
-      rw [Finset.sum_congr rfl fun ω hω => by rw [twoPt, if_pos hω, ← hc]]
+      rw [Finset.sum_congr rfl fun ω hω => by rw [twoPt, ite_eq_left hω, ← hc]]
       rw [← Finset.sum_mul, ← FinLaw.prob, ← hp]
     have h2 : ∑ ω ∈ Bᶜ, L.p ω * Real.logb 2 (twoPt B p ω)
         = (1 - p) * Real.logb 2 ((1 - p) / d) := by
       rw [Finset.sum_congr rfl fun ω hω =>
-        by rw [twoPt, if_neg (Finset.mem_compl.1 hω), ← hd]]
+        by rw [twoPt, ite_eq_right (Finset.mem_compl.1 hω), ← hd]]
       rw [← Finset.sum_mul, ← FinLaw.prob, hpc]
     rw [hsplit, h1, h2]
   rw [hcross] at hgibbs

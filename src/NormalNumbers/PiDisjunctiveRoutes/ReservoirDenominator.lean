@@ -108,7 +108,7 @@ theorem rational_comparison_actual_denominators (s N : ℕ) :
     by_cases hn : n ≤ N
     · rw [hPrefix n hn]
       simpa [rationalResidual] using hq n hn
-    · simp only [S, if_neg hn, Rat.cast_add]
+    · simp only [S, ite_eq_right hn, Rat.cast_add]
       convert hAclose n using 1
       congr 1
       ring

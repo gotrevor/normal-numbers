@@ -98,7 +98,7 @@ theorem sum_addChar_mul_periodic_eq_zero {M Q j : ℕ} (hM : 0 < M) (hQ : 0 < Q)
         ring
       rw [this]; ring
     rw [Finset.sum_congr rfl (fun t _ => hsplit t), ← Finset.mul_sum,
-      sum_ee_div Q hQ ((j * M : ℕ) : ℤ), if_neg, mul_zero]
+      sum_ee_div Q hQ ((j * M : ℕ) : ℤ), ite_eq_right, mul_zero]
     intro hdvd
     have hdvd' : Q ∣ j * M := by exact_mod_cast hdvd
     have : Q ∣ j := (Nat.Coprime.dvd_of_dvd_mul_right (Nat.Coprime.symm hcop) hdvd')

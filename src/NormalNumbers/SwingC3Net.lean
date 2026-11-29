@@ -284,14 +284,14 @@ theorem exists_slot_assignment : ∀ (L : ℕ) (S : Finset ℕ) (d : ℕ → ℕ
             constructor
             · rintro ⟨hpS, hval⟩
               by_contra hpT
-              rw [if_neg hpT] at hval
+              rw [ite_eq_right hpT] at hval
               have hp' : p ∈ S \ T := Finset.mem_sdiff.2 ⟨hpS, hpT⟩
               obtain ⟨h1, h2⟩ := hf'range p hp'
               by_cases hf : f' p = L + 1
-              · rw [if_pos hf] at hval; omega
-              · rw [if_neg hf] at hval; omega
+              · rw [ite_eq_left hf] at hval; omega
+              · rw [ite_eq_right hf] at hval; omega
             · intro hpT
-              exact ⟨hTS hpT, by rw [if_pos hpT]; omega⟩
+              exact ⟨hTS hpT, by rw [ite_eq_left hpT]; omega⟩
           rw [this, hTcard]
           congr 1
           omega
@@ -304,14 +304,14 @@ theorem exists_slot_assignment : ∀ (L : ℕ) (S : Finset ℕ) (d : ℕ → ℕ
             constructor
             · rintro ⟨hpS, hval⟩
               by_cases hpT : p ∈ T
-              · rw [if_pos hpT] at hval; omega
-              · rw [if_neg hpT] at hval
+              · rw [ite_eq_left hpT] at hval; omega
+              · rw [ite_eq_right hpT] at hval
                 by_cases hf : f' p = L + 1
-                · rw [if_pos hf] at hval; omega
-                · rw [if_neg hf] at hval; exact ⟨⟨hpS, hpT⟩, hval⟩
+                · rw [ite_eq_left hf] at hval; omega
+                · rw [ite_eq_right hf] at hval; exact ⟨⟨hpS, hpT⟩, hval⟩
             · rintro ⟨⟨hpS, hpT⟩, hval⟩
               refine ⟨hpS, ?_⟩
-              rw [if_neg hpT, if_neg (by omega : ¬ f' p = L + 1), hval]
+              rw [ite_eq_right hpT, ite_eq_right (by omega : ¬ f' p = L + 1), hval]
           rw [this]
           exact hf'count j hj1 (by omega)
 

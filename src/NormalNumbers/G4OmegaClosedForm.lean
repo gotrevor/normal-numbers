@@ -82,7 +82,7 @@ theorem cardFactorsLambert_eq_tsum_inv {b : ℕ} (hb : 2 ≤ b) :
       intro hc
       exact hq (Finset.mem_filter.2 ⟨Nat.mem_divisors.2 ⟨hc.2.1, hc.2.2⟩, hc.1⟩)
     simp only [hf, cellΩ]
-    exact if_neg hc
+    exact ite_eq_right hc
   have hrowS : ∀ n, Summable (f n) := fun n => summable_of_ne_finset_zero (hrowsupp n)
   have hrow : ∀ n, ∑' q, f n q = ((Ω n : ℕ) : ℝ) / (b : ℝ) ^ n := by
     intro n
@@ -93,7 +93,7 @@ theorem cardFactorsLambert_eq_tsum_inv {b : ℕ} (hb : 2 ≤ b) :
         intro q hq
         simp only [Finset.mem_filter, Nat.mem_divisors] at hq
         simp only [hf, cellΩ]
-        exact if_pos ⟨hq.2, hq.1.1, hn⟩
+        exact ite_eq_left ⟨hq.2, hq.1.1, hn⟩
       rw [Finset.sum_congr rfl hval, Finset.sum_const, nsmul_eq_mul,
         card_divisors_filter_isPrimePow hn, div_eq_mul_inv]
   have hcolS : ∀ q, Summable (fun n => f n q) := by
@@ -108,7 +108,7 @@ theorem cardFactorsLambert_eq_tsum_inv {b : ℕ} (hb : 2 ≤ b) :
   have hcol : ∀ q : ℕ, ∑' n, f n q = if IsPrimePow q then 1 / ((b : ℝ) ^ q - 1) else 0 := by
     intro q
     by_cases hq : IsPrimePow q
-    · rw [if_pos hq]
+    · rw [ite_eq_left hq]
       have hq2 : 2 ≤ q := hq.two_le
       have hbq : (1 : ℝ) < (b : ℝ) ^ q := one_lt_pow₀ (by linarith) (by omega)
       set r : ℝ := ((b : ℝ) ^ q)⁻¹ with hrdef
@@ -136,21 +136,21 @@ theorem cardFactorsLambert_eq_tsum_inv {b : ℕ} (hb : 2 ≤ b) :
           have hm : m ≠ 0 := by rintro rfl; exact hn0 (by ring)
           exact hn ⟨m - 1, by simp only; congr 1; omega⟩
         simp only [hf, cellΩ]
-        exact if_neg hc
+        exact ite_eq_right hc
       have hcomp : ∀ k : ℕ, f (q * (k + 1)) q = r ^ (k + 1) := by
         intro k
         have hne : q * (k + 1) ≠ 0 := Nat.mul_ne_zero (by omega) (Nat.succ_ne_zero k)
         simp only [hf, cellΩ]
-        rw [if_pos ⟨hq, Dvd.intro _ rfl, hne⟩, hrdef, inv_pow, ← pow_mul]
+        rw [ite_eq_left ⟨hq, Dvd.intro _ rfl, hne⟩, hrdef, inv_pow, ← pow_mul]
       have hHS : HasSum (fun n => f n q) (1 / ((b : ℝ) ^ q - 1)) :=
         (Function.Injective.hasSum_iff (f := fun n => f n q) hinj hzero).1
           (hgeo.congr_fun (fun k => hcomp k))
       exact hHS.tsum_eq
-    · rw [if_neg hq]
+    · rw [ite_eq_right hq]
       have hz : ∀ n, f n q = 0 := by
         intro n
         simp only [hf, cellΩ]
-        exact if_neg (fun hc => hq hc.1)
+        exact ite_eq_right (fun hc => hq hc.1)
       simp [hz]
   have huncurry : Summable (Function.uncurry f) := by
     have huc : Function.uncurry f = fun x : ℕ × ℕ => f x.1 x.2 := rfl

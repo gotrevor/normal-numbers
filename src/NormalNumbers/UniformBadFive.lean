@@ -571,7 +571,7 @@ theorem card_kill5_le (k : ℕ)
     simp only [hW0 (by omega), Finset.card_empty, Nat.cast_zero, Finset.sum_const_zero,
       add_zero] at hK
     have hg : g5 k = 181 / 100 := by
-      unfold g5; rw [if_neg (not_K3_lt (by omega))]
+      unfold g5; rw [ite_eq_right (not_K3_lt (by omega))]
     rw [hg]
     rcases Nat.lt_or_ge k 4 with hk4 | hk4
     · have : (Finset.range (2 ^ (k + 1))).filter
@@ -587,7 +587,7 @@ theorem card_kill5_le (k : ℕ)
       have hp : ∏ i ∈ Finset.Ico 0 4, g5 i = (181 / 100 : ℝ) ^ 4 := by
         have : ∀ i ∈ Finset.Ico 0 4, g5 i = 181 / 100 := fun i hi => by
           have := (Finset.mem_Ico.1 hi).2
-          unfold g5; rw [if_neg (not_K3_lt (by omega))]
+          unfold g5; rw [ite_eq_right (not_K3_lt (by omega))]
         rw [Finset.prod_congr rfl this, Finset.prod_const]; simp
       rw [hp] at h2
       norm_num at h1 h2 ⊢
@@ -641,10 +641,10 @@ theorem card_kill5_le (k : ℕ)
         simp only [hv]
         by_cases h3b : b = 3
         · subst h3b
-          rw [if_pos rfl, if_pos ⟨n₀, hn₀⟩, lag5_three]
-        · rw [if_neg h3b]
+          rw [ite_eq_left rfl, ite_eq_left ⟨n₀, hn₀⟩, lag5_three]
+        · rw [ite_eq_right h3b]
           unfold w5
-          rw [if_neg (by have := hB.2; omega)]
+          rw [ite_eq_right (by have := hB.2; omega)]
           push_cast; rfl
       rw [hvb]; linarith
     have hsum := Finset.sum_le_sum hwin
@@ -658,7 +658,7 @@ theorem card_kill5_le (k : ℕ)
       congr 2
       refine Finset.sum_congr rfl fun b hb => ?_
       have := (Finset.mem_Ioc.1 hb).1
-      simp only [hv, if_neg (show b ≠ 3 by omega)]
+      simp only [hv, ite_eq_right (show b ≠ 3 by omega)]
     have hT := sum_w5_le (2 ^ (k + 3))
     have hT' := mul_le_mul_of_nonneg_right hT hck
     rw [hsplit, add_mul] at hsum
@@ -669,12 +669,12 @@ theorem card_kill5_le (k : ℕ)
     unfold g5
     by_cases hk3 : K3 (k + 1)
     · have hv3 : v 3 = 4 / ((F5 6 : ℚ) : ℝ) := by simp [hv, hk3]
-      rw [if_pos hk3]
+      rw [ite_eq_left hk3]
       have h6 : v 3 * cnt bad5 k ≤ 16473 / 100000 * cnt bad5 k := by
         rw [hv3]; exact mul_le_mul_of_nonneg_right e6 hck
       linarith
     · have hv3 : v 3 = 0 := by simp [hv, hk3]
-      rw [if_neg hk3]
+      rw [ite_eq_right hk3]
       have h6 : v 3 * cnt bad5 k = 0 := by rw [hv3, zero_mul]
       linarith
 

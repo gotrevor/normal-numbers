@@ -93,10 +93,10 @@ theorem norm_sub_posExt_le {g₁ g₂ : ℤ → ℂ} (h₁ : ∀ z : ℤ, ‖g�
       by_contra hc
       exact hnS (Finset.mem_filter.mpr ⟨hn, hc⟩)
     have e₁ : P₁ (integerAffine a₁ b₁ n) = g₁ (integerAffine a₁ b₁ n) := by
-      rw [hP₁, positiveIntExtension, if_pos hgood.1, restrictToNat,
+      rw [hP₁, positiveIntExtension, ite_eq_left hgood.1, restrictToNat,
         Int.toNat_of_nonneg hgood.1.le]
     have e₂ : P₂ (integerAffine a₂ b₂ n) = g₂ (integerAffine a₂ b₂ n) := by
-      rw [hP₂, positiveIntExtension, if_pos hgood.2, restrictToNat,
+      rw [hP₂, positiveIntExtension, ite_eq_left hgood.2, restrictToNat,
         Int.toNat_of_nonneg hgood.2.le]
     rw [e₁, e₂, sub_self]
   rw [hdiff, ← Finset.sum_subset (Finset.filter_subset _ _) (fun n hn hnS => hzero n hn hnS)]

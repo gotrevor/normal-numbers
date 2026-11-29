@@ -203,9 +203,9 @@ theorem exists_computable_avoid_oracle (Bp : ℕ × ℕ × List Bool → Bool) (
     rw [hpt, hA.tsum_add (hT k q)]
     congr 1
     rw [tsum_eq_sum (s := Finset.range (J k + 1)) (fun j hj => by
-      rw [if_neg (by simpa using hj)])]
+      rw [ite_eq_right (by simpa using hj)])]
     unfold F
-    exact Finset.sum_congr rfl fun j hj => if_pos (Finset.mem_range.1 hj)
+    exact Finset.sum_congr rfl fun j hj => ite_eq_left (Finset.mem_range.1 hj)
   have htailq : ∀ k q, q.length = k + 1 →
       ∑' j, (if J k < j then dens bad d j q else 0) ≤ (1 / 4 : ℝ) ^ (k + 1) := by
     intro k q hq
@@ -246,7 +246,7 @@ theorem exists_computable_avoid_oracle (Bp : ℕ × ℕ × List Bool → Bool) (
   have hp : (0 : ℝ) ≤ (1 / 4) ^ (d j) := by positivity
   by_contra hc
   rw [Bool.not_eq_false] at hc
-  rw [if_pos hc] at hd1
+  rw [ite_eq_left hc] at hd1
   linarith
 
 end NormalNumbers.Derandomize
@@ -573,7 +573,7 @@ theorem fract_bldPoint_small (S : Set ℕ) (hS0 : 0 ∉ S) (ω : ℕ → Bool) (
     have hgap : ∀ k, n < k → k ≤ n + L → c k = 0 := by
       intro k h1 h2
       simp only [hc]
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨hkS, -⟩
       exact hnB (by simp only [hB, Finset.mem_filter, Finset.mem_range]; exact ⟨hn, k, hkS, h1, h2⟩)
     have hgs : Summable fun k => c k / (2 : ℝ) ^ k := by
@@ -1212,13 +1212,13 @@ theorem term_le (S : Set ℕ) (h : ℤ) (r p q : ℕ) (hr : 1 ≤ r) :
       (if p = q then 1 else 0) + (if q < p then gapTerm S h r (p - q) q else 0) +
         (if p < q then gapTerm S h r (q - p) p else 0) := by
   rcases lt_trichotomy p q with hpq | rfl | hpq
-  · rw [if_neg hpq.ne, if_neg (by omega), if_pos hpq, zero_add, zero_add, gapTerm,
+  · rw [ite_eq_right hpq.ne, ite_eq_right (by omega), ite_eq_left hpq, zero_add, zero_add, gapTerm,
       ← abs_gap h r q p hr hpq.le, rieszTail_abs,
       show (h : ℝ) * ((r : ℝ) ^ q - (r : ℝ) ^ p) = -((h : ℝ) * ((r : ℝ) ^ p - (r : ℝ) ^ q)) by ring,
       rieszTail_neg]
   · simp only [if_true, lt_irrefl, if_false, add_zero]
     exact rieszTail_le_one _ _ _
-  · rw [if_neg hpq.ne', if_pos hpq, if_neg (by omega), zero_add, add_zero, gapTerm,
+  · rw [ite_eq_right hpq.ne', ite_eq_left hpq, ite_eq_right (by omega), zero_add, add_zero, gapTerm,
       ← abs_gap h r p q hr hpq.le, rieszTail_abs]
 
 theorem gapSum_le {S : Set ℕ} {K ρ : ℝ}
@@ -1259,7 +1259,7 @@ theorem gapSum_le {S : Set ℕ} {K ρ : ℝ}
   · have hdvd : 2 ^ (B + 1 - padicValNat 2 (r ^ 2 - 1)) ∣ g := by
       have hl := lte_le r g hr hr3 (by omega)
       exact (pow_dvd_pow 2 (by omega)).trans (pow_padicValNat_dvd (p := 2) (n := g))
-    rw [if_pos hdvd]
+    rw [ite_eq_left hdvd]
     have : ∑ q ∈ Finset.range N, rieszTail S a ((ℓ : ℝ) * (r : ℝ) ^ q) ≤ N := by
       refine (Finset.sum_le_sum fun q _ => rieszTail_le_one S a _).trans ?_
       simp
@@ -2004,10 +2004,10 @@ theorem prob_mean_dev_cheb {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [
     intro ω
     set gF : ℤ → ℝ := fun n => if n ∈ F then B n * ‖A n ω‖ else 0
     have hgF : ∑' n, gF n = Y ω := by
-      rw [tsum_eq_sum (s := F) (fun n hn => by simp only [gF]; rw [if_neg hn])]
-      exact Finset.sum_congr rfl fun n hn => by simp only [gF]; rw [if_pos hn]
+      rw [tsum_eq_sum (s := F) (fun n hn => by simp only [gF]; rw [ite_eq_right hn])]
+      exact Finset.sum_congr rfl fun n hn => by simp only [gF]; rw [ite_eq_left hn]
     have hgFs : Summable gF := summable_of_ne_finset_zero (s := F)
-      (fun n hn => by simp only [gF]; rw [if_neg hn])
+      (fun n hn => by simp only [gF]; rw [ite_eq_right hn])
     have hle : ∀ n, (if n = 0 then 0 else B n * ‖A n ω‖) ≤ gF n + Bt n := by
       intro n
       simp only [gF, Bt]
@@ -2016,8 +2016,8 @@ theorem prob_mean_dev_cheb {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [
         have : (0:ℤ) ∉ F := fun h => ((hmemF 0).1 h).1 rfl
         simp [this]
       · by_cases hH : n.natAbs ≤ H
-        · rw [if_neg h0, if_pos ((hmemF n).2 ⟨h0, hH⟩), if_pos hH, add_zero]
-        · rw [if_neg h0, if_neg (fun h => hH ((hmemF n).1 h).2), if_neg hH, zero_add]
+        · rw [ite_eq_right h0, ite_eq_left ((hmemF n).2 ⟨h0, hH⟩), ite_eq_left hH, add_zero]
+        · rw [ite_eq_right h0, ite_eq_right (fun h => hH ((hmemF n).1 h).2), ite_eq_right hH, zero_add]
           exact mul_le_of_le_one_right (hB0 n) (hAb n ω)
     have hs1 : Summable fun n => (if n = 0 then (0:ℝ) else B n * ‖A n ω‖) :=
       hBs.of_nonneg_of_le (fun n => by split_ifs; exact le_rfl; exact mul_nonneg (hB0 n) (norm_nonneg _))
@@ -2061,7 +2061,7 @@ theorem prob_mean_dev_cheb {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [
   have hsub : {ω | t + τ < ‖(∑ k ∈ Finset.range N, f ((u k ω : ℝ) : AddCircle (1 : ℝ))) / N -
         fourierCoeff f 0‖} ⊆ {ω | t ^ 2 ≤ SB * ∑ n ∈ F, B n * ‖A n ω‖ ^ 2} := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω ⊢
+    simp only [Set.mem_ofPred_eq] at hω ⊢
     have h1 := mean_sub_coeff_le f B hB0 hB hBs (fun k => u k ω) N hN
     have h2 := hXY ω
     have h3 : t < Y ω := by
@@ -2167,7 +2167,7 @@ theorem visit_dev_cheb {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsPr
       {ω | t + τ < ‖(∑ k ∈ Finset.range N, fL (((b : ℝ) ^ k * G ω : ℝ) : AddCircle (1 : ℝ))) / N -
         fourierCoeff fL 0‖} := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω
+    simp only [Set.mem_ofPred_eq] at hω
     set u := orbit b (G ω)
     have hu : ∀ k, u k ∈ Set.Ico (0 : ℝ) 1 := fun k => ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
     have hcoe : ∀ k, ((u k : ℝ) : AddCircle (1 : ℝ)) = (((b : ℝ) ^ k * G ω : ℝ) : AddCircle (1 : ℝ)) := by
@@ -2187,15 +2187,15 @@ theorem visit_dev_cheb {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsPr
       rw [hcard]
       refine Finset.sum_le_sum fun k _ => ?_
       by_cases h : a ≤ u k ∧ u k < c
-      · rw [if_pos h]; exact trapUp_ge_indicator a c ρ (u k) hρ h
-      · rw [if_neg h]; exact trapUp_nonneg a c ρ hρ _
+      · rw [ite_eq_left h]; exact trapUp_ge_indicator a c ρ (u k) hρ h
+      · rw [ite_eq_right h]; exact trapUp_nonneg a c ρ hρ _
     have hLo : (∑ k ∈ Finset.range N, trapLo a c ρ ((u k : ℝ) : AddCircle (1 : ℝ)))
         ≤ (visitCount u a c N : ℝ) := by
       rw [hcard]
       refine Finset.sum_le_sum fun k _ => ?_
       by_cases h : a ≤ u k ∧ u k < c
-      · rw [if_pos h]; exact trapLo_le_one a c ρ _
-      · rw [if_neg h]
+      · rw [ite_eq_left h]; exact trapLo_le_one a c ρ _
+      · rw [ite_eq_right h]
         have hk := hu k
         rw [trapLo_eq_zero_outside a c ρ (u k) ha hac hc hk.1 hk.2 h hρ]
     set SU := ∑ k ∈ Finset.range N, trapUp a c ρ ((u k : ℝ) : AddCircle (1 : ℝ))
@@ -2208,7 +2208,7 @@ theorem visit_dev_cheb {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsPr
     have heL : (∑ k ∈ Finset.range N, fL (((b : ℝ) ^ k * G ω : ℝ) : AddCircle (1 : ℝ))) / N -
         fourierCoeff fL 0 = ((SL / N - IL : ℝ) : ℂ) := by
       rw [hcL]; simp only [SL, ← hcoe, plateau_coe_trapLo, fL]; push_cast; rfl
-    simp only [Set.mem_union, Set.mem_setOf_eq, heU, heL, Complex.norm_real, Real.norm_eq_abs]
+    simp only [Set.mem_union, Set.mem_ofPred_eq, heU, heL, Complex.norm_real, Real.norm_eq_abs]
     have hdU' : (visitCount u a c N : ℝ) / N ≤ SU / N := div_le_div_of_nonneg_right hUp hNR.le
     have hdL' : SL / N ≤ (visitCount u a c N : ℝ) / N := div_le_div_of_nonneg_right hLo hNR.le
     rcases lt_abs.1 hω with h | h
@@ -2232,12 +2232,12 @@ theorem visitCount_three (u : ℕ → ℝ) (hu : ∀ k, u k ∈ Set.Ico (0 : ℝ
     obtain ⟨h0, h1⟩ := hu k
     simp only [Set.mem_Ico]
     by_cases h2 : u k < a
-    · rw [if_neg (by intro h; linarith [h.1]), if_pos ⟨h0, h2⟩, if_neg (by intro h; linarith [h.1])]
+    · rw [ite_eq_right (by intro h; linarith [h.1]), ite_eq_left ⟨h0, h2⟩, ite_eq_right (by intro h; linarith [h.1])]
       ring
     · by_cases h3 : u k < c
-      · rw [if_pos ⟨by linarith, h3⟩, if_neg (by intro h; exact h2 h.2), if_neg (by intro h; linarith [h.1])]
+      · rw [ite_eq_left ⟨by linarith, h3⟩, ite_eq_right (by intro h; exact h2 h.2), ite_eq_right (by intro h; linarith [h.1])]
         ring
-      · rw [if_neg (by intro h; exact h3 h.2), if_neg (by intro h; exact h2 h.2), if_pos ⟨by linarith, h1⟩]
+      · rw [ite_eq_right (by intro h; exact h3 h.2), ite_eq_right (by intro h; exact h2 h.2), ite_eq_left ⟨by linarith, h1⟩]
         ring
   rw [Finset.sum_congr rfl this, Finset.sum_sub_distrib, Finset.sum_sub_distrib]
   simp
@@ -2278,7 +2278,7 @@ theorem prob_visit_short (hL5 : Literature.BLDLemma5) {S : Set ℕ} {ρ : ℝ} (
   have hM : 0 ≤ M := by positivity
   by_cases hη1 : 1 ≤ η
   · have : {ω | η < |(visitCount (orbit r (α + bldPoint S ω)) a c N : ℝ) / N - (c - a)|} = ∅ := by
-      ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_lt]
+      ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
       exact (abs_dev_le_one _ a c ha hac hc N).trans hη1
     rw [this]; simp; positivity
   push Not at hη1
@@ -2313,7 +2313,7 @@ theorem prob_visit_short (hL5 : Literature.BLDLemma5) {S : Set ℕ} {ρ : ℝ} (
   have hsub : {ω | η < |(visitCount (orbit r (α + bldPoint S ω)) a c N : ℝ) / N - (c - a)|} ⊆
       {ω | 2 * ρ' + (ρ' + τ) < |(visitCount (orbit r (α + bldPoint S ω)) a c N : ℝ) / N - (c - a)|} := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω ⊢
+    simp only [Set.mem_ofPred_eq] at hω ⊢
     have : 2 * ρ' + (ρ' + τ) ≤ η := by simp only [ρ'] at *; linarith
     linarith
   refine (measureReal_mono hsub (measure_ne_top _ _)).trans (hdev.trans (le_of_eq_of_le rfl ?_))
@@ -2473,7 +2473,7 @@ theorem prob_visit_dev_odd (hL5 : Literature.BLDLemma5) {S : Set ℕ} {ρ : ℝ}
         {ω | η / 2 < |(visitCount (orbit r (α + bldPoint S ω)) 0 a N : ℝ) / N - (a - 0)|} ∪
         {ω | η / 2 < |(visitCount (orbit r (α + bldPoint S ω)) c 1 N : ℝ) / N - (1 - c)|} := by
       intro ω hω
-      simp only [Set.mem_setOf_eq, Set.mem_union] at hω ⊢
+      simp only [Set.mem_ofPred_eq, Set.mem_union] at hω ⊢
       have hu : ∀ k, orbit r (α + bldPoint S ω) k ∈ Set.Ico (0 : ℝ) 1 :=
         fun k => ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
       have e := visitCount_three _ hu a c ha hac hc N
@@ -2550,12 +2550,12 @@ theorem abs_Vtrue_sub_Vc_leG (hΨ : ∀ b m p, Ψ b m p = ⌊A p * (b : ℝ) ^ m
           dA Ψ b k ℓ p = v := by rw [hiff, hd]
       have ht0 : (0 : ℝ) ≤ t (ℓ + k) := by positivity
       by_cases hQ : dA Ψ b k ℓ p = v
-      · rw [if_pos (hPQ.2 hQ), if_pos hQ]; simpa using ht0
-      · rw [if_neg (fun h => hQ (hPQ.1 h)), if_neg hQ]; simpa using ht0
+      · rw [ite_eq_left (hPQ.2 hQ), ite_eq_left hQ]; simpa using ht0
+      · rw [ite_eq_right (fun h => hQ (hPQ.1 h)), ite_eq_right hQ]; simpa using ht0
     · have htop := top_of_floor_ne b hb ha hax (k + ℓ) L ?_ hfl
       · have : t (ℓ + k) = 1 := by
           simp only [ht, dA, hΨ, show ℓ + k + L = k + ℓ + L by ring]
-          rw [if_pos htop]
+          rw [ite_eq_left htop]
         rw [this]
         split_ifs <;> norm_num
       · have hbn : (0 : ℝ) < (b : ℝ) ^ L := by positivity
@@ -2593,8 +2593,8 @@ theorem Tg_le (hΨ : ∀ b m p, Ψ b m p = ⌊A p * (b : ℝ) ^ m⌋₊)
   have hj' := Finset.mem_range.1 hj
   by_cases h1 : dA Ψ b j L p = b ^ L - 1
   swap
-  · rw [if_neg h1]; split_ifs <;> norm_num
-  rw [if_pos h1]
+  · rw [ite_eq_right h1]; split_ifs <;> norm_num
+  rw [ite_eq_left h1]
   have hη' : (x - A p) * (b : ℝ) ^ j ≤ 1 / (b : ℝ) ^ L := by
     have hbn : (0 : ℝ) < (b : ℝ) ^ L := by positivity
     have hpow : (b : ℝ) ^ j * (b : ℝ) ^ L ≤ (b : ℝ) ^ (N + 2 * L) := by
@@ -2607,8 +2607,8 @@ theorem Tg_le (hΨ : ∀ b m p, Ψ b m p = ⌊A p * (b : ℝ) ^ m⌋₊)
   have htop : ⌊A p * (b : ℝ) ^ (j + L)⌋₊ % b ^ L = b ^ L - 1 := by
     rw [dA, hΨ] at h1; exact h1
   rcases orbit_mem_of_top b hb ha hax j L hη' htop with h | h
-  · rw [if_pos h]; split_ifs <;> norm_num
-  · rw [if_pos h]; split_ifs <;> norm_num
+  · rw [ite_eq_left h]; split_ifs <;> norm_num
+  · rw [ite_eq_left h]; split_ifs <;> norm_num
 
 theorem failsG_iff {b L N ℓ v : ℕ} {p : List Bool} (hL : 1 ≤ L) (hN : 1 ≤ N) (hb : 1 ≤ b) :
     failsG Ψ b L N ℓ v p ↔
@@ -3022,11 +3022,11 @@ theorem numA_oO (α : ℝ) (s₀ j : ℕ) (ω : ℕ → Bool) :
     simp [membS]
   unfold bldTerm
   by_cases h : k ∈ expSet ∧ ω k = true
-  · rw [if_pos (hc.2 h), if_pos h]
+  · rw [ite_eq_left (hc.2 h), ite_eq_left h]
     push_cast
     rw [show (2 : ℝ) ^ D = 2 ^ (D - k) * 2 ^ k by rw [← pow_add]; congr 1; omega]
     field_simp
-  · rw [if_neg (fun h' => h (hc.1 h')), if_neg h]; simp
+  · rw [ite_eq_right (fun h' => h (hc.1 h')), ite_eq_right h]; simp
 
 theorem approx_oO (α : ℝ) (hα0 : 0 ≤ α) (s₀ j : ℕ) (ω : ℕ → Bool) :
     let A := ((numA (Dd (j + s₀)) (oO α s₀ j) (pre ω (Dd (j + s₀) + 1)) : ℕ) : ℝ) /
@@ -3155,19 +3155,19 @@ theorem pass_cell {s o : ℕ} {p : List Bool} (h : levelBadO s o p = 0) (h5 : 5 
       ∀ ℓ, 1 ≤ ℓ → ℓ ≤ Lf s → ∀ v, v < r ^ ℓ →
         ¬ failsG (PsiO (Dd s, o)) r (Lf s) (m * 2 ^ s) ℓ v p := by
   unfold levelBadO at h
-  rw [if_pos h5] at h
+  rw [ite_eq_left h5] at h
   have h1 := sum_range_eq_zero h (k := m) (by omega)
-  rw [if_pos hm1] at h1
+  rw [ite_eq_left hm1] at h1
   have h2 := sum_range_eq_zero h1 (k := r) (by omega)
-  rw [if_pos ⟨hr3, hodd⟩] at h2
+  rw [ite_eq_left ⟨hr3, hodd⟩] at h2
   unfold cellBad at h2
   rw [Nat.add_eq_zero_iff] at h2
   obtain ⟨h3, h4⟩ := h2
-  refine ⟨fun ht => by rw [if_pos ht] at h3; exact one_ne_zero h3, fun ℓ hℓ1 hℓL v hv hf => ?_⟩
+  refine ⟨fun ht => by rw [ite_eq_left ht] at h3; exact one_ne_zero h3, fun ℓ hℓ1 hℓL v hv hf => ?_⟩
   have h5' := sum_range_eq_zero h4 (k := ℓ) (by omega)
-  rw [if_pos hℓ1] at h5'
+  rw [ite_eq_left hℓ1] at h5'
   have h6 := sum_range_eq_zero h5' (k := v) hv
-  rw [if_pos hf] at h6
+  rw [ite_eq_left hf] at h6
   exact one_ne_zero h6
 
 theorem good_of_pass (α : ℝ) (hα0 : 0 ≤ α) (s₀ : ℕ) (e : ℕ → Bool)
@@ -3408,7 +3408,7 @@ theorem fail_subset (α : ℝ) (hα0 : 0 ≤ α) (s₀ j : ℕ) :
       ⋃ m ∈ Finset.range (2 * Lf (j + s₀) + 1), ⋃ r ∈ Finset.range (Lf (j + s₀) + 1),
         coverO α (j + s₀) m r := by
   intro ω hω
-  simp only [Set.mem_setOf_eq] at hω
+  simp only [Set.mem_ofPred_eq] at hω
   set s := j + s₀
   set L := Lf s
   set z : ℕ × ℕ := (Dd s, oO α s₀ j)
@@ -3428,7 +3428,7 @@ theorem fail_subset (α : ℝ) (hα0 : 0 ≤ α) (s₀ j : ℕ) :
   simp only [Set.mem_iUnion, Finset.mem_range, exists_prop]
   refine ⟨m, hm, r, hr, ?_⟩
   unfold coverO
-  rw [if_pos ⟨hm1, hr3⟩]
+  rw [ite_eq_left ⟨hm1, hr3⟩]
   have hrL : r ≤ L := by omega
   have hη := eta_ok s r (m * 2 ^ s) hrL (by
       have := Nat.mul_le_mul_right (2 ^ s) (show m ≤ 2 * L by omega); linarith)
@@ -3443,14 +3443,14 @@ theorem fail_subset (α : ℝ) (hα0 : 0 ≤ α) (s₀ j : ℕ) :
   by_cases htop : failsTopG (PsiO z) r L (m * 2 ^ s) p
   · rcases tail_of_failsTopG (PsiO z) A hΨ (by omega) x p ha hax hη htop with h | h
     · left; left
-      simp only [devSet, Set.mem_setOf_eq]
+      simp only [devSet, Set.mem_ofPred_eq]
       have := top_dev hr3.1 h5 hLN h
       simpa [sub_zero] using this
     · left; right
-      simp only [devSet, Set.mem_setOf_eq]
+      simp only [devSet, Set.mem_ofPred_eq]
       have := top_dev hr3.1 h5 hLN h
       simpa [sub_sub_cancel] using this
-  · rw [if_neg htop, zero_add] at hrpos
+  · rw [ite_eq_right htop, zero_add] at hrpos
     obtain ⟨ℓ, hℓ, hℓpos⟩ := pos_of_sum_pos hrpos
     split_ifs at hℓpos with hℓ1
     swap; · exact absurd hℓpos (lt_irrefl 0)
@@ -3460,8 +3460,8 @@ theorem fail_subset (α : ℝ) (hα0 : 0 ≤ α) (s₀ j : ℕ) :
     right
     simp only [Set.mem_iUnion, Finset.mem_range, exists_prop]
     refine ⟨ℓ, hℓ, v, hv, ?_⟩
-    rw [if_pos hℓ1]
-    simp only [devSet, Set.mem_setOf_eq]
+    rw [ite_eq_left hℓ1]
+    simp only [devSet, Set.mem_ofPred_eq]
     have := dev_of_failsG (PsiO z) A hΨ (by omega) (by omega) (by omega) (by omega) x p ha hax hη
       htop hf
     have e : ((v + 1 : ℝ) / (r : ℝ) ^ ℓ - (v : ℝ) / (r : ℝ) ^ ℓ) = 1 / (r : ℝ) ^ ℓ := by ring
@@ -3867,7 +3867,7 @@ theorem certP_spec {k n : ℕ} (h : CertP k n) {j i : ℕ} (hj : j < 100 * k) (h
   rw [ComputableNormalB.list_sum_range_map, Finset.sum_eq_zero_iff] at h1
   have h2 := h1 i (Finset.mem_range.2 hi)
   by_contra hc
-  rw [if_neg hc] at h2
+  rw [ite_eq_right hc] at h2
   exact one_ne_zero h2
 
 theorem exists_certP (k : ℕ) : ∃ n, CertP k n := by
@@ -3885,7 +3885,7 @@ theorem exists_certP (k : ℕ) : ∃ n, CertP k n := by
   intro j hj
   rw [ComputableNormalB.list_sum_range_map, Finset.sum_eq_zero_iff]
   intro i hi
-  rw [if_pos (hn.1 j hj i hi).2]
+  rw [ite_eq_left (hn.1 j hj i hi).2]
 
 -- v4.36 port: `Real` arithmetic is no longer irreducible here; elaboration recurses deeper.
 set_option maxRecDepth 4000 in
@@ -3916,7 +3916,7 @@ theorem VP_iff {k n : ℕ} (h : CertP k n) : VP k n ↔ k ∈ expSet := by
       rcases certP_spec h hj (i := 0) (by norm_num) with hc | hc
       · simpa using hc
       · have := lt_exp_of_loC hn hc; push_cast at this hup; simp at this; linarith
-    rw [if_pos ⟨hA, hB⟩]; norm_num
+    rw [ite_eq_left ⟨hA, hB⟩]; norm_num
 
 /-! ## Computability -/
 
@@ -4102,7 +4102,7 @@ theorem oddTestFamily' (hL5 : Literature.BLDLemma5) (α : ℝ) (hα0 : 0 ≤ α)
     have hsplit := hhs.sum_add_tsum_nat_add (Jf k + 1)
     have hzero : ∑ i ∈ Finset.range (Jf k + 1), h i = 0 :=
       Finset.sum_eq_zero fun i hi => by
-        simp only [hh]; rw [if_neg (by have := Finset.mem_range.1 hi; omega)]
+        simp only [hh]; rw [ite_eq_right (by have := Finset.mem_range.1 hi; omega)]
     rw [hzero, zero_add] at hsplit
     obtain ⟨hgs, hgt⟩ := htailf (Jf k + 1 + s₀) (by omega)
     show ∑' j, h j ≤ _
@@ -4111,7 +4111,7 @@ theorem oddTestFamily' (hL5 : Literature.BLDLemma5) (α : ℝ) (hα0 : 0 ≤ α)
         ≤ ∑' i : ℕ, K * ((i + (Jf k + 1 + s₀) : ℕ) : ℝ) ^ (-(1 + 1 / 1000 : ℝ)) := by
           refine ((summable_nat_add_iff (Jf k + 1)).2 hhs).tsum_le_tsum (fun i => ?_) hgs
           simp only [hh]
-          rw [if_pos (by omega)]
+          rw [ite_eq_left (by omega)]
           refine (hddf _).trans (le_of_eq ?_)
           simp only [hf]
           congr 3

@@ -369,11 +369,11 @@ theorem mixPath_proper (L : ℕ) (u v : Fin L → Fin C.n) (hL : 0 < L)
   · refine ⟨tu + L * j, ?_, ?_⟩
     · nlinarith [tu.2]
     · show C.a (mixPath L u v hL A (tu + L * j)) ≠ g - 1
-      rw [mixPath_at, if_pos hA]; exact htu
+      rw [mixPath_at, ite_eq_left hA]; exact htu
   · refine ⟨tv + L * j, ?_, ?_⟩
     · nlinarith [tv.2]
     · show C.a (mixPath L u v hL A (tv + L * j)) ≠ g - 1
-      rw [mixPath_at, if_neg hA]; exact htv
+      rw [mixPath_at, ite_eq_right hA]; exact htv
 
 /-- A walk has an internal non-`hi`-extremal edge. -/
 def HasNonMax (L : ℕ) (u : Fin L → Fin C.n) : Prop :=
@@ -392,10 +392,10 @@ theorem mixPath_mixing (L : ℕ) (u v : Fin L → Fin C.n) (hL : 0 < L)
   by_cases hA : j ∈ A
   · refine ⟨tu + L * j, by nlinarith [tu.2], ?_⟩
     have e : tu + L * j + 1 = (⟨tu.1 + 1, hu1⟩ : Fin L) + L * j := by simp; ring
-    rw [e, mixPath_at, mixPath_at, if_pos hA, if_pos hA]; exact htu
+    rw [e, mixPath_at, mixPath_at, ite_eq_left hA, ite_eq_left hA]; exact htu
   · refine ⟨tv + L * j, by nlinarith [tv.2], ?_⟩
     have e : tv + L * j + 1 = (⟨tv.1 + 1, hv1⟩ : Fin L) + L * j := by simp; ring
-    rw [e, mixPath_at, mixPath_at, if_neg hA, if_neg hA]; exact htv
+    rw [e, mixPath_at, mixPath_at, ite_eq_right hA, ite_eq_right hA]; exact htv
 
 open Classical in
 /-- Distinct sets give distinct reals when the two walks differ in some digit. -/
@@ -420,11 +420,11 @@ theorem mixPath_real_injective (hg : 2 ≤ g) (L : ℕ) (u v : Fin L → Fin C.n
   constructor
   · intro hj
     by_contra hj'
-    rw [if_pos hj, if_neg hj'] at this
+    rw [ite_eq_left hj, ite_eq_right hj'] at this
     exact ht this
   · intro hj
     by_contra hj'
-    rw [if_neg hj', if_pos hj] at this
+    rw [ite_eq_right hj', ite_eq_left hj] at this
     exact ht this.symm
 
 open Classical in

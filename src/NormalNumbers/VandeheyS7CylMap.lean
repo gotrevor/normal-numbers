@@ -101,7 +101,7 @@ noncomputable def cylMap : List ℕ → MapState
 
 lemma cylMap_cons {a : ℕ} (ha : 1 ≤ a) (w : List ℕ) :
     cylMap (a :: w) = (readMap (a : ℝ) (by exact_mod_cast ha)).comp (cylMap w) := by
-  rw [cylMap]; exact dif_pos ha
+  rw [cylMap]; exact dite_eq_left ha
 
 /-- **S7-CM.**  The input word contracts geometrically, uniformly in the digits. -/
 theorem width_cylMap_le : ∀ w : List ℕ, (∀ e ∈ w, 1 ≤ e) →

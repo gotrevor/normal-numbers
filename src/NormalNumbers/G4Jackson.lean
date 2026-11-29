@@ -289,8 +289,8 @@ lemma integral_norm_mul_jackKer_le (r D : ℕ) (ν : Fin r) :
   have hg_eq : ∀ w, g w = ∏ μ ∈ univ.erase ν, fejer D (w μ) := by
     intro w
     simp only [g]
-    rw [← Finset.mul_prod_erase univ _ (mem_univ ν), if_pos rfl, one_mul]
-    exact Finset.prod_congr rfl fun μ hμ => if_neg (Finset.ne_of_mem_erase hμ)
+    rw [← Finset.mul_prod_erase univ _ (mem_univ ν), ite_eq_left rfl, one_mul]
+    exact Finset.prod_congr rfl fun μ hμ => ite_eq_right (Finset.ne_of_mem_erase hμ)
   have hg_int : ∫ w, g w = 1 := by
     simp only [g]
     rw [integral_fintype_prod_volume_eq_prod (fun μ t => if μ = ν then (1 : ℝ) else fejer D t)]

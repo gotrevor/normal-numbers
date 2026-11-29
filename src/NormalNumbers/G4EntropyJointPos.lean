@@ -198,7 +198,7 @@ lemma shiftOf_blk {t : ℕ} {blk : B → Fin t → A}
     (b : B) (s : Fin t) : shiftOf t blk pp (blk b s) = pp s := by
   classical
   have hex : ∃ p : B × Fin t, blk p.1 p.2 = blk b s := ⟨(b, s), rfl⟩
-  rw [shiftOf, dif_pos hex]
+  rw [shiftOf, dite_eq_left hex]
   have hch : hex.choose = (b, s) := hblk hex.choose_spec
   rw [hch]
 
@@ -236,7 +236,7 @@ theorem abs_avg_patPos_prob_opt {m ℓ t D : ℕ} (hℓ : 0 < ℓ) (hℓD : ℓ 
     · obtain ⟨p, rfl⟩ := h
       rw [hbs p.1 p.2]
       exact hpp p.2
-    · have hz : ρ α = 0 := by rw [hρdef, shiftOf, dif_neg h]
+    · have hz : ρ α = 0 := by rw [hρdef, shiftOf, dite_eq_right h]
       omega
   set L' := L.map (cutTuple m D ρ) with hL'
   have hΔ' : (D : ℝ) * (Fintype.card A : ℝ) - Δ ≤ L'.H₂ := by

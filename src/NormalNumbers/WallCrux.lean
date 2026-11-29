@@ -110,12 +110,12 @@ theorem card_filter_mod_eq (B m e : ℕ) (hme : m + e + 1 = B) (M : ℕ) :
         rw [h1, Nat.succ_div]
         congr 1
         by_cases h : M % B = m
-        · rw [if_pos (hkey.2 h), if_pos h]
-        · rw [if_neg (fun hd => h (hkey.1 hd)), if_neg h]
+        · rw [ite_eq_left (hkey.2 h), ite_eq_left h]
+        · rw [ite_eq_right (fun hd => h (hkey.1 hd)), ite_eq_right h]
       rw [Finset.range_add_one, Finset.filter_insert, hstep]
       by_cases h : M % B = m
-      · rw [if_pos h, Finset.card_insert_of_notMem (by simp), ih, if_pos h]
-      · rw [if_neg h, ih, if_neg h, Nat.add_zero]
+      · rw [ite_eq_left h, Finset.card_insert_of_notMem (by simp), ih, ite_eq_left h]
+      · rw [ite_eq_right h, ih, ite_eq_right h, Nat.add_zero]
 
 /-- The count of a shifted residue class below `M` is within `1` of `M / B`. -/
 theorem card_filter_addmod_approx (B ρ j M : ℕ) (hB : 0 < B) (hj : j < B) :
@@ -637,7 +637,7 @@ theorem inner_sum_bound (r : ℝ) (hr0 : 0 ≤ r) (hrhalf : r ≤ 1 / 2) (K k : 
     · have hb := hgt k' h
       have e2 : ¬ (k = k') := by omega
       have e3 : ¬ (k < k') := by omega
-      rw [if_pos h, if_pos h, if_neg e2, if_neg e3, if_neg e3]
+      rw [ite_eq_left h, ite_eq_left h, ite_eq_right e2, ite_eq_right e3, ite_eq_right e3]
       linarith
     · subst h
       simp only [lt_self_iff_false, if_false, zero_add, add_zero, if_true, ite_true,
@@ -646,7 +646,7 @@ theorem inner_sum_bound (r : ℝ) (hr0 : 0 ≤ r) (hrhalf : r ≤ 1 / 2) (K k : 
     · have hb := hlt k' h hk'K
       have e1 : ¬ (k' < k) := by omega
       have e2 : ¬ (k = k') := by omega
-      rw [if_neg e1, if_neg e1, if_neg e2, if_pos h, if_pos h]
+      rw [ite_eq_right e1, ite_eq_right e1, ite_eq_right e2, ite_eq_left h, ite_eq_left h]
       linarith
   have hstep := Finset.sum_le_sum hptw
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,

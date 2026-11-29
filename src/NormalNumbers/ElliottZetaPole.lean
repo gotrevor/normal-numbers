@@ -159,7 +159,7 @@ theorem exists_far_band_bound {r : ℝ} (hr : 0 < r) :
     refine (Metric.isBounded_closedBall (x := (0 : ℂ)) (r := 4)).subset ?_
     intro s hs
     obtain ⟨h1, h2, h3, -⟩ := hs
-    simp only [Set.mem_setOf_eq] at h1 h2 h3
+    simp only [Set.mem_ofPred_eq] at h1 h2 h3
     have hre : |s.re| ≤ 2 := by rw [abs_le]; exact ⟨by linarith, by linarith⟩
     have hnorm : ‖s‖ ≤ |s.re| + |s.im| := Complex.norm_le_abs_re_add_abs_im s
     rw [Metric.mem_closedBall, dist_zero_right]
@@ -168,7 +168,7 @@ theorem exists_far_band_bound {r : ℝ} (hr : 0 < r) :
   have hne1 : ∀ s ∈ S, s ≠ 1 := by
     intro s hs h
     obtain ⟨-, -, -, h4⟩ := hs
-    simp only [Set.mem_setOf_eq, h, sub_self, norm_zero] at h4
+    simp only [Set.mem_ofPred_eq, h, sub_self, norm_zero] at h4
     linarith
   have hcont : ContinuousOn (logDeriv riemannZeta) S := by
     intro s hs

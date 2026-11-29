@@ -65,11 +65,11 @@ lemma truncState_eq_some_iff {i : {q // q ∈ P}} {t : Fin k} :
   rcases hsi : s i with _ | u
   · simp
   · by_cases hu : (u : ℕ) < dp (i : ℕ)
-    · simp only [Option.bind_some, if_pos hu, Option.some.injEq]
+    · simp only [Option.bind_some, ite_eq_left hu, Option.some.injEq]
       constructor
       · rintro rfl; exact ⟨rfl, hu⟩
       · rintro ⟨h1, -⟩; exact h1
-    · simp only [Option.bind_some, if_neg hu]
+    · simp only [Option.bind_some, ite_eq_right hu]
       constructor
       · intro hc; exact absurd hc (by simp)
       · rintro ⟨h1, h2⟩
@@ -82,11 +82,11 @@ lemma truncState_eq_none_iff {i : {q // q ∈ P}} :
   rcases hsi : s i with _ | u
   · simp
   · by_cases hu : (u : ℕ) < dp (i : ℕ)
-    · simp only [Option.bind_some, if_pos hu]
+    · simp only [Option.bind_some, ite_eq_left hu]
       constructor
       · intro hc; exact absurd hc (by simp)
       · intro hc; exact absurd (hc u rfl) (by omega)
-    · simp only [Option.bind_some, if_neg hu]
+    · simp only [Option.bind_some, ite_eq_right hu]
       constructor
       · intro _ t ht
         rw [← Option.some.inj ht]
@@ -198,7 +198,7 @@ theorem state_model_densityG (hs : IsGraded dp s) :
     rw [one_div, ← Finset.prod_inv_distrib]
     refine Finset.prod_congr rfl fun i hi => ?_
     obtain ⟨t, ht⟩ := Option.isSome_iff_exists.mp (Finset.mem_filter.mp hi).2
-    rw [ht, Radical.localWeightG_some, if_pos (hs i t ht), Radical.primeRecip]
+    rw [ht, Radical.localWeightG_some, ite_eq_left (hs i t ht), Radical.primeRecip]
   · rw [stateU, Finset.prod_image (fun a _ b _ h => hval h)]
     refine Finset.prod_congr rfl fun i hi => ?_
     have hnone : s i = none := by

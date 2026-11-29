@@ -243,10 +243,10 @@ theorem bgDigit_one_ne (g B m : ℕ) (hg : 5 ≤ g) (hodd : g % 2 = 1)
     rw [Nat.cast_sub (show 1 ≤ g by omega)]; rfl
   rw [hcast] at hdig
   by_cases hc : (2 * (u : ℤ) - 2 * r) < 0
-  · rw [if_pos hc] at hdig
+  · rw [ite_eq_left hc] at hdig
     have h := eq_of_emod_eq_sub_one (g : ℤ) (2 * r - 2 * u + -1) hg0 (by omega) (by omega) hdig.symm
     omega
-  · rw [if_neg hc] at hdig
+  · rw [ite_eq_right hc] at hdig
     have h := eq_of_emod_eq_sub_one (g : ℤ) (2 * r - 2 * u + 0) hg0 (by omega) (by omega) hdig.symm
     omega
 

@@ -257,10 +257,10 @@ theorem sqrtFreshMassLe_residue {q a : ℕ} (hq : 1 ≤ q) (ha : a.Coprime q) :
       rw [← ZMod.natCast_eq_natCast_iff']
     simp only [hf]
     by_cases h : n.Prime ∧ (n : ZMod q) = a
-    · rw [if_pos (hiff.mpr h), if_pos h]
+    · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
       have : 0 < Real.log n := Real.log_pos (by exact_mod_cast h.1.one_lt)
       field_simp
-    · rw [if_neg (fun h' => h (hiff.mp h')), if_neg h, zero_div]
+    · rw [ite_eq_right (fun h' => h (hiff.mp h')), ite_eq_right h, zero_div]
   have hT : ∀ t, M < t → t ≤ N → ∑ n ∈ Ioc M t, f n
       ≤ Real.exp 1 / q.totient * Real.log t + Real.exp 1 * C := by
     intro t hMt _
@@ -369,10 +369,10 @@ theorem divergentRecip_residue {q a : ℕ} (hq : 1 ≤ q) (ha : a.Coprime q) :
       simp only [hg]
       by_cases hp : p.Prime
       · by_cases hpa : (p : ZMod q) = a
-        · rw [if_pos hp, if_pos hpa, if_pos ⟨hp, (ZMod.natCast_eq_natCast_iff' p a q).mp hpa⟩,
+        · rw [ite_eq_left hp, ite_eq_left hpa, ite_eq_left ⟨hp, (ZMod.natCast_eq_natCast_iff' p a q).mp hpa⟩,
             one_div]
-        · rw [if_pos hp, if_neg hpa]; split_ifs <;> positivity
-      · rw [if_neg hp]; split_ifs <;> positivity
+        · rw [ite_eq_left hp, ite_eq_right hpa]; split_ifs <;> positivity
+      · rw [ite_eq_right hp]; split_ifs <;> positivity
     exact this.trans (hsum.sum_le_tsum _ (fun p _ => hg0 p))
   -- `log log N → ∞`
   have ht : Tendsto (fun N : ℕ => c * Real.log (Real.log N) - C) atTop atTop := by

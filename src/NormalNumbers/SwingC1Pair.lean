@@ -127,7 +127,7 @@ lemma sum_primePeriodicTerm_mul_period (b : ℕ) (hb : 2 ≤ b) (r p : ℕ) (hr 
       rw [← ZMod.val_natCast r, ← ZMod.val_natCast r a, hc]
     rw [h2, Nat.mod_eq_of_lt ha]
   · intro a _
-    rw [primePeriodicTerm, primePeriodicTerm, if_pos hr, if_pos hr, Nat.mod_mod_of_dvd _ dvd_rfl]
+    rw [primePeriodicTerm, primePeriodicTerm, ite_eq_left hr, ite_eq_left hr, Nat.mod_mod_of_dvd _ dvd_rfl]
 
 /-- **The pair difference has exactly zero drift over a full period.**  Contrast
 `sum_primePeriodicTerm_period`, where the single tail's period mean is `1/(r(b−1))` and summing
@@ -474,7 +474,7 @@ theorem norm_pairLocalFactor_le (b : ℕ) (hb : 2 ≤ b) (t : ℝ) (ht : t ≠ 0
     · rw [hyabs]; nlinarith [hargB, hB4]
   -- identify the argument
   have hid : t * (primePeriodicTerm b r (p * s) - primePeriodicTerm b r (q * s)) = arg := by
-    rw [primePeriodicTerm, primePeriodicTerm, if_pos hr, if_pos hr, hpsa, ← hccdef,
+    rw [primePeriodicTerm, primePeriodicTerm, ite_eq_left hr, ite_eq_left hr, hpsa, ← hccdef,
       div_sub_div_same, hargdef, hvdef]
   refine norm_pairLocalFactor_le_of_sep b t r p q hrpos hslt hs0 (mul_zero p) (mul_zero q)
     hδpos.le ?_

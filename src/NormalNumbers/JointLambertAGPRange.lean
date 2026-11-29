@@ -98,7 +98,7 @@ theorem mod_mem_coprimeResidues {B u : ℕ} (hB : 0 < B) (hu : Nat.Coprime u B) 
 theorem progressionDiscrepancy_le_max {X B u : ℕ} (hB : 0 < B)
     (hu : Nat.Coprime u B) :
     progressionDiscrepancy X B (u % B) ≤ maxProgressionDiscrepancy X B := by
-  rw [maxProgressionDiscrepancy, dif_pos hB]
+  rw [maxProgressionDiscrepancy, dite_eq_left hB]
   exact Finset.le_sup' _ (mod_mem_coprimeResidues hB hu)
 
 /-- **Single-modulus extraction.**  The excised sum has non-negative terms, so each

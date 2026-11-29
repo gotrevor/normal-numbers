@@ -87,7 +87,7 @@ lemma sum_range_primePeriodicTerm_mul (b : ℕ) (hb : 2 ≤ b) (r a : ℕ) (hr :
   classical
   have hcell : ∀ n : ℕ, primePeriodicTerm b r (a * n) = ∑' k : ℕ, ppCell b (a * n) k r := by
     intro n
-    rw [tsum_ppCell_k b hb (a * n) r hr, primePeriodicTerm, if_pos hr]
+    rw [tsum_ppCell_k b hb (a * n) r hr, primePeriodicTerm, ite_eq_left hr]
   rw [Finset.sum_congr rfl fun n _ => hcell n,
     (sum_range_tsum_aux (fun n k => ppCell b (a * n) k r)
       (fun n => summable_ppCell_k b hb (a * n) r) R).2]

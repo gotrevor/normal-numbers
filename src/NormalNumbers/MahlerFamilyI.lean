@@ -668,7 +668,7 @@ theorem walkA_zero : walkA p k 0 = far p (cm2 p (2 * k)) := by simp [walkA]
 theorem walkA_one : walkA p k 1 = nm1 p := by simp [walkA]
 theorem walkA_two : walkA p k 2 = n0 p := by simp [walkA]
 theorem walkA_ge {p k : ℕ} (i : ℕ) (hi : 3 ≤ i) : walkA p k i = far p (p ^ (k + (i - 3))) := by
-  unfold walkA; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  unfold walkA; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem far_pow_succ (j : ℕ) : far p (p ^ (j + 1)) = far p (p ^ j * p) := by rw [pow_succ]
 
@@ -691,7 +691,7 @@ theorem walkA_closed :
   refine ⟨walkA_zero, ?_, ?_⟩
   · intro i hi
     rcases i with _ | _ | _ | i
-    · rw [walkA_zero, walkA_one, nxt_far, Nat.mod_eq_of_lt hc2, if_pos rfl]; simp
+    · rw [walkA_zero, walkA_one, nxt_far, Nat.mod_eq_of_lt hc2, ite_eq_left rfl]; simp
     · rw [walkA_one, walkA_two, nxt_nm1]; simp
     · rw [walkA_two, walkA_ge 3 le_rfl, nxt_n0]
       have e : far p (p ^ (k + (3 - 3))) = far p (D p - 1) := far_pow_k h

@@ -252,7 +252,7 @@ lemma volume_notCFNormal_univ : volume {y | ¬ IsCFNormal y} = 0 := by
       have hwne : w ≠ 0 := ne_of_lt hw0
       -- `gaussMap w = Int.fract w⁻¹` and it is bad
       have hgbad : ¬ IsCFNormal (gaussMap w) := fun hg => hwN (isCFNormal_of_gaussMap hg)
-      have hgeq : gaussMap w = Int.fract w⁻¹ := by unfold gaussMap; rw [if_neg hwne]
+      have hgeq : gaussMap w = Int.fract w⁻¹ := by unfold gaussMap; rw [ite_eq_right hwne]
       have hgZ : Int.fract w⁻¹ ∈ Z := by
         refine ⟨?_, ?_⟩
         · rw [← hgeq]; exact hgbad

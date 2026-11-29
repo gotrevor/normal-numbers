@@ -147,11 +147,11 @@ theorem turanKubilius_raw (w N : ℕ) :
         have hppos' : 0 < p := hppos p hp
         by_cases hpq : p = q
         · subst hpq
-          rw [if_pos rfl, self_count_eq]
+          rw [ite_eq_left rfl, self_count_eq]
           have := cast_div_le N p
           have : (0:ℝ) ≤ ((N : ℝ) / p) * (1 / p) := by positivity
           linarith [cast_div_le N p]
-        · rw [if_neg hpq, zero_add,
+        · rw [ite_eq_right hpq, zero_add,
             joint_count_eq p q N (prime_of_mem_primesLe hp) (prime_of_mem_primesLe hq) hpq]
           have h1 : ((N / (p * q) : ℕ) : ℝ) ≤ (N : ℝ) / ((p * q : ℕ) : ℝ) := cast_div_le _ _
           have h2 : (N : ℝ) / ((p * q : ℕ) : ℝ) = ((N : ℝ) / p) * (1 / q) := by

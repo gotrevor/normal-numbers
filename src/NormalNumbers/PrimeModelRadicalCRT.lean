@@ -243,10 +243,10 @@ private lemma sieveCond_iff {k : ℕ} (A E : Finset ℕ) (Q r : ℕ) (j : ℕ �
     · simpa [locCond, locMod] using h1
     · have hi0 : i ≠ 0 := fun h => zero_notMem A E hA hE (h ▸ hi')
       rcases Finset.mem_union.1 hi' with hiA | hiE
-      · simp only [locCond, locMod, if_neg hi0, if_pos hiA]
+      · simp only [locCond, locMod, ite_eq_right hi0, ite_eq_left hiA]
         exact (dvd_mod_add_succ_iff i n _).2 (h2 i hiA)
       · have hiA : i ∉ A := fun h => (Finset.disjoint_left.1 hAE h) hiE
-        simp only [locCond, locMod, if_neg hi0, if_neg hiA]
+        simp only [locCond, locMod, ite_eq_right hi0, ite_eq_right hiA]
         obtain ⟨t, ht⟩ := h3 i hiE
         exact ⟨t, (dvd_mod_add_succ_iff i n _).2 ht⟩
   · intro h
@@ -255,13 +255,13 @@ private lemma sieveCond_iff {k : ℕ} (A E : Finset ℕ) (Q r : ℕ) (j : ℕ �
     · intro p hp
       have hp0 : p ≠ 0 := fun hz => Nat.not_prime_zero (hz ▸ hA p hp)
       have hthis := h p (Finset.mem_insert_of_mem (Finset.mem_union_left _ hp))
-      simp only [locCond, locMod, if_neg hp0, if_pos hp] at hthis
+      simp only [locCond, locMod, ite_eq_right hp0, ite_eq_left hp] at hthis
       exact (dvd_mod_add_succ_iff p n _).1 hthis
     · intro p hp
       have hp0 : p ≠ 0 := fun hz => Nat.not_prime_zero (hz ▸ hE p hp)
       have hpA : p ∉ A := fun hh => (Finset.disjoint_left.1 hAE hh) hp
       have hthis := h p (Finset.mem_insert_of_mem (Finset.mem_union_right _ hp))
-      simp only [locCond, locMod, if_neg hp0, if_neg hpA] at hthis
+      simp only [locCond, locMod, ite_eq_right hp0, ite_eq_right hpA] at hthis
       obtain ⟨t, ht⟩ := hthis
       exact ⟨t, (dvd_mod_add_succ_iff p n _).1 ht⟩
 
@@ -283,7 +283,7 @@ private lemma locMod_pos {A E : Finset ℕ} {Q : ℕ} (hA : ∀ p ∈ A, p.Prime
   rcases Finset.mem_insert.1 hi with rfl | hi'
   · simpa [locMod] using hQ
   · have hi0 : i ≠ 0 := fun h => zero_notMem A E hA hE (h ▸ hi')
-    simp only [locMod, if_neg hi0]
+    simp only [locMod, ite_eq_right hi0]
     omega
 
 private lemma pairwise_coprime_locMod {A E : Finset ℕ} {Q : ℕ} (hA : ∀ p ∈ A, p.Prime)
@@ -296,14 +296,14 @@ private lemma pairwise_coprime_locMod {A E : Finset ℕ} {Q : ℕ} (hA : ∀ p �
   · rcases hy with rfl | hy
     · exact absurd rfl hxy
     · have hy0 : y ≠ 0 := fun h => zero_notMem A E hA hE (h ▸ hy)
-      simp only [locMod, if_neg hy0]
+      simp only [locMod, ite_eq_right hy0]
       exact hQcop y hy
   · have hx0 : x ≠ 0 := fun h => zero_notMem A E hA hE (h ▸ hx)
     rcases hy with rfl | hy
-    · simp only [locMod, if_neg hx0]
+    · simp only [locMod, ite_eq_right hx0]
       exact (hQcop x hx).symm
     · have hy0 : y ≠ 0 := fun h => zero_notMem A E hA hE (h ▸ hy)
-      simp only [locMod, if_neg hx0, if_neg hy0]
+      simp only [locMod, ite_eq_right hx0, ite_eq_right hy0]
       exact (Nat.coprime_primes (prime_of_mem_union hA hE hx)
         (prime_of_mem_union hA hE hy)).2 hxy
 
@@ -336,7 +336,7 @@ private lemma prod_card_locCond {k : ℕ} (A E : Finset ℕ) (Q r : ℕ) (j : �
   have h0 : ((range (locMod Q 0)).filter (locCond k A r j 0)).card = 1 := by
     have hlm : locMod Q 0 = Q := by simp [locMod]
     rw [hlm, Finset.filter_congr (q := fun c => c = r) (fun c _ => by simp [locCond]),
-      Finset.filter_eq' (range Q) r, if_pos (Finset.mem_range.2 hr), Finset.card_singleton]
+      Finset.filter_eq' (range Q) r, ite_eq_left (Finset.mem_range.2 hr), Finset.card_singleton]
   have hAc : ∀ p ∈ A, ((range (locMod Q p)).filter (locCond k A r j p)).card = 1 := by
     intro p hp
     have hp0 : p ≠ 0 := fun hz => Nat.not_prime_zero (hz ▸ hA p hp)
@@ -493,9 +493,9 @@ theorem legendre_identity {k : ℕ} (A P : Finset ℕ) (Q r : ℕ) (j : ℕ → 
       intro E hEp
       have hE : E ⊆ P := Finset.mem_powerset.1 hEp
       by_cases hsub : E ⊆ hitSet k P n
-      · rw [if_pos hsub, if_pos ((sieveCond_iff_subset A E P Q r j n hE).2 ⟨hbase, hsub⟩),
+      · rw [ite_eq_left hsub, ite_eq_left ((sieveCond_iff_subset A E P Q r j n hE).2 ⟨hbase, hsub⟩),
           mul_one]
-      · rw [if_neg hsub, if_neg (fun hc =>
+      · rw [ite_eq_right hsub, ite_eq_right (fun hc =>
           hsub ((sieveCond_iff_subset A E P Q r j n hE).1 hc).2), mul_zero]
     rw [Finset.sum_congr rfl h1, ← Finset.sum_filter]
     have h2 : P.powerset.filter (fun E => E ⊆ hitSet k P n) = (hitSet k P n).powerset := by
@@ -510,17 +510,17 @@ theorem legendre_identity {k : ℕ} (A P : Finset ℕ) (Q r : ℕ) (j : ℕ → 
       rfl
     rw [h3]
     by_cases hemp : hitSet k P n = ∅
-    · rw [if_pos hemp, if_pos ((siftedCond_iff_empty A P Q r j n).2 ⟨hbase, hemp⟩)]
+    · rw [ite_eq_left hemp, ite_eq_left ((siftedCond_iff_empty A P Q r j n).2 ⟨hbase, hemp⟩)]
       norm_num
-    · rw [if_neg hemp,
-        if_neg (fun hc => hemp ((siftedCond_iff_empty A P Q r j n).1 hc).2)]
+    · rw [ite_eq_right hemp,
+        ite_eq_right (fun hc => hemp ((siftedCond_iff_empty A P Q r j n).1 hc).2)]
       norm_num
   · have hz : ∀ E ∈ P.powerset, (-1 : ℝ) ^ E.card
         * (if SieveCond k A E Q r j n then (1 : ℝ) else 0) = 0 := by
       intro E _
-      rw [if_neg (fun hc => hbase ⟨hc.1, hc.2.1⟩), mul_zero]
+      rw [ite_eq_right (fun hc => hbase ⟨hc.1, hc.2.1⟩), mul_zero]
     rw [Finset.sum_congr rfl hz, Finset.sum_const_zero,
-      if_neg (fun hc => hbase ⟨hc.1, hc.2.1⟩)]
+      ite_eq_right (fun hc => hbase ⟨hc.1, hc.2.1⟩)]
 
 /-- The alternating main term telescopes into the Euler product `∏_{p ∈ P} (1 − k/p)`. -/
 private lemma legendre_main_term {k : ℕ} (A P : Finset ℕ) (Q : ℕ) (X : ℕ) :

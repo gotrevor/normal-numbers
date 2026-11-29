@@ -60,8 +60,8 @@ lemma stallAge_le_self (Φ : MapState) (x : ℝ) (n : ℕ) : stallAge Φ x n ≤
   | succ k ih =>
       rw [stallAge_succ]
       by_cases h : runWord Φ x k = []
-      · rw [if_pos h]; omega
-      · rw [if_neg h]; omega
+      · rw [ite_eq_left h]; omega
+      · rw [ite_eq_right h]; omega
 
 /-- A uniform width floor caps the stall clock. -/
 theorem exists_stallAge_bound (Φ : MapState) {x : ℝ}
@@ -127,7 +127,7 @@ lemma stallAge_add_of_stall (Φ : MapState) (x : ℝ) (n : ℕ) :
       have hprev : stallAge Φ x (n + k) = stallAge Φ x n + k :=
         ih fun i hi => hall i (by omega)
       have hlast : runWord Φ x (n + k) = [] := hall k (by omega)
-      rw [show n + (k + 1) = (n + k) + 1 from by ring, stallAge_succ, if_pos hlast, hprev]
+      rw [show n + (k + 1) = (n + k) + 1 from by ring, stallAge_succ, ite_eq_left hlast, hprev]
       omega
 
 /-- With the stall clock capped by `K`, some step in every window of `K+1` emits. -/
@@ -202,11 +202,11 @@ theorem runClock_add_stallCount (Φ : MapState) (x : ℝ) (p : ℕ) :
   | succ n ih =>
       rw [runClock_succ, stallCount, Finset.range_add_one, Finset.filter_insert]
       by_cases h : runWord Φ x n = []
-      · rw [if_pos h, Finset.card_insert_of_notMem (by simp), h]
+      · rw [ite_eq_left h, Finset.card_insert_of_notMem (by simp), h]
         simp only [List.length_nil]
         rw [stallCount] at ih
         omega
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         have hlen : (runWord Φ x n).length = 1 := by
           have hle := runWord_length_le_one Φ x n
           rcases List.eq_nil_or_concat (runWord Φ x n) with h0 | ⟨u, a, hu⟩

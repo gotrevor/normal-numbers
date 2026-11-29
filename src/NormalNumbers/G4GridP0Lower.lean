@@ -97,23 +97,23 @@ theorem distProd_ge {K NN : ℕ} (hK : 1 ≤ K) :
           ≤ (if i = i' then 1 else Nat.dist ((gridOf K NN hK).ρ i) ((gridOf K NN hK).ρ i')) := by
       intro i' _
       by_cases hc : i'.2 = i.2 ∧ i'.1 ≠ i.1
-      · rw [if_pos hc]
+      · rw [ite_eq_left hc]
         have hne : i ≠ i' := by
           intro h; exact hc.2 (by rw [h])
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
         have : i' = (i'.1, i.2) := by
           rw [← hc.1]
         have hd := gridQ_le_dist hK (Ne.symm hc.2) i.2
         calc gridQ K NN ≤ Nat.dist ((gridOf K NN hK).ρ (i.1, i.2)) ((gridOf K NN hK).ρ (i'.1, i.2)) := hd
           _ = Nat.dist ((gridOf K NN hK).ρ i) ((gridOf K NN hK).ρ i') := by
               rw [← this]
-      · rw [if_neg hc]
+      · rw [ite_eq_right hc]
         by_cases hii : i = i'
-        · rw [if_pos hii]
-        · rw [if_neg hii]
+        · rw [ite_eq_left hii]
+        · rw [ite_eq_right hii]
           exact Nat.one_le_iff_ne_zero.2 (fun h => hii
             ((gridOf K NN hK).ρ_injective (Nat.eq_of_dist_eq_zero h)))
-    refine le_trans (le_of_eq ?_) (Finset.prod_le_prod' hle)
+    refine le_trans (le_of_eq ?_) (Finset.prod_le_prod hle)
     rw [Finset.prod_ite]
     have hfil : (Finset.univ : Finset (gridOf K NN hK).Idx).filter
         (fun i' => i'.2 = i.2 ∧ i'.1 ≠ i.1)
@@ -130,7 +130,7 @@ theorem distProd_ge {K NN : ℕ} (hK : 1 ≤ K) :
         rw [Finset.prod_const, Finset.card_univ, gridOf.card_Idx, ← pow_mul]
         congr 1
         rw [gridT, gridH]; ring
-    _ ≤ _ := Finset.prod_le_prod' fun i _ => hstep i
+    _ ≤ _ := Finset.prod_le_prod fun i _ => hstep i
 
 
 /-- **`P₀ ≥ Q^{T(H−1)}`.** -/

@@ -105,8 +105,8 @@ lemma selSign_succ (η p : ZMod 2) (k : ℕ) :
   have h : ((k + 1 : ℕ) : ZMod 2) = (k : ZMod 2) + 1 := by push_cast; ring
   rw [selSign, selSign, h, ← add_assoc]
   by_cases hk : η + (k : ZMod 2) = p
-  · rw [if_neg (fun hc => ((key _ p).mp hc) hk), if_pos hk]
-  · rw [if_pos ((key _ p).mpr hk), if_neg hk]; ring
+  · rw [ite_eq_right (fun hc => ((key _ p).mp hc) hk), ite_eq_left hk]
+  · rw [ite_eq_left ((key _ p).mpr hk), ite_eq_right hk]; ring
 
 /-- The selector's sign is a pure alternation. -/
 lemma selSign_eq_mul_pow (η p : ZMod 2) (k : ℕ) :
@@ -151,12 +151,12 @@ lemma jointEvent_prodStep (δ : S → ℕ → S) (d t : S) (η p : ZMod 2) (q : 
     intro y
     rw [runState_prodStep, cfWord_length]
   by_cases hη : η + (k : ZMod 2) = p
-  · rw [if_pos hη]
+  · rw [ite_eq_left hη]
     rw [jointEvent, jointEvent, stateHorizonSet, stateHorizonSet]
     congr 1
     ext y
-    simp only [Set.mem_setOf_eq, hst, Prod.mk.injEq, hη, and_true]
-  · rw [if_neg hη, jointEvent, stateHorizonSet]
+    simp only [Set.mem_ofPred_eq, hst, Prod.mk.injEq, hη, and_true]
+  · rw [ite_eq_right hη, jointEvent, stateHorizonSet]
     refine Set.eq_empty_iff_forall_notMem.mpr fun y hy => ?_
     have h2 : runState (prodStep δ) (d, η) (cfWord y k) = (t, p) := hy.2
     rw [hst y, Prod.mk.injEq] at h2
@@ -170,8 +170,8 @@ lemma devFun_prodStep (δ : S → ℕ → S) (d t : S) (η p : ZMod 2) (q : List
         - L * (winEvent q k).indicator (fun _ => (1 : ℝ)) y := by
   rw [devFun, jointEvent_prodStep, sel]
   by_cases hη : η + (k : ZMod 2) = p
-  · rw [if_pos hη, if_pos hη, one_mul]
-  · rw [if_neg hη, if_neg hη, zero_mul, Set.indicator_empty]
+  · rw [ite_eq_left hη, ite_eq_left hη, one_mul]
+  · rw [ite_eq_right hη, ite_eq_right hη, zero_mul, Set.indicator_empty]
 
 /-! ## The two-point integral -/
 
@@ -485,7 +485,7 @@ theorem abs_integral_devFun_prodStep_mul_sub_altMean_le {c C θ : ℝ} (hC : 0 �
     have hne : ¬ (k' + q.length ≤ k) := by omega
     have hgap : gapExp q.length k k' = k' - k - q.length := by rw [gapExp]; omega
     have hk' : k' = k + q.length + (k' - k - q.length) := by omega
-    rw [altMean, if_pos hcase, if_neg hne, add_zero, hgap]
+    rw [altMean, ite_eq_left hcase, ite_eq_right hne, add_zero, hgap]
     have h := abs_integral_devFun_prodStep_mul_sub_le δ d t η p q hC hθ0 hc0 hc1 hpin k
       (k' - k - q.length)
     rw [← hk'] at h
@@ -495,7 +495,7 @@ theorem abs_integral_devFun_prodStep_mul_sub_altMean_le {c C θ : ℝ} (hC : 0 �
     · have hne : ¬ (k + q.length ≤ k') := by omega
       have hgap : gapExp q.length k k' = k - k' - q.length := by rw [gapExp]; omega
       have hk : k = k' + q.length + (k - k' - q.length) := by omega
-      rw [altMean, if_neg hne, if_pos hcase2, zero_add, hgap]
+      rw [altMean, ite_eq_right hne, ite_eq_left hcase2, zero_add, hgap]
       have hcomm : (∫ y, devFun (prodStep δ) (d, η) (t, p) q (c / 2) k y
             * devFun (prodStep δ) (d, η) (t, p) q (c / 2) k' y ∂gaussMeasure)
           = ∫ y, devFun (prodStep δ) (d, η) (t, p) q (c / 2) k' y
@@ -512,7 +512,7 @@ theorem abs_integral_devFun_prodStep_mul_sub_altMean_le {c C θ : ℝ} (hC : 0 �
       have hne1 : ¬ (k + q.length ≤ k') := by omega
       have hne2 : ¬ (k' + q.length ≤ k) := by omega
       have hgap : gapExp q.length k k' = 0 := by rw [gapExp]; omega
-      rw [altMean, if_neg hne1, if_neg hne2, add_zero, sub_zero, hgap, pow_zero, mul_one]
+      rw [altMean, ite_eq_right hne1, ite_eq_right hne2, add_zero, sub_zero, hgap, pow_zero, mul_one]
       exact le_trans (abs_integral_devFun_mul_le_one (prodStep δ) (d, η) (t, p) q hc20 hc21 k k')
         hM1
 

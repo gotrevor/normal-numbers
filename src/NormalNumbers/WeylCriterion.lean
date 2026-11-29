@@ -491,15 +491,15 @@ theorem equidistributed_of_weyl (u : ℕ → ℝ) (hu : ∀ k, u k ∈ Set.Ico (
     rw [hcard]
     refine Finset.sum_le_sum fun k _ => ?_
     by_cases h : a ≤ u k ∧ u k < c
-    · rw [if_pos h]; exact trapUp_ge_indicator a c δ (u k) hδ h
-    · rw [if_neg h]; exact trapUp_nonneg a c δ hδ _
+    · rw [ite_eq_left h]; exact trapUp_ge_indicator a c δ (u k) hδ h
+    · rw [ite_eq_right h]; exact trapUp_nonneg a c δ hδ _
   have hsqueezeLo : (∑ k ∈ Finset.range n, trapLo a c δ ((u k : ℝ) : AddCircle (1 : ℝ)))
       ≤ (visitCount u a c n : ℝ) := by
     rw [hcard]
     refine Finset.sum_le_sum fun k _ => ?_
     by_cases h : a ≤ u k ∧ u k < c
-    · rw [if_pos h]; exact trapLo_le_one a c δ _
-    · rw [if_neg h]
+    · rw [ite_eq_left h]; exact trapLo_le_one a c δ _
+    · rw [ite_eq_right h]
       have hk := hu k
       rw [trapLo_eq_zero_outside a c δ (u k) ha hac hc hk.1 hk.2 h hδ]
   -- pass to the means

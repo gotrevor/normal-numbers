@@ -75,7 +75,7 @@ lemma col_mul_B (M : Mat2) (j : ℕ) :
 lemma norm1_lr_mul_le {M : Mat2} (h : Nonneg M) (b : Bool) :
     norm1 ((if b then lrL else lrR) * M) ≤ 2 * norm1 M := by
   obtain ⟨ha, hb, hc, hd⟩ := h
-  cases b <;> simp only [if_pos, if_neg, mul_def, mul, lrL, lrR, norm1] <;> simp <;> linarith
+  cases b <;> simp only [ite_eq_left, ite_eq_right, mul_def, mul, lrL, lrR, norm1] <;> simp <;> linarith
 
 /-- The entry sum of `lrProd w · N` is at most `2 ^ |w|` times that of `N`. -/
 lemma norm1_lrProd_mul_le : ∀ (w : List Bool) {N : Mat2}, Nonneg N →

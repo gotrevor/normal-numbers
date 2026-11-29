@@ -135,7 +135,7 @@ theorem tendsto_principalDist_atTop {b : ℕ} {h : ℤ} {P : ℕ} (hz : depthRoo
       have hne : ¬ (p.Prime ∧ p ≤ P) := by
         intro hpp
         exact hp (Finset.mem_range.2 (by omega))
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
     have h3 : Summable (Set.indicator {p : ℕ | p.Prime} (fun n : ℕ => (1 : ℝ) / n)) := by
       refine (h1.add h2).congr fun p => ?_
       by_cases hp : p.Prime
@@ -173,7 +173,7 @@ theorem tendsto_constDist_atTop {c : ℝ} (hc : 0 < c) (P : ℕ) :
       have hne : ¬ (p.Prime ∧ p ≤ P) := by
         intro hpp
         exact hp (Finset.mem_range.2 (by omega))
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
     have h3 : Summable (Set.indicator {p : ℕ | p.Prime} (fun n : ℕ => (1 : ℝ) / n)) := by
       refine (h1.add h2).congr fun p => ?_
       by_cases hp : p.Prime
@@ -200,12 +200,12 @@ theorem tendsto_twistDist_atTop {b : ℕ} {h : ℤ} {P : ℕ} {κ : ℕ → ℂ}
   rw [twistDist]
   refine Finset.sum_le_sum fun p _ => ?_
   by_cases hp : p.Prime ∧ P < p
-  · rw [if_pos hp, if_pos hp]
+  · rw [ite_eq_left hp, ite_eq_left hp]
     have hppos : (0 : ℝ) < p := by
       have := hp.1.pos
       exact_mod_cast this
     exact (div_le_div_iff_of_pos_right hppos).2 (hgap p hp.1 hp.2)
-  · rw [if_neg hp, if_neg hp]
+  · rw [ite_eq_right hp, ite_eq_right hp]
 
 /-- **Non-pretentiousness against every finite-valued twist missing `ζ_0⁻¹`.**  In particular
 against the principal character mod any `q` (whose values are `0` and `1`, and `ζ_0 ≠ 1`). -/

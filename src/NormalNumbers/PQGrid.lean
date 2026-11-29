@@ -72,10 +72,10 @@ theorem gcount_eq (C : ℕ → Prop) [DecidablePred C] {z : ℝ} (hz : 0 ≤ z)
       simp only [gcount, rsum_eq, Finset.sum_range_succ]
     rw [this, ih]
     by_cases h : C (n + 1)
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have : n + 1 ≤ ⌊z⌋₊ := Nat.le_floor (by exact_mod_cast (hC _).1 h)
       omega
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       have : ⌊z⌋₊ ≤ n := by
         have h' : z < ((n + 1 : ℕ) : ℝ) := by
           by_contra hc; push Not at hc; exact h ((hC _).2 hc)

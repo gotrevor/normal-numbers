@@ -50,7 +50,7 @@ def straddleSet (w : ℝ) : Set ℝ :=
 
 lemma straddleSet_of_nonpos {w : ℝ} (hw : w ≤ 0) : straddleSet w = ∅ := by
   ext z
-  simp only [straddleSet, mem_setOf_eq, mem_empty_iff_false, iff_false]
+  simp only [straddleSet, mem_ofPred_eq, mem_empty_iff_false, iff_false]
   rintro ⟨k, -, h1, h2⟩
   linarith
 

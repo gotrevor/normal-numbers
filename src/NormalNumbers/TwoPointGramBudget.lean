@@ -61,7 +61,7 @@ theorem twoPointGramSum_le (b : ℕ) (t : ℝ) (w N : ℕ) :
   refine Finset.sum_le_sum fun q hq => ?_
   by_cases hpq : p = q
   · simp [hpq]
-  · rw [if_neg hpq, if_neg hpq]
+  · rw [ite_eq_right hpq, ite_eq_right hpq]
     have hppos : 0 < p := (prime_of_mem_primesLe hp).pos
     have hqpos : 0 < q := (prime_of_mem_primesLe hq).pos
     calc ‖twoPointTruncSum b p q t N‖ ≤ ((min (N / p) (N / q) : ℕ) : ℝ) :=
@@ -109,7 +109,7 @@ lemma maxRecipSum_ge (z w : ℕ) (hz : 1 ≤ z) (hzw : z ≤ w) :
     intro p q
     by_cases h : p = q
     · simp [h]
-    · rw [if_neg h]; positivity
+    · rw [ite_eq_right h]; positivity
   have hrestrict : ∑ p ∈ S, ∑ q ∈ S, (if p = q then (0 : ℝ) else 1 / ((max p q : ℕ) : ℝ))
       ≤ maxRecipSum w := by
     rw [maxRecipSum]
@@ -124,7 +124,7 @@ lemma maxRecipSum_ge (z w : ℕ) (hz : 1 ≤ z) (hzw : z ≤ w) :
     intro p hp q hq
     by_cases hpq : p = q
     · simp [hpq]
-    · rw [if_neg hpq, if_neg hpq]
+    · rw [ite_eq_right hpq, ite_eq_right hpq]
       have hzR : (0 : ℝ) < z := by exact_mod_cast hz
       have hpz := hgt p hp
       have hqz := hgt q hq

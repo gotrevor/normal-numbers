@@ -138,7 +138,7 @@ theorem sum_pow_omega_shift_eq (z : ℂ) (F : ℕ → ℂ) (N : ℕ) :
           * F n = 0 := by
       refine Finset.sum_eq_zero fun n hn => ?_
       rw [Finset.mem_filter] at hn
-      rw [if_neg hn.2, zero_mul]
+      rw [ite_eq_right hn.2, zero_mul]
     rw [hzero, add_zero]
     have hcongr : ∑ n ∈ (range N).filter (fun n => d ∣ n + 1),
         (if d ∣ n + 1 then sqfW z d * z ^ ArithmeticFunction.cardFactors ((n + 1) / d) else 0)
@@ -147,7 +147,7 @@ theorem sum_pow_omega_shift_eq (z : ℂ) (F : ℕ → ℂ) (N : ℕ) :
             sqfW z d * (F n * z ^ ArithmeticFunction.cardFactors ((n + 1) / d)) := by
       refine Finset.sum_congr rfl fun n hn => ?_
       rw [Finset.mem_filter] at hn
-      rw [if_pos hn.2]; ring
+      rw [ite_eq_left hn.2]; ring
     rw [hcongr, ← Finset.mul_sum]
     congr 1
     rw [sum_over_progression_eq hdpos (fun n => F n * z ^ ArithmeticFunction.cardFactors ((n + 1) / d))]
@@ -205,11 +205,11 @@ theorem sum_pow_omega_offset_eq (z : ℂ) (F : ℕ → ℂ) (S : Finset ℕ) (c 
         * F n = 0 := by
     refine Finset.sum_eq_zero fun n hn => ?_
     rw [Finset.mem_filter] at hn
-    rw [if_neg hn.2, zero_mul]
+    rw [ite_eq_right hn.2, zero_mul]
   rw [hzero, add_zero, Finset.mul_sum]
   refine Finset.sum_congr rfl fun n hn => ?_
   rw [Finset.mem_filter] at hn
-  rw [if_pos hn.2]
+  rw [ite_eq_left hn.2]
   ring
 
 /-- **The `D = 2` substitution.**  Both shifts expanded: the double sum over the powerful

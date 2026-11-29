@@ -90,16 +90,16 @@ theorem widthBadCount_le_sum_slack (Φ : MapState) (x : ℝ) {S : ℝ} (hS : 0 <
     rw [widthBadCount, hTcard]
     refine Finset.sum_le_sum fun m _ => ?_
     by_cases hw : Real.exp (-(2 * S)) ≤ (runState Φ x (m + 2)).width
-    · rw [if_pos hw]
+    · rw [ite_eq_left hw]
       by_cases hs : S < slack Φ x m
-      · rw [if_pos hs]; norm_num
-      · rw [if_neg hs]
-    · rw [if_neg hw]
+      · rw [ite_eq_left hs]; norm_num
+      · rw [ite_eq_right hs]
+    · rw [ite_eq_right hw]
       have hs : S < slack Φ x m := by
         by_contra hcon
         push_neg at hcon
         exact hw (width_ge_of_slack_le Φ x m hcon)
-      rw [if_pos hs]
+      rw [ite_eq_left hs]
       rcases emitIndic_eq_zero_or_one Φ x (m + 2) with h | h <;> rw [h] <;> norm_num
   have hcheb : S * (T.card : ℝ) ≤ ∑ m ∈ range q, slack Φ x m := by
     have h1 : S * (T.card : ℝ) ≤ ∑ m ∈ T, slack Φ x m := by

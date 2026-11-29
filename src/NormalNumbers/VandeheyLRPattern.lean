@@ -140,10 +140,10 @@ lemma patWord_alternation (b : Bool) (a : ℕ) (v : List ℕ) (ha : 1 ≤ a) :
 lemma xorB_decide (n i : ℕ) : xorB (decide (n % 2 = 0)) i = decide ((n + i) % 2 = 0) := by
   rcases Nat.even_or_odd i with he | ho
   · have hi : i % 2 = 0 := Nat.even_iff.mp he
-    rw [xorB, if_pos hi]
+    rw [xorB, ite_eq_left hi]
     exact decide_eq_decide.mpr (by omega)
   · have hi : i % 2 = 1 := Nat.odd_iff.mp ho
-    rw [xorB, if_neg (by omega)]
+    rw [xorB, ite_eq_right (by omega)]
     rcases Nat.even_or_odd n with hn | hn
     · have h0 : n % 2 = 0 := Nat.even_iff.mp hn
       rw [decide_eq_true h0, Bool.not_true, decide_eq_false (by omega)]

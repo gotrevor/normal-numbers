@@ -221,7 +221,7 @@ theorem sum_vonMangoldt_mul_div_minFac_le (N : ℕ) :
       intro d hd hdp
       have hp : d.minFac.Prime := Nat.minFac_prime hdp.ne_one
       have hpow : d.minFac ^ (Nat.log d.minFac d) = d := primePow_minFac_pow_log hdp
-      have hlog : Λ d = Real.log d.minFac := by rw [vonMangoldt_apply, if_pos hdp]
+      have hlog : Λ d = Real.log d.minFac := by rw [vonMangoldt_apply, ite_eq_left hdp]
       have hmul : d * d.minFac = d.minFac ^ (Nat.log d.minFac d + 1) := by
         rw [pow_succ, hpow]
       have hcast : ((N / (d * d.minFac) : ℕ) : ℝ)
@@ -290,9 +290,9 @@ theorem sum_vonMangoldt_smooth_le (N P : ℕ) :
       intro d hd hdp
       have hp : d.minFac.Prime := Nat.minFac_prime hdp.ne_one
       have hpow : d.minFac ^ (Nat.log d.minFac d) = d := primePow_minFac_pow_log hdp
-      have hlog : Λ d = Real.log d.minFac := by rw [vonMangoldt_apply, if_pos hdp]
+      have hlog : Λ d = Real.log d.minFac := by rw [vonMangoldt_apply, ite_eq_left hdp]
       by_cases h : d.minFac ≤ P
-      · simp only [h, if_pos, hlog]
+      · simp only [h, ite_eq_left, hlog]
         have hcast : ((N / d : ℕ) : ℝ)
             ≤ (N : ℝ) / ((d.minFac : ℝ) ^ (Nat.log d.minFac d)) := by
           have hdc : ((d.minFac : ℝ)) ^ (Nat.log d.minFac d) = (d : ℝ) := by
@@ -311,7 +311,7 @@ theorem sum_vonMangoldt_smooth_le (N P : ℕ) :
     have hn2 : 2 ≤ n := (Finset.mem_Icc.1 hn).1
     have hn2R : (2:ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
     by_cases h : n ≤ P
-    · simp only [h, if_pos]
+    · simp only [h, ite_eq_left]
       have hr0 : (0:ℝ) ≤ 1 / (n : ℝ) := by positivity
       have hr : 1 / (n : ℝ) ≤ 1 / 2 := by
         rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith

@@ -71,7 +71,7 @@ theorem norm_pairTwistedPrimeGraphMean_le_largeFrequencies_snd {H T : ℕ} [NeZe
     have hnorm : ‖pairBlockPairing T b c (t : ℤ)‖ =
         ‖blockFourier T b (t : ℤ)‖ * ‖blockFourier T c' (t : ℤ)‖ := norm_pairBlockPairing T b c _
     by_cases htlarge : θ ≤ ‖twistedPrimeGraphMultiplier T h s w (t : ℤ)‖
-    · rw [if_pos htlarge, hnorm]
+    · rw [ite_eq_left htlarge, hnorm]
       have hkey : ‖blockFourier T b (t : ℤ)‖ * ‖blockFourier T c' (t : ℤ)‖ *
           ‖twistedPrimeGraphMultiplier T h s w (t : ℤ)‖ ≤
             (H : ℝ) * M * ‖blockFourier T c' (t : ℤ)‖ := by
@@ -89,7 +89,7 @@ theorem norm_pairTwistedPrimeGraphMean_le_largeFrequencies_snd {H T : ℕ} [NeZe
         sq_nonneg ‖blockFourier T c' (t : ℤ)‖, mul_nonneg hθ
           (add_nonneg (sq_nonneg ‖blockFourier T b (t : ℤ)‖)
             (sq_nonneg ‖blockFourier T c' (t : ℤ)‖))]
-    · rw [if_neg htlarge, add_zero, hnorm]
+    · rw [ite_eq_right htlarge, add_zero, hnorm]
       have hlt := le_of_not_ge htlarge
       have hamgm : ‖blockFourier T b (t : ℤ)‖ * ‖blockFourier T c' (t : ℤ)‖ ≤
           (‖blockFourier T b (t : ℤ)‖ ^ 2 + ‖blockFourier T c' (t : ℤ)‖ ^ 2) / 2 := by

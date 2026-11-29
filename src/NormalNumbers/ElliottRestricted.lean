@@ -151,7 +151,7 @@ theorem norm_restrictedCorr_le {U₁ : ℕ → ℂ} (hUp : ∀ p : ℕ, p.Prime 
         rw [integerAffine, integerAffine, ← hsplit]
         push_cast
         ring
-      rw [divTerm, if_pos hdvdn, hquot, haff2, hk, harmonicWeight, hG]
+      rw [divTerm, ite_eq_left hdvdn, hquot, haff2, hk, harmonicWeight, hG]
       push_cast
       ring
     rw [Finset.sum_congr rfl hterm]

@@ -138,7 +138,7 @@ theorem card_near_le (m : ℕ) (z R : ℝ) (hR : 0 ≤ R) :
   have hinj : Set.InjOn f S := by
     intro w hw w' hw' hf
     by_contra hne
-    simp only [S, Finset.coe_filter, List.mem_toFinset, Set.mem_setOf_eq] at hw hw'
+    simp only [S, Finset.coe_filter, List.mem_toFinset, Set.mem_ofPred_eq] at hw hw'
     have hl : w.length = w'.length := by
       rw [length_of_mem_words hw.1, length_of_mem_words hw'.1]
     have hs := offs_sep w w' hl hne
@@ -154,7 +154,7 @@ theorem card_near_le (m : ℕ) (z R : ℝ) (hR : 0 ≤ R) :
     linarith
   have hmaps : Set.MapsTo f S (Finset.Icc ⌊(z - R) / δ⌋ ⌊(z + R) / δ⌋) := by
     intro w hw
-    simp only [S, Finset.coe_filter, List.mem_toFinset, Set.mem_setOf_eq, abs_le] at hw
+    simp only [S, Finset.coe_filter, List.mem_toFinset, Set.mem_ofPred_eq, abs_le] at hw
     simp only [Finset.coe_Icc, Set.mem_Icc, f]
     constructor <;> apply Int.floor_mono <;> gcongr <;> linarith [hw.2.1, hw.2.2]
   have hcard := Finset.card_le_card_of_injOn f hmaps hinj

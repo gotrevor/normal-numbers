@@ -287,8 +287,8 @@ theorem lrExpandWord_of_act : ∀ (w : List Bool) {u : ℝ}, 0 < u →
       have hnlt : ¬ (z' + 1 < 1) := by linarith
       constructor
       · rw [hz, List.length_cons, lrExpandWord_succ, lrLetter, decide_eq_false hnlt,
-          lrTail, if_neg hnlt, add_sub_cancel_right, ihw]
-      · rw [hz, List.length_cons, Function.iterate_succ_apply, lrTail, if_neg hnlt,
+          lrTail, ite_eq_right hnlt, add_sub_cancel_right, ihw]
+      · rw [hz, List.length_cons, Function.iterate_succ_apply, lrTail, ite_eq_right hnlt,
           add_sub_cancel_right, ihu]
     · -- `L`: the point lands below 1
       have hz : (lrProd (true :: w)).act u = z' / (z' + 1) := by
@@ -298,7 +298,7 @@ theorem lrExpandWord_of_act : ∀ (w : List Bool) {u : ℝ}, 0 < u →
         linarith
       have hne : z' + 1 ≠ 0 := by linarith
       have htail : lrTail (z' / (z' + 1)) = z' := by
-        rw [lrTail, if_pos hlt]
+        rw [lrTail, ite_eq_left hlt]
         field_simp
         ring
       constructor

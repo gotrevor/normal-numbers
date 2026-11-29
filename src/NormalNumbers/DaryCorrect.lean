@@ -610,7 +610,7 @@ theorem dBlock_spec (s d : ℕ) (hd2 : 2 ≤ d) (hdt : d ≤ tSched s) :
   have hdb : dBlock s d
       = List.ofFn (xstar_dary_window s d hd2 hdt).choose_spec.2.2.choose := by
     unfold dBlock
-    exact dif_pos ⟨hd2, hdt⟩
+    exact dite_eq_left ⟨hd2, hdt⟩
   rw [hdb]
   set W := xstar_dary_window s d hd2 hdt with hWdef
   set spec2 := W.choose_spec.2.2 with hspec2def
@@ -628,7 +628,7 @@ theorem dBlock_length_pos (s d : ℕ) (hd2 : 2 ≤ d) (hdt : d ≤ tSched s) :
   have hdb : dBlock s d
       = List.ofFn (xstar_dary_window s d hd2 hdt).choose_spec.2.2.choose := by
     unfold dBlock
-    exact dif_pos ⟨hd2, hdt⟩
+    exact dite_eq_left ⟨hd2, hdt⟩
   rw [hdb, List.length_ofFn]
   have hkmin := (xstar_dary_window s d hd2 hdt).choose_spec.2.1
   have h1 := one_le_kminFn (tSched (s + 1))

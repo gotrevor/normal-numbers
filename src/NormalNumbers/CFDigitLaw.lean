@@ -104,7 +104,7 @@ lemma measurableSet_cfCylinder (w : List ℕ) :
   have heq : cfCylinder w = Set.Ioo (0 : ℝ) 1 ∩
       ⋂ i, ⋂ _ : i < w.length, (cfDigit · i) ⁻¹' {w.getD i 0} := by
     ext x
-    simp only [cfCylinder, Set.mem_setOf_eq, Set.mem_inter_iff, Set.mem_iInter,
+    simp only [cfCylinder, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter,
       Set.mem_preimage, Set.mem_singleton_iff]
   rw [heq]
   exact measurableSet_Ioo.inter (MeasurableSet.iInter fun i =>
@@ -709,7 +709,7 @@ theorem half_mass_long_extensions :
         rw [hP]
         simp only [hnil]
         norm_num [cfK]
-      rw [if_pos this]
+      rw [ite_eq_left this]
     calc volume (cfCylinder w)
         = ∑' u : genWords 0, T u := volume_eq_tsum_extensions w hw hpos 0
       _ = 1 * ∑' u : genWords 0, (if P u then T u else 0) := by
@@ -733,7 +733,7 @@ theorem half_mass_long_extensions :
       refine le_trans (ENNReal.tsum_le_tsum fun u => ?_) (hbound w hw hpos n)
       by_cases h : P u
       · simp [h]
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         have hKpos : 1 ≤ cfK (u : List ℕ) := one_le_cfK _ u.2.2
         have hKR : (0 : ℝ) < (cfK (u : List ℕ) : ℝ) := by
           have : (1 : ℝ) ≤ (cfK (u : List ℕ) : ℝ) := by exact_mod_cast hKpos
@@ -814,8 +814,8 @@ theorem frac_mass_bad_extensions (ε : ℝ) (hε : 0 < ε) :
       have hnil : (u : List ℕ) = [] := List.length_eq_zero_iff.1 u.2.1
       have hgood : (cfK (u : List ℕ) : ℝ) ≤ Real.exp (κ * ((0 : ℕ) : ℝ)) := by
         simp only [hnil]; norm_num [cfK]
-      exact if_pos hgood
-    rw [hzero]; exact zero_le'
+      exact ite_eq_left hgood
+    rw [hzero]; exact zero_le
   · -- n ≥ 1: Markov on the log-continuant bound
     have hCn : (0 : ℝ) < κ * n := by
       have : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
@@ -831,7 +831,7 @@ theorem frac_mass_bad_extensions (ε : ℝ) (hε : 0 < ε) :
       refine le_trans (ENNReal.tsum_le_tsum fun u => ?_) (hbound w hw hpos n)
       by_cases h : (cfK (u : List ℕ) : ℝ) ≤ Real.exp (κ * (n : ℝ))
       · simp [h]
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         have hlt : Real.exp (κ * n) < (cfK (u : List ℕ) : ℝ) := by push_neg at h; exact h
         have hlog : κ * n ≤ Real.log (cfK (u : List ℕ)) := by
           have h2 := Real.log_lt_log (Real.exp_pos _) hlt

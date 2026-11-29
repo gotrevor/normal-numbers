@@ -55,11 +55,11 @@ theorem equidistributed_fract_nat_mul (u : ℕ → ℝ) (hu : Equidistributed u)
     rw [Finset.sum_eq_single j0]
     · rw [fract_eq_sub_natFloor ht0]
       by_cases hP : a ≤ t - j0 ∧ t - j0 < c
-      · rw [if_pos (show t - (⌊t⌋₊ : ℝ) ∈ Set.Ico a c from hP), if_pos ((hiff j0).2 hP)]
-      · rw [if_neg (show t - (⌊t⌋₊ : ℝ) ∉ Set.Ico a c from hP),
-          if_neg (fun h => hP ((hiff j0).1 h))]
+      · rw [ite_eq_left (show t - (⌊t⌋₊ : ℝ) ∈ Set.Ico a c from hP), ite_eq_left ((hiff j0).2 hP)]
+      · rw [ite_eq_right (show t - (⌊t⌋₊ : ℝ) ∉ Set.Ico a c from hP),
+          ite_eq_right (fun h => hP ((hiff j0).1 h))]
     · intro j _ hj
-      rw [if_neg]
+      rw [ite_eq_right]
       intro h
       obtain ⟨h1, h2⟩ := (hiff j).1 h
       apply hj
@@ -221,7 +221,7 @@ theorem equidistributed_of_fract_perturb_abs (u δ : ℕ → ℝ)
     obtain ⟨hx0, hx1⟩ := hu01 k
     simp only [I, v]
     by_cases hP : Int.fract (u k + δ k) ∈ Set.Ico a c
-    · rw [if_pos hP]
+    · rw [ite_eq_left hP]
       obtain ⟨hp1, hp2⟩ := hP
       have hcases : (0 ≤ u k + δ k ∧ u k + δ k < 1) ∨ u k + δ k < 0 ∨ 1 ≤ u k + δ k := by
         by_cases h0 : 0 ≤ u k + δ k
@@ -233,21 +233,21 @@ theorem equidistributed_of_fract_perturb_abs (u δ : ℕ → ℝ)
       · rw [Int.fract_eq_self.mpr ⟨h0, h1⟩] at hp1 hp2
         have : u k ∈ Set.Ico a1 (max a1 c1) :=
           ⟨max_le (by linarith) hx0, lt_max_of_lt_right (lt_min (by linarith) hx1)⟩
-        rw [if_pos this]
+        rw [ite_eq_left this]
         split_ifs <;> norm_num
       · have hfr : Int.fract (u k + δ k) = u k + δ k + 1 := by
           rw [← Int.fract_add_one, Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩]
         rw [hfr] at hp1 hp2
         have : u k ∈ Set.Ico 0 c3 := ⟨hx0, lt_max_of_lt_left (by linarith)⟩
-        rw [if_pos this]
+        rw [ite_eq_left this]
         split_ifs <;> norm_num
       · have hfr : Int.fract (u k + δ k) = u k + δ k - 1 := by
           rw [← Int.fract_sub_one, Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩]
         rw [hfr] at hp1 hp2
         have : u k ∈ Set.Ico a2 1 := ⟨(min_le_left _ _).trans (by linarith), hx1⟩
-        rw [if_pos this]
+        rw [ite_eq_left this]
         split_ifs <;> norm_num
-    · rw [if_neg hP]
+    · rw [ite_eq_right hP]
       linarith [(hI01 u a1 (max a1 c1) k).1, (hI01 u a2 1 k).1, (hI01 u 0 c3 k).1]
   have hlower : ∀ k, N₀ ≤ k → I u a4 c4 k ≤ I v a c k := by
     intro k hk
@@ -264,10 +264,10 @@ theorem equidistributed_of_fract_perturb_abs (u δ : ℕ → ℝ)
         rcases min_cases (a + e) c with ⟨h1, _⟩ | ⟨h1, _⟩
         · rw [show a4 = a + e from h1] at hp1; exact hp1
         · rw [show a4 = c from h1] at hp1; linarith
-      rw [if_pos ⟨hp1, hp2⟩, if_pos]
+      rw [ite_eq_left ⟨hp1, hp2⟩, ite_eq_left]
       rw [Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩]
       exact ⟨by linarith, by linarith⟩
-    · rw [if_neg hP]; exact (hI01 v a c k).1
+    · rw [ite_eq_right hP]; exact (hI01 v a c k).1
   have hfreq : ∀ a' c', 0 ≤ a' → a' ≤ c' → c' ≤ 1 → Tendsto
       (fun n : ℕ => (∑ k ∈ Finset.range n, I u a' c' k) / n) atTop (nhds (c' - a')) := by
     intro a' c' h1 h2 h3

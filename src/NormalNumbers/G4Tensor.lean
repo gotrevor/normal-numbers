@@ -48,7 +48,7 @@ theorem det_of_orthogonal_eigenbasis (M : Matrix n n ℝ) (v : n → n → ℝ) 
     simp only [P, transpose_apply, Matrix.of_apply]
     by_cases h : j = j'
     · subst h; simp [dotProduct]
-    · rw [if_neg h]; exact horth j j' h
+    · rw [ite_eq_right h]; exact horth j j' h
   have hdetP : P.det ≠ 0 := by
     intro h0
     have := congrArg Matrix.det hPtP

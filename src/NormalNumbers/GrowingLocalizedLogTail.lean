@@ -56,7 +56,7 @@ theorem two_pow_mul_xS_sub (S : ℕ → Prop) (hS : ∀ m, S m → 1 ≤ m) (n :
     rw [Finset.mul_sum, Finset.range_eq_Ico]
     rw [show Icc 1 n = Ico 1 (n + 1) from rfl]
     rw [Finset.sum_eq_sum_Ico_succ_bot (by omega)]
-    have h0 : f 0 = 0 := by simp only [hf]; rw [if_neg (fun h => by have := hS 0 h; omega)]
+    have h0 : f 0 = 0 := by simp only [hf]; rw [ite_eq_right (fun h => by have := hS 0 h; omega)]
     rw [h0, mul_zero, zero_add]
     apply Finset.sum_congr rfl
     intro m hm
@@ -120,7 +120,7 @@ theorem Rs_shift (S : ℕ → Prop) (n t : ℕ) (h : ∀ j, n < j → j ≤ n + 
   | zero => simp
   | succ t ih =>
     rw [← add_assoc, Rs_succ, ih (fun j h1 h2 => h j h1 (by omega)),
-      if_neg (h _ (by omega) (by omega))]
+      ite_eq_right (h _ (by omega) (by omega))]
     ring
 
 end NormalNumbers.GrowingLocalizedLog

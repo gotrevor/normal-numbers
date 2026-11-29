@@ -513,7 +513,7 @@ theorem class_sum_tendsto_of_window {f : ℕ → ℂ} (hf : ∀ n, ‖f n‖ ≤
     intro n
     simp only [hFdef]
     by_cases hn : n % M = r % M
-    · simp only [if_pos hn]; exact hf n
+    · simp only [ite_eq_left hn]; exact hf n
     · simp [hn]
   have hfilter : ∀ a b : ℕ,
       ∑ n ∈ (Finset.Ioc a b).filter (fun n => n % M = r % M), f n
@@ -569,17 +569,17 @@ theorem class_sum_tendsto_of_window {f : ℕ → ℂ} (hf : ∀ n, ‖f n‖ ≤
       ((tendsto_rpow_atTop hc).comp hbase).eventually_ge_atTop (M : ℝ)
     filter_upwards [hc1, hc2] with a ha1 ha2
     simp only [hΦdef]
-    rw [if_pos (And.intro ha1 ha2)]
+    rw [ite_eq_left (And.intro ha1 ha2)]
   -- the per-window bound
   have hB : ∀ a : ℕ, ‖∑ n ∈ Finset.Ioc a (2 * a), F n‖ ≤ Φ a * (a : ℝ) := by
     intro a
     by_cases hcond : N₀' ≤ a ∧ (M : ℝ) ≤ (2 * Real.log a) ^ c
     · have hspec := hwin a (le_trans (le_max_left _ _) hcond.1) M r hM hcond.2
       rw [hfilter] at hspec
-      simp only [hΦdef, if_pos hcond]
+      simp only [hΦdef, ite_eq_left hcond]
       refine le_trans hspec (le_of_eq ?_)
       field_simp
-    · simp only [hΦdef, if_neg hcond, one_mul]
+    · simp only [hΦdef, ite_eq_right hcond, one_mul]
       refine le_trans (norm_sum_le _ _) ?_
       have h1 : ∑ n ∈ Finset.Ioc a (2 * a), ‖F n‖ ≤ ∑ _n ∈ Finset.Ioc a (2 * a), (1 : ℝ) :=
         Finset.sum_le_sum fun n _ => hFnorm n

@@ -124,7 +124,7 @@ lemma rpow_affine_log (m N u v : ℝ) (hm : 1 < m) (hN : 0 < N) :
 lemma one_le_primeProd (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) :
     (1 : ℝ) ≤ Literature.VandeheyDiff.primeProd P := by
   unfold Literature.VandeheyDiff.primeProd
-  exact_mod_cast Finset.one_le_prod' fun p hp => (hP p hp).one_le
+  exact_mod_cast Finset.one_le_prod fun p hp => (hP p hp).one_le
 
 lemma one_le_bigM (b : ℕ) (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) :
     (1 : ℝ) ≤ Literature.VandeheyDiff.bigM b P := by

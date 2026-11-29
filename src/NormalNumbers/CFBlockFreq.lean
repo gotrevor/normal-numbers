@@ -207,12 +207,12 @@ theorem abs_cov_le (v : List ℕ) (hpos : ∀ a ∈ v, 1 ≤ a) (m : ℕ) :
                 * (gaussMeasure (cfCylinder v)).toReal
           else 2 * (gaussMeasure (cfCylinder v)).toReal := by
   by_cases hm : v.length ≤ m
-  · rw [if_pos hm]
+  · rw [ite_eq_left hm]
     obtain ⟨g, rfl⟩ := Nat.exists_eq_add_of_le hm
     rw [Nat.add_sub_cancel_left, pow_two]
     exact gaussMeasure_cylinder_mixing v hpos g
       (measurableSet_cfCylinder v) (cfCylinder_subset_Ioo v)
-  · rw [if_neg hm]
+  · rw [ite_eq_right hm]
     set X : Set ℝ := cfCylinder v ∩ (gaussMap^[m]) ⁻¹' cfCylinder v with hX
     set μr : ℝ := (gaussMeasure (cfCylinder v)).toReal with hμr
     have hXnn : 0 ≤ (gaussMeasure X).toReal := ENNReal.toReal_nonneg
@@ -261,7 +261,7 @@ theorem abs_cov_pair_le (v : List ℕ) (hpos : ∀ a ∈ v, 1 ≤ a) (j j' : ℕ
     intro m
     refine (abs_cov_le v hpos m).trans ?_
     by_cases hm : v.length ≤ m
-    · rw [if_pos hm]
+    · rw [ite_eq_left hm]
       have hp : (0 : ℝ) ≤ ((9 : ℝ) / 10) ^ (m - v.length) := by positivity
       calc ((9 : ℝ) / 10) ^ (m - v.length) *
               (4 * (volume (cfCylinder v)).toReal) * (gaussMeasure (cfCylinder v)).toReal
@@ -269,7 +269,7 @@ theorem abs_cov_pair_le (v : List ℕ) (hpos : ∀ a ∈ v, 1 ≤ a) (j j' : ℕ
               (gaussMeasure (cfCylinder v)).toReal := by gcongr
         _ = 4 * (gaussMeasure (cfCylinder v)).toReal *
               ((9 : ℝ) / 10) ^ (m - v.length) := by ring
-    · rw [if_neg hm]
+    · rw [ite_eq_right hm]
       have hz : m - v.length = 0 := by omega
       rw [hz, pow_zero, mul_one]
       linarith [hμnn]
@@ -510,7 +510,7 @@ theorem chebyshev_blockCount (v : List ℕ) (hpos : ∀ a ∈ v, 1 ≤ a)
       = {x | δ * n ≤ |blockCount (cfCylinder v) n x -
           ∫ y, blockCount (cfCylinder v) n y ∂gaussMeasure|} := by
     ext x
-    simp only [Set.mem_setOf_eq, hEX]
+    simp only [Set.mem_ofPred_eq, hEX]
     rw [show blockCount (cfCylinder v) n x / n - (gaussMeasure (cfCylinder v)).toReal
         = (blockCount (cfCylinder v) n x - n * (gaussMeasure (cfCylinder v)).toReal) / n by
           field_simp,

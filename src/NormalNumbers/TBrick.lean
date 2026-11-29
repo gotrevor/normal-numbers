@@ -333,7 +333,7 @@ lemma measurableSet_cfBadZone (w v : List ℕ) (n : ℕ) (δ : ℝ) :
   have hset : MeasurableSet {x : ℝ | x ∈ Set.Ioo (0 : ℝ) 1 ∧
       δ ≤ |blockCount (cfCylinder v) n x / n
         - (gaussMeasure (cfCylinder v)).toReal|} := by
-    rw [Set.setOf_and]
+    rw [Set.ofPred_and]
     exact measurableSet_Ioo.inter (measurableSet_le measurable_const hg)
   exact (measurableSet_cfCylinder w).inter
     ((measurable_gaussMap.iterate w.length) hset)

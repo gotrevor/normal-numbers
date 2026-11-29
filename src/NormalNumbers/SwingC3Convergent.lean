@@ -65,7 +65,7 @@ theorem setSummand_le {b : ℕ} (hb : 2 ≤ b) (hSp : ∀ p, S p → p.Prime) (n
   rw [setSummand]
   split_ifs with hp
   · have h := tailPrimeSummand_le (b := b) (P := 0) hb n p
-    rw [tailPrimeSummand, if_pos ⟨(hSp p hp).pos, hSp p hp⟩] at h
+    rw [tailPrimeSummand, ite_eq_left ⟨(hSp p hp).pos, hSp p hp⟩] at h
     exact h
   · positivity
 
@@ -113,8 +113,8 @@ theorem sum_range_setSummand_le {b : ℕ} (hb : 2 ≤ b) (hSp : ∀ p, S p → p
     have hp2 : 2 ≤ p := hpp.two_le
     have hbp : (1 : ℝ) < (b : ℝ) ^ p := one_lt_pow₀ (by linarith) (by omega)
     have hden : (0 : ℝ) < (b : ℝ) ^ p - 1 := by linarith
-    have heq : ∀ n, setSummand S b n p = tailPrimeTerm b p n := fun n => if_pos hp
-    rw [Finset.sum_congr rfl (fun n _ => heq n), if_pos hp]
+    have heq : ∀ n, setSummand S b n p = tailPrimeTerm b p n := fun n => ite_eq_left hp
+    rw [Finset.sum_congr rfl (fun n _ => heq n), ite_eq_left hp]
     rcases le_or_gt p N with hpN | hpN
     · -- `p ≤ N`: absorb the stub
       have h := sum_range_tailPrimeTerm_le hb (p := p) hpp.pos N
@@ -132,7 +132,7 @@ theorem sum_range_setSummand_le {b : ℕ} (hb : 2 ≤ b) (hSp : ∀ p, S p → p
         nlinarith [this, (by positivity : (0:ℝ) < 1 / ((b : ℝ) - 1))]
       linarith
     · -- `N < p`: the whole range is inside one period
-      rw [if_pos hpN]
+      rw [ite_eq_left hpN]
       have hval : ∀ n ∈ range N, tailPrimeTerm b p n = (b : ℝ) ^ n / ((b : ℝ) ^ p - 1) := by
         intro n hn
         rw [tailPrimeTerm, Nat.mod_eq_of_lt (lt_of_lt_of_le (Finset.mem_range.1 hn) hpN.le)]
@@ -161,8 +161,8 @@ theorem sum_range_setSummand_le {b : ℕ} (hb : 2 ≤ b) (hSp : ∀ p, S p → p
             ≤ (b : ℝ) ^ N * (2 * ((b : ℝ) ^ p)⁻¹) := h1
           _ = 2 * (b : ℝ) ^ N * ((b : ℝ) ^ p)⁻¹ := by ring
       linarith
-  · have hz : ∀ n, setSummand S b n p = 0 := fun n => if_neg hp
-    rw [Finset.sum_congr rfl (fun n _ => hz n), Finset.sum_const_zero, if_neg hp, zero_add]
+  · have hz : ∀ n, setSummand S b n p = 0 := fun n => ite_eq_right hp
+    rw [Finset.sum_congr rfl (fun n _ => hz n), Finset.sum_const_zero, ite_eq_right hp, zero_add]
     split_ifs
     · positivity
     · exact le_rfl
@@ -185,9 +185,9 @@ theorem setTail_sub_setTrunc_eq {b : ℕ} (hb : 2 ≤ b) (hSp : ∀ p, S p → p
   have hsplit := hg.sum_add_tsum_nat_add (K + 1)
   have hhead : ∑ p ∈ range (K + 1), (if K < p then setSummand S b n p else 0) = 0 := by
     refine Finset.sum_eq_zero fun p hp => ?_
-    exact if_neg (by simp only [Finset.mem_range] at hp; omega)
+    exact ite_eq_right (by simp only [Finset.mem_range] at hp; omega)
   have htail : ∀ i : ℕ, (if K < i + (K + 1) then setSummand S b n (i + (K + 1)) else 0)
-      = setSummand S b n (i + (K + 1)) := fun i => if_pos (by omega)
+      = setSummand S b n (i + (K + 1)) := fun i => ite_eq_left (by omega)
   rw [setTail_sub_setTrunc hb hSp, ← hsplit, hhead, zero_add]
   exact (tsum_congr htail).symm
 
@@ -265,20 +265,20 @@ theorem sum_range_defect_le {b : ℕ} (hb : 2 ≤ b) (hSp : ∀ p, S p → p.Pri
     intro p
     by_cases hKp : K < p
     · have hrw : ∀ n, (if K < p then setSummand S b n p else 0) = setSummand S b n p :=
-        fun n => if_pos hKp
+        fun n => ite_eq_left hKp
       rw [Finset.sum_congr rfl (fun n _ => hrw n)]
       refine le_trans (sum_range_setSummand_le hb hSp N p) ?_
       simp only [hA, hB]
       gcongr ?_ + ?_
       · by_cases hSpp : S p
         · have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (hSp p hSpp).pos.ne'
-          rw [if_pos hSpp, if_pos (⟨hSpp, hKp⟩ : S p ∧ K < p)]
+          rw [ite_eq_left hSpp, ite_eq_left (⟨hSpp, hKp⟩ : S p ∧ K < p)]
           apply le_of_eq
           field_simp
 
-        · rw [if_neg hSpp, if_neg (fun hc : S p ∧ K < p => hSpp hc.1)]
+        · rw [ite_eq_right hSpp, ite_eq_right (fun hc : S p ∧ K < p => hSpp hc.1)]
       · exact le_rfl
-    · have hrw : ∀ n, (if K < p then setSummand S b n p else 0) = 0 := fun n => if_neg hKp
+    · have hrw : ∀ n, (if K < p then setSummand S b n p else 0) = 0 := fun n => ite_eq_right hKp
       rw [Finset.sum_congr rfl (fun n _ => hrw n), Finset.sum_const_zero]
       simp only [hA, hB]
       have hA0 : (0:ℝ) ≤ (if S p ∧ K < p then 2 * (N : ℝ) * (1 / ((b : ℝ) - 1)) * (1 / p) else 0) := by
@@ -303,10 +303,10 @@ theorem sum_range_defect_le {b : ℕ} (hb : 2 ≤ b) (hSp : ∀ p, S p → p.Pri
     have hhead : ∑ p ∈ range (N + 1), B p = 0 := by
       refine Finset.sum_eq_zero fun p hp => ?_
       simp only [hB]
-      exact if_neg (by simp only [Finset.mem_range] at hp; omega)
+      exact ite_eq_right (by simp only [Finset.mem_range] at hp; omega)
     have hsplit := hBsum.sum_add_tsum_nat_add (N + 1)
     have htail : ∀ i : ℕ, B (i + (N + 1)) = 2 * (b : ℝ) ^ N * r ^ (i + (N + 1)) := by
-      intro i; simp only [hB]; exact if_pos (by omega)
+      intro i; simp only [hB]; exact ite_eq_left (by omega)
     have hgeo : ∑' i : ℕ, (2 * (b : ℝ) ^ N * r ^ (i + (N + 1)))
         = 2 * (b : ℝ) ^ N * r ^ (N + 1) * (1 - r)⁻¹ := by
       rw [show (fun i : ℕ => 2 * (b : ℝ) ^ N * r ^ (i + (N + 1)))

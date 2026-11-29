@@ -153,10 +153,10 @@ theorem pairStep_iterate_of_prefix {z : ℝ} {N : ℕ} (hz : ∀ i < N, cfDigit 
         exact hz k (by omega)
       rw [Function.iterate_succ_apply', ih hk']
       by_cases hpar : k % 2 = 0
-      · rw [if_pos hpar, pairStep_shiftState_of_digit hdig,
-          if_neg (by omega : ¬ (k + 1) % 2 = 0), Function.iterate_succ_apply']
-      · rw [if_neg hpar, pairStep_midState_of_digit hdig,
-          if_pos (by omega : (k + 1) % 2 = 0), Function.iterate_succ_apply']
+      · rw [ite_eq_left hpar, pairStep_shiftState_of_digit hdig,
+          ite_eq_right (by omega : ¬ (k + 1) % 2 = 0), Function.iterate_succ_apply']
+      · rw [ite_eq_right hpar, pairStep_midState_of_digit hdig,
+          ite_eq_left (by omega : (k + 1) % 2 = 0), Function.iterate_succ_apply']
 
 lemma emitObs_shiftState_of_digit {y : ℝ} (h : cfDigit y 0 = 2) :
     emitObs (shiftState, y) = 1 := by
@@ -202,7 +202,7 @@ theorem blockAvg_shiftState_prefix_ge {z : ℝ} {T : ℕ} (hT : 0 < T)
       refine Finset.sum_congr rfl fun j hj => ?_
       obtain ⟨hjr, hj2⟩ := Finset.mem_filter.1 hj
       have hjT : j ≤ T := le_of_lt (Finset.mem_range.1 hjr)
-      rw [pairStep_iterate_of_prefix hz j hjT, if_pos hj2]
+      rw [pairStep_iterate_of_prefix hz j hjT, ite_eq_left hj2]
       refine slotObs_shiftState_of (horb j) ?_
       rw [cfDigit_iter_shift, Nat.add_zero]
       exact hz j (Finset.mem_range.1 hjr)
@@ -211,7 +211,7 @@ theorem blockAvg_shiftState_prefix_ge {z : ℝ} {T : ℕ} (hT : 0 < T)
       refine Finset.sum_eq_zero fun j hj => ?_
       obtain ⟨hjr, hj2⟩ := Finset.mem_filter.1 hj
       have hjT : j ≤ T := le_of_lt (Finset.mem_range.1 hjr)
-      rw [pairStep_iterate_of_prefix hz j hjT, if_neg hj2]
+      rw [pairStep_iterate_of_prefix hz j hjT, ite_eq_right hj2]
       exact slotObs_midState_of (horb j)
     rw [h1, h2, add_zero, Finset.sum_const, nsmul_eq_mul, mul_one]
   rw [blockAvg, hsum, le_div_iff₀ hTR]

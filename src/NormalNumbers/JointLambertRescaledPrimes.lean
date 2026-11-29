@@ -377,7 +377,7 @@ theorem exists_joint_prime_candidates_rescaled_with_injectivity
     rcases hPprime with rfl | hP
     · exact Nat.coprime_one_right _
     · have hPne : P ≠ 1 := hP.ne_one
-      have hmem : P ∈ Dset := by rw [hDset, if_neg hPne]; simp
+      have hmem : P ∈ Dset := by rw [hDset, ite_eq_right hPne]; simp
       exact ((Nat.Prime.coprime_iff_not_dvd hP).mpr (havoid P hmem hPne)).symm
   have hcount := hPcount (jointB c k r q p) u hB1 hBU hcopuB hcopBP
   have hinj := card_agp_le_card_candidates (B := jointB c k r q p) (u := u)

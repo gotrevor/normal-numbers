@@ -90,10 +90,10 @@ theorem sum_ee_div (Q : ℕ) (hQ : 0 < Q) (m : ℤ) :
       push_cast
       field_simp
   by_cases hd : ((Q : ℤ) ∣ m)
-  · rw [if_pos hd]
+  · rw [ite_eq_left hd]
     have h1 : z = 1 := hzone.2 hd
     simp only [← hpow, h1, one_pow, Finset.sum_const, card_range, nsmul_eq_mul, mul_one]
-  · rw [if_neg hd]
+  · rw [ite_eq_right hd]
     have h1 : z ≠ 1 := fun h => hd (hzone.1 h)
     have hzQ : z ^ Q = 1 := by
       rw [hpow Q]
@@ -138,15 +138,15 @@ lemma classWeight_eq_addChar_sum {Q : ℕ} (hQ : 0 < Q) (r n : ℕ) :
     rw [hm, Nat.modEq_iff_dvd, show ((r : ℤ) - (n : ℤ)) = -((n : ℤ) - (r : ℤ)) by ring, dvd_neg]
   rw [classWeight]
   by_cases hc : n ≡ r [MOD Q]
-  · rw [if_pos hc]
-    rw [hfull, if_pos (hdvd.2 hc)] at hsplit
+  · rw [ite_eq_left hc]
+    rw [hfull, ite_eq_left (hdvd.2 hc)] at hsplit
     have : ∑ j ∈ Ico 1 Q, ee (((j : ℝ) * m / Q : ℝ) : ℂ) = (Q : ℂ) - 1 := by linear_combination -hsplit
     simp only [hcast] at this
     rw [this]
     push_cast
     field_simp
-  · rw [if_neg hc]
-    rw [hfull, if_neg (fun hd => hc (hdvd.1 hd))] at hsplit
+  · rw [ite_eq_right hc]
+    rw [hfull, ite_eq_right (fun hd => hc (hdvd.1 hd))] at hsplit
     have : ∑ j ∈ Ico 1 Q, ee (((j : ℝ) * m / Q : ℝ) : ℂ) = -1 := by linear_combination -hsplit
     simp only [hcast] at this
     rw [this]

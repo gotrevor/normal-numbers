@@ -124,11 +124,11 @@ theorem model_phase_norm_le_graded {ι : Type*} [Fintype ι] [DecidableEq ι]
       mul_nonneg (by linarith) (by positivity)
     rw [e3]
     by_cases hiG : i ∈ G
-    · rw [if_pos hiG]
+    · rw [ite_eq_left hiG]
       have hAre : A.re ≤ -1 := prefixA_re_le_neg_one z hz hre (hG i hiG)
       have e1 : (0 : ℝ) ≤ (-(A.re + 1)) * (1 / (p i : ℝ)) := mul_nonneg (by linarith) hu.le
       nlinarith [e1, e2]
-    · rw [if_neg hiG]
+    · rw [ite_eq_right hiG]
       have hAre : A.re ≤ 0 := prefixA_re_nonpos z hz _
       have e1 : (0 : ℝ) ≤ (-A.re) * (1 / (p i : ℝ)) := mul_nonneg (by linarith) hu.le
       nlinarith [e1, e2]

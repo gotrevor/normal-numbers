@@ -177,7 +177,7 @@ theorem PotentialWinning.inter {S₁ S₂ : Set ℝ} {α₁ α₂ β c ρ : ℝ}
   have e1 : ∀ k h j, σ k h (2 * j + 1) = σ₂ k h j := by
     intro k h j
     simp only [σ]
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     congr 1
     omega
   refine ⟨σ, fun k h hpos => ⟨?_, ?_⟩, ?_⟩
@@ -372,7 +372,7 @@ theorem tsum_int_near_le (y : ℝ) (c : ℝ≥0∞) :
             exact_mod_cast this
           norm_cast; omega
   · intro a ha
-    rw [if_neg]
+    rw [ite_eq_right]
     intro h
     apply ha
     rw [abs_le] at h
@@ -546,7 +546,7 @@ theorem potentialWinning_E : EPotentialWinning := by
     by_cases hxE : x ∈ E C
     · exact Or.inl hxE
     right
-    simp only [E, mem_setOf_eq, not_forall, not_lt] at hxE
+    simp only [E, mem_ofPred_eq, not_forall, not_lt] at hxE
     obtain ⟨b, hb, n, hbn⟩ := hxE
     have hb0 : (0 : ℝ) < b := by exact_mod_cast (lt_of_lt_of_le two_pos hb)
     have hbn0 : (0 : ℝ) < (b : ℝ) ^ n := pow_pos hb0 n
@@ -595,7 +595,7 @@ theorem potentialWinning_E : EPotentialWinning := by
         (Denumerable.ofNat (ℕ × ℕ × ℤ) (Encodable.encode ((b, n, a) : ℕ × ℕ × ℤ))) = _
       rw [Denumerable.ofNat_encode, hhist]
       unfold charge
-      rw [if_pos]
+      rw [ite_eq_left]
       refine ⟨hb, hk, hlvlM, ?_⟩
       have h1 : |(a : ℝ) - (b : ℝ) ^ n * (B k).1| ≤
           |(b : ℝ) ^ n * x - a| + (b : ℝ) ^ n * |x - (B k).1| := by
@@ -1249,7 +1249,7 @@ theorem potentialWinning_compl_Icc {α β c : ℝ} (hα : 0 < α) (hc : 0 < c) :
     · right
       refine ⟨0, 0, (1 / 2, 1 / 2), ?_, ?_⟩
       · simp only [σ, true_and]
-        rw [if_pos]
+        rw [ite_eq_left]
         exact hB.1
       · rw [Real.dist_eq, abs_le]
         constructor <;> linarith [hxI.1, hxI.2]

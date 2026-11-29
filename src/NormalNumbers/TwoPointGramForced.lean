@@ -36,11 +36,11 @@ theorem maxRecipSum_le_two_card (w : ℕ) :
     intro p q hp hq
     by_cases hpq : p = q
     · simp [hpq]
-    · rw [if_neg hpq]
+    · rw [ite_eq_right hpq]
       rcases lt_or_gt_of_ne hpq with h | h
-      · rw [if_neg (by omega), if_pos h, max_eq_right (by omega : p ≤ q)]
+      · rw [ite_eq_right (by omega), ite_eq_left h, max_eq_right (by omega : p ≤ q)]
         simp
-      · rw [if_pos h, if_neg (by omega), max_eq_left (by omega : q ≤ p)]
+      · rw [ite_eq_left h, ite_eq_right (by omega), max_eq_left (by omega : q ≤ p)]
         simp
   have hrow : ∀ p ∈ primesLe w,
       ∑ q ∈ primesLe w, (if q < p then 1 / (p:ℝ) else 0) ≤ 1 := by
@@ -113,7 +113,7 @@ theorem sum_min_le (w N : ℕ) :
         simp [div_eq_mul_inv]
       rw [min_self, hrw]
       exact Nat.cast_div_le
-    · rw [if_neg hpq, if_neg hpq, add_zero, mul_one_div]
+    · rw [ite_eq_right hpq, ite_eq_right hpq, add_zero, mul_one_div]
       exact min_div_le N p q hppos hqpos
   calc ∑ p ∈ primesLe w, ∑ q ∈ primesLe w, ((min (N / p) (N / q) : ℕ) : ℝ)
       ≤ ∑ p ∈ primesLe w, ∑ q ∈ primesLe w,

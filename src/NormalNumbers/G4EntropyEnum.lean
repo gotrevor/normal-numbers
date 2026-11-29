@@ -78,7 +78,7 @@ theorem sampleEnum_run {q ℓ : ℕ} (h : ∀ j < ℓ, IsSampledPos (q + j)) (j 
       intro hk
       have hk' : k < ℓ := by omega
       have hstep : q + (k + 1) = (q + k) + 1 := by ring
-      rw [hstep, Nat.count_succ, ih (by omega), if_pos (h k hk')]
+      rw [hstep, Nat.count_succ, ih (by omega), ite_eq_left (h k hk')]
       ring
   rw [← hcount j (le_of_lt hj)]
   exact Nat.nth_count (h j hj)
@@ -229,7 +229,7 @@ lemma exists_cover (L : ℕ) : ∃ I : ℕ,
   · refine Finset.mem_range.2 (Nat.lt_succ_of_le ?_)
     have hle := Finset.le_sup (f := fun q =>
       if h : ∃ i, q ∈ sampledPosAt i then h.choose else 0) hq
-    rwa [dif_pos hex] at hle
+    rwa [dite_eq_left hex] at hle
   · exact Finset.mem_filter.2 ⟨hmem, (Finset.mem_range.1 (Finset.mem_filter.1 hq).1)⟩
 
 open Classical in
@@ -299,7 +299,7 @@ lemma exists_cover_tail (I L : ℕ) : ∃ J,
   · refine Finset.mem_Ico.2 ⟨hex.choose_spec.1, Nat.lt_succ_of_le ?_⟩
     have hle := Finset.le_sup (f := fun q =>
       if h : ∃ i, I < i ∧ q ∈ sampledPosAt i then h.choose else 0) hq
-    rwa [dif_pos hex] at hle
+    rwa [dite_eq_left hex] at hle
   · exact Finset.mem_filter.2 ⟨hex.choose_spec.2,
       Finset.mem_range.1 (Finset.mem_filter.1 hq).1⟩
 

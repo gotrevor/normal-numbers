@@ -102,7 +102,7 @@ theorem card_diagSet_le (t J : ℕ) : (diagSet t J).card ≤ t * J ^ (t - 1) := 
     have hinj : Set.InjOn (fun d : Fin (n + 1) → Fin J => fun i : Fin n => d (s.succAbove i))
         ↑(Finset.univ.filter (fun d : Fin (n + 1) → Fin J => (d s : ℕ) = 0)) := by
       intro a ha b hb hab
-      simp only [Finset.coe_filter, Set.mem_setOf_eq] at ha hb
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq] at ha hb
       funext i
       rcases eq_or_ne i s with rfl | hne
       · exact Fin.ext (by rw [ha.2, hb.2])

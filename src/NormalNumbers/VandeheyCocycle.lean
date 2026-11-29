@@ -432,13 +432,13 @@ theorem sum_jointDev_eq (δ : X → ℕ → X) (s₀ t : X) (q : List ℕ) (L : 
     rw [jointDev]
     by_cases h1 : q = VandeheyAut.cfWindow x i q.length
     · by_cases h2 : VandeheyAut.stateAt δ s₀ x i = t
-      · rw [if_pos h1, if_pos h2, if_pos (And.intro h1 h2)]; ring
+      · rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left (And.intro h1 h2)]; ring
       · have hnot : ¬(q = VandeheyAut.cfWindow x i q.length
             ∧ VandeheyAut.stateAt δ s₀ x i = t) := fun h => h2 h.2
-        rw [if_pos h1, if_neg h2, if_neg hnot]; ring
+        rw [ite_eq_left h1, ite_eq_right h2, ite_eq_right hnot]; ring
     · have hnot : ¬(q = VandeheyAut.cfWindow x i q.length
           ∧ VandeheyAut.stateAt δ s₀ x i = t) := fun h => h1 h.1
-      rw [if_neg h1, if_neg hnot]; ring
+      rw [ite_eq_right h1, ite_eq_right hnot]; ring
   rw [Finset.sum_congr rfl fun i _ => hpt i, Finset.sum_sub_distrib, ← Finset.mul_sum,
     Finset.sum_boole, Finset.sum_boole, VandeheyAut.jointCount_eq_card, VandeheyAut.jointSet]
 

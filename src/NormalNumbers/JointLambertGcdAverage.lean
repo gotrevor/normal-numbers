@@ -136,7 +136,7 @@ private lemma tau_slotProd_pow_le {c j : ℕ} {p : ℕ → ℕ → ℕ}
     intro t ht
     exact le_of_eq (tau_prime_pow (hp t (Finset.mem_range.mp ht)) c)
   calc ∏ t ∈ range (j + 1), tau (p j t ^ c)
-      ≤ ∏ _t ∈ range (j + 1), (c + 1) := Finset.prod_le_prod' this
+      ≤ ∏ _t ∈ range (j + 1), (c + 1) := Finset.prod_le_prod this
     _ = (c + 1) ^ (j + 1) := by simp
 
 /-- **Equation (2) of the note**: `τ(A) ≤ (a+1)(c+1)^(k²)` for the CRT modulus
@@ -153,7 +153,7 @@ theorem jointA_tau_le {c a k r q : ℕ} {p : ℕ → ℕ → ℕ} (hc : 2 ≤ c)
     refine le_trans (tau_prod_le _ _) ?_
     calc ∏ j ∈ killedIdx k r, tau (slotProd p j ^ c)
         ≤ ∏ j ∈ killedIdx k r, (c + 1) ^ (j + 1) :=
-          Finset.prod_le_prod' fun j hj => tau_slotProd_pow_le (fun t ht => hp j t hj ht)
+          Finset.prod_le_prod fun j hj => tau_slotProd_pow_le (fun t ht => hp j t hj ht)
       _ = (c + 1) ^ killPoolSize k r := by rw [killPoolSize, Finset.prod_pow_eq_pow_sum]
   have hexp : (c + 1) ^ killPoolSize k r ≤ (c + 1) ^ (k ^ 2) :=
     Nat.pow_le_pow_right (by omega) (killPoolSize_le_sq k r)

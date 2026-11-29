@@ -234,7 +234,7 @@ private lemma logTailTerm_tsum_ae_eq (K : ℕ) :
   by_cases hd : K < cfDigit x 0
   · obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_lt hd
     have hkey : K + 1 + m = cfDigit x 0 := by omega
-    rw [if_pos hd, tsum_eq_single m]
+    rw [ite_eq_left hd, tsum_eq_single m]
     · unfold logTailTerm
       rw [Set.indicator_of_mem (mem_cfCylinder_singleton.mpr ⟨hx, hkey.symm⟩)]
       rw [← hkey]
@@ -246,7 +246,7 @@ private lemma logTailTerm_tsum_ae_eq (K : ℕ) :
       rw [mem_cfCylinder_singleton]
       rintro ⟨-, hcd⟩
       exact hne (by omega)
-  · rw [if_neg hd]
+  · rw [ite_eq_right hd]
     have hzero : (fun n => logTailTerm K n x) = fun _ => (0 : ℝ) := by
       funext n
       unfold logTailTerm
@@ -473,7 +473,7 @@ noncomputable def logBadZone (w : List ℕ) (n K : ℕ) (η : ℝ) : Set ℝ :=
 lemma measurableSet_logBadZone (w : List ℕ) (n K : ℕ) (η : ℝ) :
     MeasurableSet (logBadZone w n K η) := by
   have hset : MeasurableSet {x : ℝ | x ∈ Set.Ioo (0 : ℝ) 1 ∧ η * n < logBirkhoffSum K n x} := by
-    rw [Set.setOf_and]
+    rw [Set.ofPred_and]
     exact measurableSet_Ioo.inter (measurableSet_lt measurable_const (measurable_logBirkhoffSum K n))
   exact (measurableSet_cfCylinder w).inter ((measurable_gaussMap.iterate w.length) hset)
 
@@ -490,7 +490,7 @@ theorem gaussMeasure_logBadZone_raw_le (n K : ℕ) {η : ℝ} (hη : 0 < η) :
   · subst hn0
     have hempty : {x ∈ Set.Ioo (0 : ℝ) 1 | η * ((0 : ℕ) : ℝ) < logBirkhoffSum K 0 x} = ∅ := by
       ext x
-      simp only [Nat.cast_zero, mul_zero, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+      simp only [Nat.cast_zero, mul_zero, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
       rintro ⟨-, hlt⟩
       exact absurd hlt (not_lt.2 (logBirkhoffSum_nonneg K 0 x))
     rw [hempty, measure_empty, ENNReal.toReal_zero]
@@ -536,7 +536,7 @@ theorem markov_logBadZone_brick (w : List ℕ) (hposw : ∀ a ∈ w, 1 ≤ a) (n
     (gaussMeasure (logBadZone w n K η)).toReal ≤
       7 * ((∫ x, logTailFn K x ∂gaussMeasure) / η) * (gaussMeasure (cfCylinder w)).toReal := by
   have hBadmeas : MeasurableSet {x ∈ Set.Ioo (0 : ℝ) 1 | η * (n : ℝ) < logBirkhoffSum K n x} := by
-    rw [Set.setOf_and]
+    rw [Set.ofPred_and]
     exact measurableSet_Ioo.inter (measurableSet_lt measurable_const (measurable_logBirkhoffSum K n))
   have hBadsub : {x ∈ Set.Ioo (0 : ℝ) 1 | η * (n : ℝ) < logBirkhoffSum K n x}
       ⊆ Set.Ioo (0 : ℝ) 1 := Set.sep_subset _ _

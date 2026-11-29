@@ -771,7 +771,7 @@ theorem mem_range_enumPsiRat {q : ℝ} (hq : 0 < q) (r : ℝ) {t : ℝ}
   have hne : (affineMap q r ⁻¹' Set.range ((↑) : ℚ → ℝ)).Nonempty := ⟨t, ht⟩
   have hspec := (hcount.exists_eq_range hne).choose_spec
   have hval : enumPsiRat q r = (hcount.exists_eq_range hne).choose := by
-    rw [enumPsiRat, dif_pos ⟨hne, hcount⟩]
+    rw [enumPsiRat, dite_eq_left ⟨hne, hcount⟩]
   rw [hval, ← hspec]
   exact ht
 
@@ -1961,7 +1961,7 @@ theorem cfK_le_of_notMem_cfKbadExtSet {wx u : List ℕ} {κ : ℝ} {ntop : ℕ}
   by_contra h
   apply hxni
   rw [cfKbadExtSet, Set.mem_iUnion₂]
-  exact ⟨u, ⟨hulen, hupos⟩, by rw [if_neg h]; exact hxcyl⟩
+  exact ⟨u, ⟨hulen, hupos⟩, by rw [ite_eq_right h]; exact hxcyl⟩
 
 /-- **Multi-scale steer block with a cfK cap** (cfK-graft layer 1).  Identical to
 `exists_multiscale_freq_good_block_steer_len`, but the aggregate `hbound` additionally
@@ -6303,7 +6303,7 @@ lemma gaussMap_iter_two_add_nat {y : ℝ} (hy : y ∈ Set.Ioo (0 : ℝ) 1)
   -- step 1: gaussMap (y+n) = (y+n)⁻¹  (its inverse lies in (0,1))
   have hstep1 : gaussMap (y + (n : ℝ)) = (y + (n : ℝ))⁻¹ := by
     unfold gaussMap
-    rw [if_neg (ne_of_gt hpos)]
+    rw [ite_eq_right (ne_of_gt hpos)]
     apply Int.fract_eq_self.mpr
     constructor
     · positivity
@@ -6312,7 +6312,7 @@ lemma gaussMap_iter_two_add_nat {y : ℝ} (hy : y ∈ Set.Ioo (0 : ℝ) 1)
   rw [h2, hstep1]
   -- step 2: gaussMap ((y+n)⁻¹) = Int.fract (y+n) = y
   unfold gaussMap
-  rw [if_neg (by positivity), inv_inv, Int.fract_add_natCast,
+  rw [ite_eq_right (by positivity), inv_inv, Int.fract_add_natCast,
     Int.fract_eq_self.mpr ⟨le_of_lt hy0, hy1⟩]
 
 /-- Digit shift under integer translation: `cfDigit (y+n) (k+2) = cfDigit y k`

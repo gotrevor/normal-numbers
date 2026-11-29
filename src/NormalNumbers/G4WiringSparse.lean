@@ -383,7 +383,7 @@ theorem card_multiples_le (M x y : ℕ) (hM : 0 < M) (hxy : x ≤ y) :
     exact Finset.mem_Icc.mpr ⟨Nat.div_le_div_right hk.1.1, Nat.div_le_div_right hk.1.2.le⟩
   have hinj : Set.InjOn (fun k => k / M) ((Finset.Ico x y).filter (fun k => M ∣ k) : Set ℕ) := by
     intro a ha b hb hab
-    simp only [Finset.coe_filter, Set.mem_setOf_eq] at ha hb
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq] at ha hb
     have ha' : M * (a / M) = a := Nat.mul_div_cancel' ha.2
     have hb' : M * (b / M) = b := Nat.mul_div_cancel' hb.2
     simp only at hab
@@ -713,7 +713,7 @@ theorem block_sum (a : ℕ) (ha : 1 ≤ a) :
       have hx := Real.log_le_log (by linarith) hkR2
       rw [Real.log_pow] at hx; push_cast at hx ⊢; exact hx
     have hlogpos : 0 < Real.log (M * j : ℕ) := Real.log_pos (by linarith)
-    rw [harm, if_pos hkeep, hw]
+    rw [harm, ite_eq_left hkeep, hw]
     apply one_div_le_one_div_of_le (by positivity)
     have : (0:ℝ) < ((M*j : ℕ) : ℝ) := by linarith
     nlinarith [hlogle, hkR2, hlogpos]
@@ -940,7 +940,7 @@ theorem card_filter_PSet (x : ℕ) :
     obtain ⟨⟨hpx, hprime⟩, hps⟩ := hp
     refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ?_, hps.2⟩
     have h1 : Nat.count Nat.Prime (p + 1) = Nat.count Nat.Prime p + 1 := by
-      rw [Nat.count_succ, if_pos hprime]
+      rw [Nat.count_succ, ite_eq_left hprime]
     have h2 : Nat.count Nat.Prime (p + 1) ≤ Nat.count Nat.Prime x :=
       Nat.count_monotone Nat.Prime (by omega)
     omega
@@ -984,7 +984,7 @@ theorem summable_recipNth_of (h : Summable (fun p : ℕ => if p.Prime ∧ PSet p
   have hzero : ∀ x ∉ Set.range (Nat.nth Nat.Prime),
       (if x.Prime ∧ PSet x then (1 : ℝ) / x else 0) = 0 := by
     intro x hx
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro ⟨hp, -⟩
     exact hx ⟨Nat.count Nat.Prime x, Nat.nth_count hp⟩
   have hcomp := (Function.Injective.summable_iff hinj hzero).mpr h
@@ -996,8 +996,8 @@ theorem summable_recipNth_of (h : Summable (fun p : ℕ => if p.Prime ∧ PSet p
     rw [recipNth]
     by_cases hk : Keep k
     · have hkeep' : Keep (Nat.count Nat.Prime (Nat.nth Nat.Prime k)) := by rw [hc]; exact hk
-      rw [if_pos ⟨hp, hp, hkeep'⟩, if_pos hk]
-    · rw [if_neg, if_neg hk]
+      rw [ite_eq_left ⟨hp, hp, hkeep'⟩, ite_eq_left hk]
+    · rw [ite_eq_right, ite_eq_right hk]
       rintro ⟨-, -, hkeep⟩
       rw [hc] at hkeep
       exact hk hkeep
@@ -1014,7 +1014,7 @@ theorem divergentRecip_PSet : DivergentRecip PSet := by
       (fun k => by have := harm_nonneg (k + 16); linarith) (fun k => ?_) htail
     set K := k + 16 with hK
     by_cases hk : Keep K
-    · rw [harm, recipNth, if_pos hk, if_pos hk]
+    · rw [harm, recipNth, ite_eq_left hk, ite_eq_left hk]
       have hple := nth_prime_le_mul_log K (by omega)
       have hKR : (16 : ℝ) ≤ (K : ℝ) := by exact_mod_cast (by omega : 16 ≤ K)
       have hlogK : 0 < Real.log K := Real.log_pos (by linarith)
@@ -1026,7 +1026,7 @@ theorem divergentRecip_PSet : DivergentRecip PSet := by
       have hKlog : (0 : ℝ) < (K : ℝ) * Real.log K := mul_pos hKpos hlogK
       rw [mul_one_div, div_le_div_iff₀ (by positivity) hppos]
       nlinarith [hple, hlogK, hKR]
-    · rw [harm, recipNth, if_neg hk, if_neg hk]; simp
+    · rw [harm, recipNth, ite_eq_right hk, ite_eq_right hk]; simp
   have hs : Summable (fun k : ℕ => harm (k + 16)) := by
     have h20 := hcmp.mul_left 20
     have hid : ∀ k : ℕ, (20 : ℝ) * ((1 / 20 : ℝ) * harm (k + 16)) = harm (k + 16) := by
@@ -1166,7 +1166,7 @@ theorem card_filter_dvd_shift_le (p N j : ℕ) (hp : 0 < p) :
     have hinj : Set.InjOn (fun n => (n + j) / p)
         ((Finset.range N).filter (fun n => p ∣ n + j) : Finset ℕ) := by
       intro a ha b hb hab
-      simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at ha hb
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at ha hb
       have ha' : p * ((a + j) / p) = a + j := Nat.mul_div_cancel' ha.2
       have hb' : p * ((b + j) / p) = b + j := Nat.mul_div_cancel' hb.2
       simp only at hab
@@ -1619,7 +1619,7 @@ theorem divergentRecip (hδ : ¬ Summable D.δ) : DivergentRecip D.set := by
     obtain ⟨hprime, -, -⟩ := D.B_prime i p hp
     have hmem : Nat.Prime p ∧ D.set p := ⟨hprime, ⟨i, hp⟩⟩
     rw [hf]
-    simp only [if_pos hmem]
+    simp only [ite_eq_left hmem]
   rw [heq]
   exact hsum.sum_le_tsum _ (fun p _ => hf0 p)
 
@@ -1797,12 +1797,12 @@ theorem exists_block (y : ℕ) (hy : 1 ≤ y) (δ : ℝ) (hδ : 0 < δ) :
     simp only
     rw [hIoc, Finset.filter_insert]
     by_cases hp : Nat.Prime n₀
-    · rw [if_pos hp, Finset.sum_insert hnotmem]
+    · rw [ite_eq_left hp, Finset.sum_insert hnotmem]
       have hle : (1 : ℝ) / n₀ ≤ 1 / y := by
         refine one_div_le_one_div_of_le hyR ?_
         exact_mod_cast le_of_lt hgt
       linarith
-    · rw [if_neg hp]
+    · rw [ite_eq_right hp]
       have : (0 : ℝ) < 1 / y := by positivity
       linarith
   refine ⟨(Finset.Ioc y n₀).filter Nat.Prime, ?_, hspec, ?_⟩
@@ -1917,7 +1917,7 @@ noncomputable def DD (C : ℕ → ℝ) : BlockData where
     intro i p hp
     have hy : 1 ≤ XF i := one_le_XF i
     have hmem : p ∈ blkAux (XF i) i hy := by
-      rw [show blk (XF i) i = blkAux (XF i) i hy from dif_pos hy] at hp; exact hp
+      rw [show blk (XF i) i = blkAux (XF i) i hy from dite_eq_left hy] at hp; exact hp
     obtain ⟨hprime, hgt⟩ := (blkAux_spec (XF i) i hy).1 p hmem
     refine ⟨hprime, hgt, ?_⟩
     refine le_trans ?_ (XF_ge_sup i)
@@ -1931,13 +1931,13 @@ theorem DD_delta (C : ℕ → ℝ) (i : ℕ) :
 /-- Leaf 3a: `δᵢ ≥ 1/(i+1)`. -/
 theorem delta_ge (C : ℕ → ℝ) (i : ℕ) : (1 : ℝ) / ((i : ℝ) + 1) ≤ (DD C).δ i := by
   have hy : 1 ≤ XF i := one_le_XF i
-  rw [DD_delta, show blk (XF i) i = blkAux (XF i) i hy from dif_pos hy]
+  rw [DD_delta, show blk (XF i) i = blkAux (XF i) i hy from dite_eq_left hy]
   exact (blkAux_spec (XF i) i hy).2.1
 
 /-- Leaf 3b: `δᵢ ≤ 2/(i+1)`. -/
 theorem delta_le (C : ℕ → ℝ) (i : ℕ) : (DD C).δ i ≤ 2 / ((i : ℝ) + 1) := by
   have hy : 1 ≤ XF i := one_le_XF i
-  rw [DD_delta, show blk (XF i) i = blkAux (XF i) i hy from dif_pos hy]
+  rw [DD_delta, show blk (XF i) i = blkAux (XF i) i hy from dite_eq_left hy]
   have h := (blkAux_spec (XF i) i hy).2.2
   have hx : ((i : ℝ) + 1) ≤ (XF i : ℝ) := by
     have := XF_ge i

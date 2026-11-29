@@ -1116,12 +1116,12 @@ theorem pair_bound_expl {μ₀ : ℚ} (hμ : 2 < μ₀) {b : ℕ} (hb : 2 ≤ b)
       linarith
     exact_mod_cast this
   by_cases hsmall : m < A * W + B
-  · rw [if_pos hsmall]
+  · rw [ite_eq_left hsmall]
     have := hT (Int.fract (m * L + Real.logb 3 (|(h : ℝ)| * ((b : ℝ) ^ d - 1))))
     have := hT (Int.fract (m * L + H))
     have := hHf ((c * t ^ m : ℕ) : ℝ)
     linarith
-  rw [if_neg hsmall, add_zero]
+  rw [ite_eq_right hsmall, add_zero]
   push Not at hsmall
   have hcl := hAB W m d v nY nξ hsmall (by simp only [v]; push_cast; linarith)
     (by simp only [v]; push_cast; linarith) (by linarith) (by linarith)
@@ -1710,13 +1710,13 @@ theorem stepV_iter (b n : ℕ) :
         apply Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hb) ((pow_dvd_pow 3 (by omega)).trans hd))
         positivity
       unfold stepV
-      rw [if_pos ⟨Nat.mod_eq_zero_of_dvd h3, hpos⟩, Nat.div_div_eq_div_mul, ← pow_succ]
+      rw [ite_eq_left ⟨Nat.mod_eq_zero_of_dvd h3, hpos⟩, Nat.div_div_eq_div_mul, ← pow_succ]
     · push Not at hn
       have hmin : min n v = v := min_eq_right hn
       have hmin' : min (n + 1) v = v := min_eq_right (by omega)
       rw [hmin, hmin']
       unfold stepV
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨h0, hpos⟩
       have hb : b ≠ 0 := by rintro rfl; simp at hpos
       have hd3 : 3 ∣ b / 3 ^ v := Nat.dvd_of_mod_eq_zero h0

@@ -221,13 +221,13 @@ lemma card_filter_lt_apSample_le (Xb P₀ a M : ℕ) (hP₀ : 0 < P₀) :
       ≤ (Finset.range (M / P₀ + 1)).card := by
     refine Finset.card_le_card_of_injOn (fun n => n / P₀) ?_ ?_
     · intro n hn
-      simp only [Finset.coe_filter, Set.mem_setOf_eq] at hn
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hn
       have h1 : n < M := hn.2
       have h2 : n / P₀ ≤ M / P₀ := Nat.div_le_div_right (le_of_lt h1)
       simp only [Finset.coe_range, Set.mem_Iio]
       omega
     · intro n hn n' hn' heq
-      simp only [Finset.coe_filter, Set.mem_setOf_eq] at hn hn'
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hn hn'
       have h1 : n % P₀ = a := (Finset.mem_filter.1 hn.1).2
       have h2 : n' % P₀ = a := (Finset.mem_filter.1 hn'.1).2
       have e1 := Nat.div_add_mod n P₀

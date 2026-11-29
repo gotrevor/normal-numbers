@@ -223,12 +223,12 @@ theorem abs_Vtrue_sub_Vc_le (hΨ : ∀ b m p, Ψ b m p = ⌊A p * (b : ℝ) ^ m�
           dA Ψ b k ℓ p = v := by rw [hiff, hd]
       have ht0 : (0 : ℝ) ≤ t (ℓ + k) := by positivity
       by_cases hQ : dA Ψ b k ℓ p = v
-      · rw [if_pos (hPQ.2 hQ), if_pos hQ]; simpa using ht0
-      · rw [if_neg (fun h => hQ (hPQ.1 h)), if_neg hQ]; simpa using ht0
+      · rw [ite_eq_left (hPQ.2 hQ), ite_eq_left hQ]; simpa using ht0
+      · rw [ite_eq_right (fun h => hQ (hPQ.1 h)), ite_eq_right hQ]; simpa using ht0
     · have htop := top_of_floor_ne b hb ha hax (k + ℓ) n ?_ hfl
       · have : t (ℓ + k) = 1 := by
           simp only [ht, dA, hΨ, show ℓ + k + n = k + ℓ + n by ring]
-          rw [if_pos htop]
+          rw [ite_eq_left htop]
         rw [this]
         split_ifs <;> norm_num
       · have hbn : (0 : ℝ) < (b : ℝ) ^ n := by positivity
@@ -267,8 +267,8 @@ theorem Tc_le (hΨ : ∀ b m p, Ψ b m p = ⌊A p * (b : ℝ) ^ m⌋₊)
   have hj' := Finset.mem_range.1 hj
   by_cases h1 : dA Ψ b j n p = b ^ n - 1
   swap
-  · rw [if_neg h1]; split_ifs <;> norm_num
-  rw [if_pos h1]
+  · rw [ite_eq_right h1]; split_ifs <;> norm_num
+  rw [ite_eq_left h1]
   have hη' : (x - A p) * (b : ℝ) ^ j ≤ 1 / (b : ℝ) ^ n := by
     have hbn : (0 : ℝ) < (b : ℝ) ^ n := by positivity
     have hpow : (b : ℝ) ^ j * (b : ℝ) ^ n ≤ (b : ℝ) ^ (n ^ 14 + 2 * n) := by
@@ -281,8 +281,8 @@ theorem Tc_le (hΨ : ∀ b m p, Ψ b m p = ⌊A p * (b : ℝ) ^ m⌋₊)
   have htop : ⌊A p * (b : ℝ) ^ (j + n)⌋₊ % b ^ n = b ^ n - 1 := by
     rw [dA, hΨ] at h1; exact h1
   rcases orbit_mem_of_top b hb ha hax j n hη' htop with h | h
-  · rw [if_pos h]; split_ifs <;> norm_num
-  · rw [if_pos h]; split_ifs <;> norm_num
+  · rw [ite_eq_left h]; split_ifs <;> norm_num
+  · rw [ite_eq_left h]; split_ifs <;> norm_num
 
 end Count
 
@@ -546,7 +546,7 @@ theorem levelBad_pos_cases {n : ℕ} {p : List Bool} (h : 0 < levelBad Ψ n p) :
     by_cases ht : failsTop Ψ b n p
     · exact Or.inl ht
     · right
-      rw [if_neg ht, zero_add, list_sum_range_map] at hpos
+      rw [ite_eq_right ht, zero_add, list_sum_range_map] at hpos
       obtain ⟨ℓ, hℓ, hpos⟩ := exists_pos_of_sum_pos hpos
       split_ifs at hpos with hc
       · rw [list_sum_range_map] at hpos
@@ -563,15 +563,15 @@ theorem pass_of_levelBad_zero {n : ℕ} {p : List Bool} (h : levelBad Ψ n p = 0
     ¬ failsTop Ψ b n p ∧ ∀ ℓ, 1 ≤ ℓ → b ^ ℓ ≤ n → ∀ v, v < b ^ ℓ → ¬ fails Ψ b n ℓ v p := by
   rw [levelBad, list_sum_range_map, Finset.sum_eq_zero_iff] at h
   have h1 := h b (Finset.mem_range.2 (by omega))
-  rw [if_pos hb, baseBad, Nat.add_eq_zero_iff] at h1
+  rw [ite_eq_left hb, baseBad, Nat.add_eq_zero_iff] at h1
   obtain ⟨h1, h2⟩ := h1
-  refine ⟨fun ht => by rw [if_pos ht] at h1; exact one_ne_zero h1, fun ℓ hℓ hℓn v hv hf => ?_⟩
+  refine ⟨fun ht => by rw [ite_eq_left ht] at h1; exact one_ne_zero h1, fun ℓ hℓ hℓn v hv hf => ?_⟩
   rw [list_sum_range_map, Finset.sum_eq_zero_iff] at h2
   have hℓle : ℓ ≤ n := (Nat.lt_pow_self (by omega : 1 < b)).le.trans hℓn
   have h3 := h2 ℓ (Finset.mem_range.2 (by omega))
-  rw [if_pos ⟨hℓ, hℓn⟩, list_sum_range_map, Finset.sum_eq_zero_iff] at h3
+  rw [ite_eq_left ⟨hℓ, hℓn⟩, list_sum_range_map, Finset.sum_eq_zero_iff] at h3
   have h4 := h3 v (Finset.mem_range.2 hv)
-  rw [if_pos hf] at h4
+  rw [ite_eq_left hf] at h4
   exact one_ne_zero h4
 
 end Level

@@ -85,7 +85,7 @@ theorem volume_inter_preimage_eq_integral (w : List ℕ) (hw : w ≠ [])
           (∫ y in A, tailDensity ((cfK w.dropLast : ℝ) / (cfK w : ℝ)) y) *
         volume (cfCylinder w) := by
   have h := volume_inter_preimage_aux w hpos A hA hA1
-  rwa [tParam, if_neg hw] at h
+  rwa [tParam, ite_eq_right hw] at h
 
 /-! ## Mixing (route step 2 — the core) -/
 

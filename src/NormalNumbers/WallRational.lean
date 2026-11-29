@@ -148,14 +148,14 @@ theorem equidistributed_natMul {u : ℕ → ℝ} (hu : ∀ k, u k ∈ Set.Ico (0
     rw [Finset.sum_eq_single_of_mem j0 (Finset.mem_range.2 hj0m) ?_]
     · by_cases hB : ((j0 : ℝ) + a) / m ≤ u k ∧ u k < ((j0 : ℝ) + c) / m
       · have hB' := (hcond j0).1 hB
-        rw [if_pos hB, hfr]
-        exact if_pos ⟨by linarith [hB'.1], by linarith [hB'.2]⟩
-      · rw [if_neg hB, hfr]
-        refine if_neg ?_
+        rw [ite_eq_left hB, hfr]
+        exact ite_eq_left ⟨by linarith [hB'.1], by linarith [hB'.2]⟩
+      · rw [ite_eq_right hB, hfr]
+        refine ite_eq_right ?_
         intro hA
         exact hB ((hcond j0).2 ⟨by linarith [hA.1], by linarith [hA.2]⟩)
     · intro j hj hne
-      rw [if_neg]
+      rw [ite_eq_right]
       intro hB
       rw [hcond j] at hB
       have hfl : ⌊(m : ℝ) * u k⌋ = (j : ℤ) := by
@@ -652,7 +652,7 @@ theorem tendsto_blockAverage (b : ℕ) (hb : 2 ≤ b) (x : ℝ) (hx : IsNormal b
     rw [Finset.sum_congr rfl hone, Finset.sum_comm]
     refine Finset.sum_congr rfl fun n _ => ?_
     rw [Finset.sum_ite_eq (Finset.range (b ^ l)) (blockVal b x n l) F,
-      if_pos (Finset.mem_range.2 (hblt n))]
+      ite_eq_left (Finset.mem_range.2 (hblt n))]
   have hval : (∑ v ∈ Finset.range (b ^ l), F v * ((b : ℝ) ^ l)⁻¹)
       = ((b : ℝ) ^ l)⁻¹ * ∑ v ∈ Finset.range (b ^ l), F v := by
     rw [← Finset.sum_mul, mul_comm]
@@ -1412,16 +1412,16 @@ theorem isNormal_add_int_div_coprime (b B : ℕ) (hb : 2 ≤ b) (hB : 0 < B)
       Finset.sum_comm]
     refine Finset.sum_congr rfl fun n _ => ?_
     by_cases hin : m * B ≤ idx n ∧ idx n < (m + 1) * B
-    · rw [if_pos ((hchar n).2 hin)]
+    · rw [ite_eq_left ((hchar n).2 hin)]
       rw [Finset.sum_eq_single_of_mem (idx n) (Finset.mem_Ico.2 hin) ?_]
-      · rw [if_pos ⟨(hidxdiv n).symm, (hidxmod n).symm⟩]
+      · rw [ite_eq_left ⟨(hidxdiv n).symm, (hidxmod n).symm⟩]
       · intro i _ hne
-        refine if_neg ?_
+        refine ite_eq_right ?_
         intro hc
         exact hne (by rw [hidx]; simp only; rw [hc.1, hc.2, hdm i])
-    · rw [if_neg (fun hcon => hin ((hchar n).1 hcon))]
+    · rw [ite_eq_right (fun hcon => hin ((hchar n).1 hcon))]
       refine (Finset.sum_eq_zero fun i hi => ?_).symm
-      refine if_neg ?_
+      refine ite_eq_right ?_
       intro hc
       have : i = idx n := by
         rw [hidx]; simp only; rw [hc.1, hc.2, hdm i]

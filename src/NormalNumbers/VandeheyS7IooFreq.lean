@@ -208,10 +208,10 @@ theorem blockCount_nearInv_freq_le {x : ℝ} (hirr : Irrational x) (hmem : x ∈
   have hlolehi : ∀ i, lo i ≤ hi i := by
     intro i
     by_cases h : i = 0
-    · simp only [hlo, hhi, h, if_pos rfl]
+    · simp only [hlo, hhi, h, ite_eq_left rfl]
       have : (0:ℝ) < 1 / (K:ℝ) := by positivity
       linarith
-    · simp only [hlo, hhi, if_neg h]
+    · simp only [hlo, hhi, ite_eq_right h]
       linarith
   -- the covering
   have hcover : ∀ t : ℝ, t ∈ nearInv η → ∃ i ∈ Finset.range (K + 1), t ∈ Set.Ioo (lo i) (hi i) := by
@@ -222,13 +222,13 @@ theorem blockCount_nearInv_freq_le {x : ℝ} (hirr : Irrational x) (hmem : x ∈
     rcases le_or_gt k K with hk | hk
     · refine ⟨k, Finset.mem_range.2 (by omega), ?_⟩
       have hkne : k ≠ 0 := by omega
-      simp only [hlo, hhi, if_neg hkne]
+      simp only [hlo, hhi, ite_eq_right hkne]
       exact ⟨by linarith, by linarith⟩
     · refine ⟨0, Finset.mem_range.2 (by omega), ?_⟩
       have hkR : (K : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk.le
       have hinv : 1 / (k : ℝ) ≤ 1 / (K : ℝ) := one_div_le_one_div_of_le hKR hkR
       have hpos : (0:ℝ) < 1 / (k : ℝ) := by positivity
-      simp only [hlo, hhi, if_pos rfl]
+      simp only [hlo, hhi, ite_eq_left rfl]
       exact ⟨by linarith, by linarith⟩
   have hpt : ∀ n : ℕ, blockIndic (nearInv η) (gaussMap^[n] x)
       ≤ ∑ i ∈ Finset.range (K + 1), blockIndic (Set.Ioo (lo i) (hi i)) (gaussMap^[n] x) := by
@@ -266,10 +266,10 @@ theorem blockCount_nearInv_freq_le {x : ℝ} (hirr : Irrational x) (hmem : x ∈
     have hterm : ∀ i ∈ Finset.range K, hi (i + 1) - lo (i + 1) = 2 * η := by
       intro i _
       have hne : i + 1 ≠ 0 := Nat.succ_ne_zero i
-      simp only [hlo, hhi, if_neg hne]
+      simp only [hlo, hhi, ite_eq_right hne]
       try ring
     rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range]
-    simp only [hlo, hhi, if_pos rfl, nsmul_eq_mul]
+    simp only [hlo, hhi, ite_eq_left rfl, nsmul_eq_mul]
     ring
   have hreal : 1 / (K : ℝ) + 2 * η + 2 * η * (K : ℝ) ≤ 7 * s := by
     have h1 : 1 / (K : ℝ) ≤ s := by

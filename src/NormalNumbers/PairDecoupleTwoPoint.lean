@@ -155,7 +155,7 @@ lemma pairDecorrAvgSum_eq_twoPointAvgSum (b : ℕ) (hb : 2 ≤ b) (t : ℝ) (w N
   refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
   by_cases hpq : p = q
   · simp [hpq]
-  · simp only [if_neg hpq]
+  · simp only [ite_eq_right hpq]
     congr 2
     funext n
     exact hpt p q n

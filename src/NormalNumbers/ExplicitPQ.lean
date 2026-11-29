@@ -149,7 +149,7 @@ theorem not_affineIn_X_pow (k : ℕ) (p : ℤ[X]) (h1 : 1 ≤ p.natDegree) (hk :
   have hk0 : k ≠ 0 := by omega
   have hck := congrArg (fun r => r.coeff k) h
   simp only [Polynomial.map_pow, map_X, coeff_add, coeff_C_mul, coeff_X_pow_self, mul_one,
-    coeff_C, if_neg hk0, add_zero] at hck
+    coeff_C, ite_eq_right hk0, add_zero] at hck
   rw [coeff_eq_zero_of_natDegree_lt (by rw [hdeg]; exact hk)] at hck
   rw [← hck, C_0, zero_mul, zero_add] at h
   have := congrArg natDegree h
@@ -1078,7 +1078,7 @@ theorem not_affineIn_X_pow_succ (Q : ℤ[X]) : ¬ AffineIn (X ^ (Q.natDegree + 1
     natDegree_map_eq_of_injective hinj Q
   have hck := congrArg (fun r => r.coeff (Q.natDegree + 1)) h
   simp only [Polynomial.map_pow, map_X, coeff_X_pow_self, coeff_add, coeff_C_mul, coeff_C,
-    if_neg (Nat.succ_ne_zero _), add_zero] at hck
+    ite_eq_right (Nat.succ_ne_zero _), add_zero] at hck
   rw [coeff_eq_zero_of_natDegree_lt (by rw [hdeg]; omega), mul_zero] at hck
   exact one_ne_zero hck
 
@@ -1086,7 +1086,7 @@ theorem exists_polyOfCodeQ_eq {Q : ℤ[X]} (hQ : 0 < Q.natDegree) {P : ℤ[X]}
     (hP : ¬ AffineIn P Q) : ∃ i, polyOfCodeQ Q i = P := by
   refine ⟨Encodable.encode ((List.range (P.natDegree + 1)).map P.coeff), ?_⟩
   simp only [polyOfCodeQ, Encodable.encodek, polyOfList_coeffs,
-    if_pos (wPoly_ne_zero_of_not_affineIn hQ hP)]
+    ite_eq_left (wPoly_ne_zero_of_not_affineIn hQ hP)]
 
 theorem wPoly_polyOfCodeQ_ne_zero {Q : ℤ[X]} (hQ : 0 < Q.natDegree) (i : ℕ) :
     wPoly (polyOfCodeQ Q i) Q ≠ 0 := by
@@ -1265,7 +1265,7 @@ theorem natDegree_polyOfList_le (l : List ℤ) : (polyOfList l).natDegree ≤ l.
 
 theorem hgt_X_pow (n : ℕ) : hgt (X ^ n : ℤ[X]) = 1 := by
   simp only [hgt, natDegree_X_pow, Finset.sum_range_succ, coeff_X_pow]
-  rw [Finset.sum_eq_zero fun j hj => by rw [if_neg (Finset.mem_range.1 hj).ne]; rfl]; rfl
+  rw [Finset.sum_eq_zero fun j hj => by rw [ite_eq_right (Finset.mem_range.1 hj).ne]; rfl]; rfl
 
 /-- Primitive recursive degree bound for the family. -/
 def degBoundQ (Q : ℤ[X]) (i : ℕ) : ℕ := Encodable.encode (Encodable.decode (α := List ℤ) i) + Q.natDegree + 1
@@ -1572,10 +1572,10 @@ theorem sgn_expand (hu : IsBranch Q u) : ∀ s t : ℝ, (u : ℝ) ≤ s → s �
   suffices (sgnQ Q u : ℝ) = σ by rw [this]; exact hexp
   unfold sgnQ
   rcases hσ with rfl | rfl
-  · rw [if_pos]; · simp
+  · rw [ite_eq_left]; · simp
     have : (0 : ℝ) ≤ cQ Q u := by rw [hc]; linarith
     exact_mod_cast this
-  · rw [if_neg]; · simp
+  · rw [ite_eq_right]; · simp
     have : (cQ Q u : ℝ) < 0 := by rw [hc]; linarith
     intro h; have : (0 : ℝ) ≤ cQ Q u := by exact_mod_cast h
     linarith
@@ -1827,7 +1827,7 @@ theorem exists_lst_eq {Q : ℤ[X]} {u : ℕ} (hu : IsBranch Q u) {P : ℤ[X]} (h
   have hd : dl (Encodable.encode ((List.range (P.natDegree + 1)).map P.coeff)) =
       (List.range (P.natDegree + 1)).map P.coeff := by simp [dl]
   unfold lst
-  rw [hd, if_neg, polyOfList_coeffs]
+  rw [hd, ite_eq_right, polyOfList_coeffs]
   rw [affFail_iff (eval_ne_of_isBranch hu), polyOfList_coeffs]; exact hP
 
 /-- `H_l = Σ|l_j| (u+2)^{|l|} + 1`. -/

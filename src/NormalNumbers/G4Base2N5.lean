@@ -86,8 +86,8 @@ lemma binIndR_eq {I : Finset ℕ} (hI : ∀ p ∈ I, p.Prime) {n : ℕ} (hn : 0 
     rw [prod_neg, prod_boole]; simp only [prod_dvd_iff hTp]
   rw [e]
   by_cases hx : ((∏ p ∈ T, p : ℕ) : ℝ) ≤ x
-  · rw [if_pos hx]
-  · rw [if_neg hx, if_neg, mul_zero]
+  · rw [ite_eq_left hx]
+  · rw [ite_eq_right hx, ite_eq_right, mul_zero]
     intro hd
     have := Nat.le_of_dvd hn hd
     have : ((∏ p ∈ T, p : ℕ) : ℝ) ≤ n := by exact_mod_cast this

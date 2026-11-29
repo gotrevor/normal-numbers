@@ -39,7 +39,7 @@ theorem omegaR_eq_omegaLe_add_omegaAbove (y m : ℕ) :
     exact Finset.card_nbij id (by intro a ha; simpa using by simpa using ha)
       (fun a _ b _ hab => hab) (by
         intro a ha
-        simp only [Finset.coe_filter, Set.mem_setOf_eq] at ha ⊢
+        simp only [Finset.coe_filter, Set.mem_ofPred_eq] at ha ⊢
         exact ⟨a, ⟨ha.1, by omega⟩, rfl⟩)
   rw [omegaR_eq, ← h']
   push_cast
@@ -605,7 +605,7 @@ theorem smoothWindowCRT' (h : ℤ) (y : ℕ) (hy : 2 ≤ y) (hS : SmoothNonvanis
       simp at hAjbig
       linarith
     have hcval : c' J = AW J / ∏ j ∈ Finset.Icc 1 J, Aj j := by
-      rw [hc']; simp only; rw [if_neg (by push_neg; exact hAjbig)]
+      rw [hc']; simp only; rw [ite_eq_right (by push_neg; exact hAjbig)]
     have hcmul : c' J * ∏ j ∈ Finset.Icc 1 J, Aj j = AW J := by
       rw [hcval]; field_simp
     have hcnorm : ‖c' J‖ ≤ 2 / δ := by
@@ -931,9 +931,9 @@ lemma smoothSiteMean_two_close (h : ℤ) (j : ℕ) (hj : 1 ≤ j) (N : ℕ) (hN 
     rcases Nat.even_or_odd j with he | ho
     · have hj2 : j % 2 = 0 := Nat.even_iff.mp he
       have h0 : omegaLe 2 (0 + j) = 1 := by
-        rw [omegaLe_two_eq _ (by omega), if_pos (by omega)]
+        rw [omegaLe_two_eq _ (by omega), ite_eq_left (by omega)]
       have h1 : omegaLe 2 (1 + j) = 0 := by
-        rw [omegaLe_two_eq _ (by omega), if_neg (by omega)]
+        rw [omegaLe_two_eq _ (by omega), ite_eq_right (by omega)]
       rw [hr, hF]
       simp only [h0, h1]
       rw [halfAvg]
@@ -941,9 +941,9 @@ lemma smoothSiteMean_two_close (h : ℤ) (j : ℕ) (hj : 1 ≤ j) (N : ℕ) (hN 
       ring_nf
     · have hj2 : j % 2 = 1 := Nat.odd_iff.mp ho
       have h0 : omegaLe 2 (0 + j) = 0 := by
-        rw [omegaLe_two_eq _ (by omega), if_neg (by omega)]
+        rw [omegaLe_two_eq _ (by omega), ite_eq_right (by omega)]
       have h1 : omegaLe 2 (1 + j) = 1 := by
-        rw [omegaLe_two_eq _ (by omega), if_pos (by omega)]
+        rw [omegaLe_two_eq _ (by omega), ite_eq_left (by omega)]
       rw [hr, hF]
       simp only [h0, h1]
       rw [halfAvg]
@@ -1209,8 +1209,8 @@ lemma fullPhase_eq (h : ℤ) (j n : ℕ) (hj : 1 ≤ j) :
   congr 1
   rw [omegaLe_two_eq _ hne]
   by_cases hd : 2 ∣ n + j
-  · rw [if_pos hd, if_pos hd]; norm_num
-  · rw [if_neg hd, if_neg hd]; norm_num [ePhase_zero]
+  · rw [ite_eq_left hd, ite_eq_left hd]; norm_num
+  · rw [ite_eq_right hd, ite_eq_right hd]; norm_num [ePhase_zero]
 
 /-- **The covariance of a two-valued factor is exact.**  If `s n = a` on `p` and `b` off `p`,
 then `𝔼[s·r] − 𝔼[s]𝔼[r] = (a − b)(c_¬p Σ_p r − c_p Σ_¬p r)/N²`.  No hypothesis on `r`. -/
@@ -1238,15 +1238,15 @@ theorem twoValued_covariance (N : ℕ) (hN : 0 < N) (p : ℕ → Prop) [Decidabl
     rw [← Finset.sum_filter_add_sum_filter_not S p]
     rw [hSe, hSo, Finset.mul_sum, Finset.mul_sum]
     congr 1
-    · exact Finset.sum_congr rfl (fun n hn => by rw [if_pos (Finset.mem_filter.mp hn).2])
-    · exact Finset.sum_congr rfl (fun n hn => by rw [if_neg (Finset.mem_filter.mp hn).2])
+    · exact Finset.sum_congr rfl (fun n hn => by rw [ite_eq_left (Finset.mem_filter.mp hn).2])
+    · exact Finset.sum_congr rfl (fun n hn => by rw [ite_eq_right (Finset.mem_filter.mp hn).2])
   have h2 : ∑ n ∈ S, (if p n then a else b) = a * ce + b * co := by
     rw [← Finset.sum_filter_add_sum_filter_not S p]
     congr 1
     · rw [hce, Finset.sum_congr rfl (fun n hn => by
-        rw [if_pos (Finset.mem_filter.mp hn).2]), Finset.sum_const, nsmul_eq_mul, mul_comm]
+        rw [ite_eq_left (Finset.mem_filter.mp hn).2]), Finset.sum_const, nsmul_eq_mul, mul_comm]
     · rw [hco, Finset.sum_congr rfl (fun n hn => by
-        rw [if_neg (Finset.mem_filter.mp hn).2]), Finset.sum_const, nsmul_eq_mul, mul_comm]
+        rw [ite_eq_right (Finset.mem_filter.mp hn).2]), Finset.sum_const, nsmul_eq_mul, mul_comm]
   have h3 : ∑ n ∈ S, r n = Se + So := by
     rw [← Finset.sum_filter_add_sum_filter_not S p]
   rw [h1, h2, h3, ← hcard]
@@ -1283,19 +1283,19 @@ theorem fullSiteMean_covariance_identity (N : ℕ) (h : ℤ) (j : ℕ) (hj : 1 �
     rw [hSe, hSo, Finset.mul_sum]
     refine congrArg₂ (· + ·) ?_ ?_
     · refine Finset.sum_congr rfl (fun n hn => ?_)
-      rw [fullPhase_eq h j n hj, if_pos (Finset.mem_filter.mp hn).2]
+      rw [fullPhase_eq h j n hj, ite_eq_left (Finset.mem_filter.mp hn).2]
     · refine Finset.sum_congr rfl (fun n hn => ?_)
-      rw [fullPhase_eq h j n hj, if_neg (Finset.mem_filter.mp hn).2, one_mul]
+      rw [fullPhase_eq h j n hj, ite_eq_right (Finset.mem_filter.mp hn).2, one_mul]
   have hsmooth : ∑ n ∈ S, ePhase ((h : ℝ) * omegaLe 2 (n + j) / (4 : ℝ) ^ j) = ζ * ce + co := by
     rw [← Finset.sum_filter_add_sum_filter_not S (fun n => 2 ∣ n + j)]
     refine congrArg₂ (· + ·) ?_ ?_
     · rw [hce, Finset.sum_congr rfl (fun n hn => ?_), Finset.sum_const, nsmul_eq_mul, mul_comm]
       have hne : n + j ≠ 0 := by omega
-      rw [omegaLe_two_eq _ hne, if_pos (Finset.mem_filter.mp hn).2]
+      rw [omegaLe_two_eq _ hne, ite_eq_left (Finset.mem_filter.mp hn).2]
       norm_num [hζ]
     · rw [hco, Finset.sum_congr rfl (fun n hn => ?_), Finset.sum_const, nsmul_eq_mul, mul_one]
       have hne : n + j ≠ 0 := by omega
-      rw [omegaLe_two_eq _ hne, if_neg (Finset.mem_filter.mp hn).2]
+      rw [omegaLe_two_eq _ hne, ite_eq_right (Finset.mem_filter.mp hn).2]
       norm_num [ePhase_zero]
   have hrough : ∑ n ∈ S, roughPhase h j n = Se + So := by
     rw [← Finset.sum_filter_add_sum_filter_not S (fun n => 2 ∣ n + j)]
@@ -1435,22 +1435,22 @@ noncomputable def tailOdd (J : ℕ) : ℝ :=
 lemma smoothTail_two_eq (J n : ℕ) :
     smoothTail 2 J n = if 2 ∣ n then tailEven J else tailOdd J := by
   by_cases hn : 2 ∣ n
-  · rw [if_pos hn, smoothTail, tailEven]
+  · rw [ite_eq_left hn, smoothTail, tailEven]
     refine Finset.sum_congr rfl (fun j _ => ?_)
     congr 1
     rw [omegaLe_two_eq _ (by omega)]
     have hiff : (2 ∣ n + j + 1) ↔ (2 ∣ (j + 1)) := by omega
     by_cases hd : 2 ∣ (j + 1)
-    · rw [if_pos (hiff.mpr hd), if_pos hd]; norm_num
-    · rw [if_neg (fun hx => hd (hiff.mp hx)), if_neg hd]; norm_num
-  · rw [if_neg hn, smoothTail, tailOdd]
+    · rw [ite_eq_left (hiff.mpr hd), ite_eq_left hd]; norm_num
+    · rw [ite_eq_right (fun hx => hd (hiff.mp hx)), ite_eq_right hd]; norm_num
+  · rw [ite_eq_right hn, smoothTail, tailOdd]
     refine Finset.sum_congr rfl (fun j _ => ?_)
     congr 1
     rw [omegaLe_two_eq _ (by omega)]
     have hiff : (2 ∣ n + j + 1) ↔ ¬ (2 ∣ (j + 1)) := by omega
     by_cases hd : 2 ∣ (j + 1)
-    · rw [if_neg (fun hx => (hiff.mp hx) hd), if_neg (not_not_intro hd)]; norm_num
-    · rw [if_pos (hiff.mpr hd), if_pos hd]; norm_num
+    · rw [ite_eq_right (fun hx => (hiff.mp hx) hd), ite_eq_right (not_not_intro hd)]; norm_num
+    · rw [ite_eq_left (hiff.mpr hd), ite_eq_left hd]; norm_num
 
 /-- **Exact window covariance** at `y = 2`. -/
 theorem fullWindowMean_covariance_identity (N J : ℕ) (h : ℤ) (hN : 0 < N) :
@@ -1470,8 +1470,8 @@ theorem fullWindowMean_covariance_identity (N J : ℕ) (h : ℤ) (hN : 0 < N) :
     intro n
     rw [smoothTail_two_eq]
     by_cases hn : 2 ∣ n
-    · rw [if_pos hn, if_pos hn]
-    · rw [if_neg hn, if_neg hn]
+    · rw [ite_eq_left hn, ite_eq_left hn]
+    · rw [ite_eq_right hn, ite_eq_right hn]
   have hfull : fullWindowMean N J h
       = (∑ n ∈ Finset.Ico N (2*N), (if 2 ∣ n then a else b) * r n) / N := by
     rw [fullWindowMean]

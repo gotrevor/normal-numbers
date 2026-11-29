@@ -76,7 +76,7 @@ theorem run_sublinear_of_isNormal {b : ℕ} (hb : 2 ≤ b) {x : ℝ} (h : IsNorm
     calc (k : ℝ) = ∑ j ∈ Finset.range k, (1 : ℝ) := by simp
       _ ≤ _ := by
         refine le_of_eq (Finset.sum_congr rfl fun j hj => ?_)
-        rw [if_pos]
+        rw [ite_eq_left]
         apply orbit_mem_cell hb
         have := hk j (by simpa using Finset.mem_range.1 hj)
         simpa using this

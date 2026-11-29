@@ -141,9 +141,9 @@ theorem norm_mean_le_vdC (u : ℕ → ℂ) (R K : ℕ) (hR : 0 < R) (hK : 0 < K)
           ≤ (if j = j' then (R : ℝ) else 0) + (if j = j' then 0 else shiftCorr u R j j') := by
       intro j _ j' _
       by_cases h : j = j'
-      · simp only [if_pos h, add_zero]
+      · simp only [ite_eq_left h, add_zero]
         exact le_trans (Complex.re_le_norm _) (hC j j')
-      · simp only [if_neg h, zero_add]
+      · simp only [ite_eq_right h, zero_add]
         exact Complex.re_le_norm _
     rw [hsum]
     calc ∑ j ∈ range K, ∑ j' ∈ range K,
@@ -157,7 +157,7 @@ theorem norm_mean_le_vdC (u : ℕ → ℂ) (R K : ℕ) (hR : 0 < R) (hK : 0 < K)
               = (K : ℝ) * R := by
             rw [Finset.sum_congr rfl
               (fun j _ => Finset.sum_ite_eq (range K) j (fun _ => (R : ℝ)))]
-            rw [Finset.sum_congr rfl (fun x hx => if_pos hx)]
+            rw [Finset.sum_congr rfl (fun x hx => ite_eq_left hx)]
             rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
           rw [hd, hD, offDiagShift]
   -- (C) Cauchy–Schwarz

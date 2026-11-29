@@ -103,13 +103,13 @@ theorem norm_sum_le_of_separated (S A B : Finset ℕ) (f : ℕ → ℂ) (hf : �
       intro m hm
       by_cases hmA : m ∈ A
       · have hmB : m ∉ B := Finset.disjoint_left.mp hAB hmA
-        rw [if_pos hmA, if_neg hmB, add_zero]
+        rw [ite_eq_left hmA, ite_eq_right hmB, add_zero]
         exact Finset.sum_le_sum_of_subset_of_nonneg hB (fun m' hm' _ => by positivity)
-      · rw [if_neg hmA, zero_add]
+      · rw [ite_eq_right hmA, zero_add]
         by_cases hmB : m ∈ B
-        · rw [if_pos hmB]
+        · rw [ite_eq_left hmB]
           exact Finset.sum_le_sum_of_subset_of_nonneg hA (fun m' hm' _ => by positivity)
-        · rw [if_neg hmB]
+        · rw [ite_eq_right hmB]
           exact Finset.sum_nonneg fun m' _ => by positivity
     have hsum := Finset.sum_le_sum hrow
     rw [Finset.sum_add_distrib] at hsum

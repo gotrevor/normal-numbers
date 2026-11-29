@@ -150,12 +150,12 @@ theorem stall_of_stallAge (Φ : MapState) (x : ℝ) :
         rwa [show j + (k + 1) = j + k + 1 from by ring] at hage
       rw [stallAge_succ] at hsucc
       by_cases hw : runWord Φ x (j + k) = []
-      · rw [if_pos hw] at hsucc
+      · rw [ite_eq_left hw] at hsucc
         have hprev : stallAge Φ x (j + k) = k := by omega
         rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
         · exact ih j hprev i h
         · rw [h]; exact hw
-      · rw [if_neg hw] at hsucc; omega
+      · rw [ite_eq_right hw] at hsucc; omega
 
 /-- **S7-AG, the headline.**  The width at time `n` is controlled by the stall clock alone. -/
 theorem width_le_of_stallAge (Φ : MapState) {x : ℝ}

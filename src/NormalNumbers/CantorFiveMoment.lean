@@ -315,8 +315,8 @@ theorem HfF_succ (free : ℕ → Bool) (v k : ℕ) (hk : 1 ≤ k) (u : ℝ) :
   unfold HfF posSet
   rw [show v + (k + 1) = (v + k) + 1 by ring, Finset.range_add_one, Finset.filter_insert]
   by_cases hf : free (v + k) = true
-  · rw [if_pos ⟨by omega, hf⟩, Finset.prod_insert (by simp), if_pos hf, mul_comm]
-  · rw [if_neg (fun h => hf h.2), if_neg hf, mul_one]
+  · rw [ite_eq_left ⟨by omega, hf⟩, Finset.prod_insert (by simp), ite_eq_left hf, mul_comm]
+  · rw [ite_eq_right (fun h => hf h.2), ite_eq_right hf, mul_one]
 
 theorem HfF_mod (free : ℕ → Bool) (v k n : ℕ) :
     HfF free v k ((n % 5 ^ k : ℕ) : ℝ) = HfF free v k n := by

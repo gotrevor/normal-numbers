@@ -93,18 +93,18 @@ theorem blockSeq_multiG_eq_absGad (q : ℕ) (hq0 : 0 < q) (gs : List (ℕ × ℕ
       show q * j + (p + a + 1) = P + a + 1 from by rw [hPdef]; omega]
   rw [blockSeq, multiG_mem_eq q gs hgs hnd r _ (p, a) hpa hr, gadBit, absGad]
   by_cases ht : absTrig x P a
-  · rw [if_pos (htrig.mpr ht), if_pos ht]
+  · rw [ite_eq_left (htrig.mpr ht), ite_eq_left ht]
     have e1 : (r = p + a) ↔ (m = P + a) := by rw [hPdef]; omega
     have e2 : (r = p + a + 1) ↔ (m = P + a + 1) := by rw [hPdef]; omega
     by_cases h1 : r = p + a
-    · rw [if_pos h1, if_pos (e1.mp h1), hb (p + a + 1) (by omega),
+    · rw [ite_eq_left h1, ite_eq_left (e1.mp h1), hb (p + a + 1) (by omega),
         show q * j + (p + a + 1) = P + a + 1 from by rw [hPdef]; omega]
-    · rw [if_neg h1, if_neg (fun hc => h1 (e1.mpr hc))]
+    · rw [ite_eq_right h1, ite_eq_right (fun hc => h1 (e1.mpr hc))]
       by_cases h2 : r = p + a + 1
-      · rw [if_pos h2, if_pos (e2.mp h2), hb (p + a) (by omega),
+      · rw [ite_eq_left h2, ite_eq_left (e2.mp h2), hb (p + a) (by omega),
           show q * j + (p + a) = P + a from by rw [hPdef]; omega]
-      · rw [if_neg h2, if_neg (fun hc => h2 (e2.mpr hc)), hb r hrq, hm]
-  · rw [if_neg (fun hc => ht (htrig.mp hc)), if_neg ht, hb r hrq, hm]
+      · rw [ite_eq_right h2, ite_eq_right (fun hc => h2 (e2.mpr hc)), hb r hrq, hm]
+  · rw [ite_eq_right (fun hc => ht (htrig.mp hc)), ite_eq_right ht, hb r hrq, hm]
 
 /-! ## The offset pigeonhole
 

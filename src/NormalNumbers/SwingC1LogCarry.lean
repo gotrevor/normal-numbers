@@ -126,7 +126,7 @@ theorem le_carry (b : ℕ) (hb : 2 ≤ b) (w : ℕ → ℕ) (hw : ∀ m, w m ≤
 
 /-- `ω` takes arbitrarily large values. -/
 theorem exists_card_primeFactors_ge (C : ℕ) : ∃ m : ℕ, C ≤ m.primeFactors.card := by
-  obtain ⟨S, hSsub, hScard⟩ := Nat.infinite_setOf_prime.exists_subset_card_eq C
+  obtain ⟨S, hSsub, hScard⟩ := Nat.infinite_setOfPred_prime.exists_subset_card_eq C
   refine ⟨∏ p ∈ S, p, ?_⟩
   rw [Nat.primeFactors_prod (fun p hp => hSsub hp), hScard]
 

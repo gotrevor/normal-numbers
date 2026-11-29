@@ -157,8 +157,8 @@ theorem fA_bounds (free : ℕ → Bool) (ω : ℕ → Bool) (D : ℕ) :
     have hL : L = L' := by simp only [L, fLen]; omega
     have heq : hdF free ω' L = hdF free ω L := by
       refine hdF_congr free ω' ω L fun j hj => ?_
-      simp only [ptDigitF, hω', if_pos (show 2 * j < D by omega),
-        if_pos (show 2 * j + 1 < D by omega)]
+      simp only [ptDigitF, hω', ite_eq_left (show 2 * j < D by omega),
+        ite_eq_left (show 2 * j + 1 < D by omega)]
     rw [heq]
     have : (1 : ℝ) / 5 ^ L ≤ (1 / 2 : ℝ) ^ D := by
       rw [hL', ← two_mul, pow_mul, hL, one_div_pow, one_div_pow]
@@ -170,11 +170,11 @@ theorem fA_bounds (free : ℕ → Bool) (ω : ℕ → Bool) (D : ℕ) :
     have hL : L = L' + 1 := by simp only [L, fLen]; omega
     have hlow : hdF free ω' L' = hdF free ω L' := by
       refine hdF_congr free ω' ω L' fun j hj => ?_
-      simp only [ptDigitF, hω', if_pos (show 2 * j < D by omega),
-        if_pos (show 2 * j + 1 < D by omega)]
+      simp only [ptDigitF, hω', ite_eq_left (show 2 * j < D by omega),
+        ite_eq_left (show 2 * j + 1 < D by omega)]
     have hdig : ptDigitF free ω L' ≤ ptDigitF free ω' L' + 1 := by
-      simp only [ptDigitF, hω', if_pos (show 2 * L' < D by omega),
-        if_neg (show ¬ 2 * L' + 1 < D by omega)]
+      simp only [ptDigitF, hω', ite_eq_left (show 2 * L' < D by omega),
+        ite_eq_right (show ¬ 2 * L' + 1 < D by omega)]
       split_ifs <;> cases ω (2 * L') <;> cases ω (2 * L' + 1) <;> simp
     have hdiff : hdF free ω L ≤ hdF free ω' L + 1 := by
       rw [hL, hdF_succ, hdF_succ, hlow]

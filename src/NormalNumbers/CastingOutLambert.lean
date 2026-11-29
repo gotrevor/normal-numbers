@@ -73,10 +73,10 @@ lemma tsum_divPowTerm_fiber {b : ℕ} (hb : 2 ≤ b) (m : ℕ) :
     rw [Set.indicator_apply]
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
     by_cases hxm : divPowIndex x = m
-    · rw [if_pos hxm, if_pos hxm]
+    · rw [ite_eq_left hxm, ite_eq_left hxm]
       unfold divPowTerm divPowIndex at *
       rw [hxm]
-    · rw [if_neg hxm, if_neg hxm]
+    · rw [ite_eq_right hxm, ite_eq_right hxm]
   rw [Finset.sum_congr rfl hfilter, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul,
     div_eq_mul_one_div (m.divisors.card : ℝ)]
   congr 1

@@ -219,11 +219,11 @@ theorem exists_prime_allocation (c k r : ℕ) (S Dset : Finset ℕ)
   set g : ℕ → ℕ := fun i => if h : i < n then T.orderEmbOfFin hT ⟨i, h⟩ else 0 with hg
   have hgT : ∀ i, (h : i < n) → g i ∈ T := by
     intro i h
-    simp only [hg, dif_pos h]
+    simp only [hg, dite_eq_left h]
     exact T.orderEmbOfFin_mem hT _
   have hginj : ∀ i i', i < n → i' < n → g i = g i' → i = i' := by
     intro i i' hi hi' h
-    simp only [hg, dif_pos hi, dif_pos hi'] at h
+    simp only [hg, dite_eq_left hi, dite_eq_left hi'] at h
     have := (T.orderEmbOfFin hT).injective h
     simpa using congrArg Fin.val this
   have hn0 : 0 < n := by omega
@@ -267,7 +267,7 @@ theorem exists_prime_allocation (c k r : ℕ) (S Dset : Finset ℕ)
       ⟨D.minFac, Finset.mem_inter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hmf, Nat.minFac_dvd D, by omega⟩,
         hmfS⟩⟩
     have hfmem : f D ∈ D.primeFactors ∩ S := by
-      simp only [hf, dif_pos hne]
+      simp only [hf, dite_eq_left hne]
       exact Finset.min'_mem _ hne
     obtain ⟨hfpf, -⟩ := Finset.mem_inter.mp hfmem
     obtain ⟨hfp, hfd, -⟩ := Nat.mem_primeFactors.mp hfpf
@@ -389,7 +389,7 @@ lemma jointB_le {c k r q L : ℕ} {p : ℕ → ℕ → ℕ} (hq : q < 2 * L)
     intro j hj
     simp only [slotProd]
     calc ∏ t ∈ range (j + 1), p j t ≤ ∏ _t ∈ range (j + 1), (2 * L) := by
-          refine Finset.prod_le_prod' ?_
+          refine Finset.prod_le_prod ?_
           intro t ht
           exact le_of_lt (hp j t hj (Finset.mem_range.mp ht))
       _ = (2 * L) ^ (j + 1) := by rw [Finset.prod_const, Finset.card_range]
@@ -397,7 +397,7 @@ lemma jointB_le {c k r q L : ℕ} {p : ℕ → ℕ → ℕ} (hq : q < 2 * L)
     simp only [killCore]
     calc ∏ j ∈ killedIdx k r, slotProd p j ^ c
         ≤ ∏ j ∈ killedIdx k r, ((2 * L) ^ (j + 1)) ^ c := by
-          refine Finset.prod_le_prod' ?_
+          refine Finset.prod_le_prod ?_
           intro j hj
           exact Nat.pow_le_pow_left (hslot j hj) c
       _ = ∏ j ∈ killedIdx k r, (2 * L) ^ (c * (j + 1)) := by

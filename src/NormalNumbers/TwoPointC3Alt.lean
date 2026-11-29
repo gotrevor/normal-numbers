@@ -64,17 +64,17 @@ lemma altToggle_involutive (j : Fin K) (S : Finset (Fin K)) :
     altToggle j (altToggle j S) = S := by
   classical
   by_cases hj : j ∈ S
-  · have h1 : altToggle j S = S.erase j := by rw [altToggle, if_pos hj]
-    rw [h1, altToggle, if_neg (Finset.notMem_erase j S), Finset.insert_erase hj]
-  · have h1 : altToggle j S = insert j S := by rw [altToggle, if_neg hj]
-    rw [h1, altToggle, if_pos (Finset.mem_insert_self j S), Finset.erase_insert hj]
+  · have h1 : altToggle j S = S.erase j := by rw [altToggle, ite_eq_left hj]
+    rw [h1, altToggle, ite_eq_right (Finset.notMem_erase j S), Finset.insert_erase hj]
+  · have h1 : altToggle j S = insert j S := by rw [altToggle, ite_eq_right hj]
+    rw [h1, altToggle, ite_eq_left (Finset.mem_insert_self j S), Finset.erase_insert hj]
 
 lemma altToggle_ne (j : Fin K) (S : Finset (Fin K)) : altToggle j S ≠ S := by
   classical
   by_cases hj : j ∈ S
-  · rw [altToggle, if_pos hj]
+  · rw [altToggle, ite_eq_left hj]
     exact fun hcon => (Finset.erase_eq_self.1 hcon) hj
-  · rw [altToggle, if_neg hj]
+  · rw [altToggle, ite_eq_right hj]
     exact fun hcon => hj (Finset.insert_eq_self.1 hcon)
 
 /-- Toggling flips the parity of `|ε|`. -/
@@ -86,10 +86,10 @@ lemma neg_one_pow_altToggle_card {R : Type*} [CommRing R] (j : Fin K) (S : Finse
       rw [Finset.card_erase_of_mem hj]
       have : 1 ≤ S.card := Finset.card_pos.2 ⟨j, hj⟩
       omega
-    rw [altToggle, if_pos hj, hc, pow_succ]
+    rw [altToggle, ite_eq_left hj, hc, pow_succ]
     ring
   · have hc : (insert j S).card = S.card + 1 := Finset.card_insert_of_notMem hj
-    rw [altToggle, if_neg hj, hc, pow_succ]
+    rw [altToggle, ite_eq_right hj, hc, pow_succ]
     ring
 
 /-- **The engine.**  If the summand depends on `ε` only through a quantity invariant under
@@ -127,9 +127,9 @@ theorem altShift_toggle_eq (p₀ : ℤ) (v : Fin K → ℤ) {h : ℕ} (hh1 : 1 �
   rw [altShift, altShift]
   congr 1
   by_cases hjS : j ∈ S
-  · rw [altToggle, if_pos hjS]
+  · rw [altToggle, ite_eq_left hjS]
     rw [← Finset.add_sum_erase _ _ hjS, hzero, zero_add]
-  · rw [altToggle, if_neg hjS]
+  · rw [altToggle, ite_eq_right hjS]
     rw [Finset.sum_insert hjS, hzero, zero_add]
 
 /-! ### The cancellation, for `ω_{>P}` and for the whole depth-`K` head -/

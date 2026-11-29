@@ -105,7 +105,7 @@ theorem weightG_eq_zero_of_not_isGraded {k : ℕ} {P : Finset ℕ} {dp : ℕ →
   obtain ⟨i, t, hst, hlt⟩ := hs
   rw [weightG]
   refine Finset.prod_eq_zero (Finset.mem_attach _ i) ?_
-  rw [hst, localWeightG_some, if_neg (by omega)]
+  rw [hst, localWeightG_some, ite_eq_right (by omega)]
 
 /-- The graded empirical law of a non-graded state vanishes. -/
 theorem empLawG_eq_zero_of_not_isGraded {k : ℕ} {P : Finset ℕ} {Q x : ℕ} {dp : ℕ → ℕ}

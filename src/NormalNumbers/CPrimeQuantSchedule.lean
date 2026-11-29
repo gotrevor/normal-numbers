@@ -877,13 +877,13 @@ theorem schedule_admissible (hu : 10 ≤ u) (hP : DivergentRecip P) :
     have := hlogy (j : ℕ) (by omega)
     linarith [Real.log_two_gt_d9]
   · intro b hb
-    simp only [loG, if_pos hb]
+    simp only [loG, ite_eq_left hb]
   · intro b hb
-    simp only [loG, if_neg (by omega : ¬ ((b : ℕ) + 1 < JG P N))]
+    simp only [loG, ite_eq_right (by omega : ¬ ((b : ℕ) + 1 < JG P N))]
   · -- `hcutlo`: the dyadic chain of band `b` reaches below `lo b`
     intro b
     by_cases hb : (b : ℕ) + 1 < JG P N
-    · simp only [loG, if_pos hb, cut]
+    · simp only [loG, ite_eq_left hb, cut]
       have hj1 : (b : ℕ) + 1 ≤ J1 N := by omega
       have ht16 : (16 : ℝ) ≤ (N : ℝ) ^ (aG u N * ((1 : ℝ) / 2) ^ ((b : ℕ) + 1)) := by
         refine le_trans (hy16r _ hj1) ?_
@@ -903,7 +903,7 @@ theorem schedule_admissible (hu : 10 ≤ u) (hP : DivergentRecip P) :
       rw [hyj, hyj1]
       exact cut_le_next (by linarith) hL4
     · have hbe : (b : ℕ) = JG P N - 1 := by omega
-      have hlo : loG P u N b = 2 * JG P N := by simp only [loG, if_neg hb]
+      have hlo : loG P u N b = 2 * JG P N := by simp only [loG, ite_eq_right hb]
       rw [hlo]
       simp only [cut, hbe]
       refine le_of_lt ?_
@@ -1411,7 +1411,7 @@ theorem sum_siteBudget_weight (h : ℤ) (J : ℕ) {c : ℝ} (hc : 2 ≤ c) :
     have : ∀ j ∈ Finset.range k, G j ≤ 2 * ((k : ℝ) + c) := by
       intro j hj
       have hj' := Finset.mem_range.mp hj
-      simp only [hG, if_pos hj']
+      simp only [hG, ite_eq_left hj']
       have : (j : ℝ) ≤ k := by exact_mod_cast hj'.le
       linarith
     refine (Finset.sum_le_sum this).trans (le_of_eq ?_)
@@ -1420,7 +1420,7 @@ theorem sum_siteBudget_weight (h : ℤ) (J : ℕ) {c : ℝ} (hc : 2 ≤ c) :
     have heq : ∀ i ∈ Finset.range J, G (k + i)
         = 4 * Real.pi * (((1 : ℝ) / 4) ^ (i + 1) * ((i : ℝ) + 2 + 2 * (((k : ℝ) + c - 2) / 2))) := by
       intro i _
-      simp only [hG, if_neg (by omega : ¬ k + i < k), show k + i - k = i by omega]
+      simp only [hG, ite_eq_right (by omega : ¬ k + i < k), show k + i - k = i by omega]
       push_cast; rw [pow_succ]; ring
     rw [Finset.sum_congr rfl heq, ← Finset.mul_sum]
     have hL : (0 : ℝ) ≤ ((k : ℝ) + c - 2) / 2 := by

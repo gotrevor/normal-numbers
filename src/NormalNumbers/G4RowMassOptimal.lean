@@ -126,7 +126,7 @@ theorem kronPow_diffZ_ne_zero {K s : ℕ} (a : Fin K → Fin s) :
   have h1 : kronPow K (diffZ s) a (fun i => (a i).castSucc) = 1 := by
     rw [kronPow]
     refine Finset.prod_eq_one fun i _ => ?_
-    rw [diffZ_apply, if_pos rfl, if_neg (castSucc_ne_succ (a i))]
+    rw [diffZ_apply, ite_eq_left rfl, ite_eq_right (castSucc_ne_succ (a i))]
     ring
   rw [congrFun hz (fun i => (a i).castSucc)] at h1
   exact absurd h1 (by norm_num)

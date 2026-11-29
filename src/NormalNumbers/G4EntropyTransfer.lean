@@ -376,7 +376,7 @@ theorem properDigits_maskedDigits (x : ℝ) : ProperDigits 2 (maskedDigits x) :=
   obtain ⟨j, hj, hns⟩ := exists_not_isSampled M
   refine ⟨j, hj, ?_⟩
   unfold maskedDigits
-  rw [if_neg hns]
+  rw [ite_eq_right hns]
   omega
 
 /-- **The counterexample**: `G₄`'s digits at the sampled positions, zeros elsewhere. -/
@@ -403,7 +403,7 @@ theorem jointLawAt_maskedReal (i : ℕ) (x : ℝ) :
   have hs : IsSampled j := ⟨i, hj⟩
   rw [digitOf_maskedReal]
   unfold maskedDigits
-  rw [if_pos hs]
+  rw [ite_eq_left hs]
 
 /-- Hence it satisfies exactly the same entropy hypothesis. -/
 theorem E0_maskedReal {x : ℝ} (hx : E0 x) : E0 (maskedReal x) := by
@@ -429,12 +429,12 @@ lemma countOcc_one_le {s : ℕ → ℕ} {P : ℕ → Prop} [DecidablePred P]
     rw [List.range_succ, List.map_append, List.map_cons, List.map_nil]
     rw [Finset.range_add_one, Finset.filter_insert]
     by_cases hP : P n
-    · rw [if_pos hP, Finset.card_insert_of_notMem (by simp)]
+    · rw [ite_eq_left hP, Finset.card_insert_of_notMem (by simp)]
       have h1 : countOccurrences [1] [s n] ≤ 1 := by rw [hsingle]; split <;> omega
       omega
     · have hsn : s n ≠ 1 := fun h => hP (hs n h)
-      rw [if_neg hP]
-      have h0 : countOccurrences [1] [s n] = 0 := by rw [hsingle, if_neg hsn]
+      rw [ite_eq_right hP]
+      have h0 : countOccurrences [1] [s n] = 0 := by rw [hsingle, ite_eq_right hsn]
       omega
 
 /-- **The masked number is not binary normal**: fewer than a quarter of its digits are `1`. -/
@@ -455,7 +455,7 @@ theorem not_isNormal_maskedReal (x : ℝ) : ¬ IsNormal 2 (maskedReal x) := by
       by_contra hns
       rw [digitOf_maskedReal] at hj
       unfold maskedDigits at hj
-      rw [if_neg hns] at hj
+      rw [ite_eq_right hns] at hj
       omega
     have hc2 : countOccurrences [1] ((List.range n).map (digitOf 2 (Int.fract (maskedReal x))))
         ≤ n / 4 := le_trans hcount (card_isSampled_le n)

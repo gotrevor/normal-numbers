@@ -52,7 +52,7 @@ lemma ae_irrational : ∀ᵐ y ∂gaussMeasure, Irrational y := by
   rw [MeasureTheory.ae_iff]
   have hset : {y | ¬ Irrational y} = Set.range ((↑) : ℚ → ℝ) := by
     ext y
-    simp only [Set.mem_setOf_eq, Irrational, not_not, Set.mem_range]
+    simp only [Set.mem_ofPred_eq, Irrational, not_not, Set.mem_range]
   rw [hset]; exact gaussMeasure_range_rat'
 
 /-- a.e. `y` (for `γ`) lies in `(0,1)` — `γ` is supported there. -/
@@ -136,7 +136,7 @@ theorem ae_orbit_freq (v : List ℕ) (hne : v ≠ []) (hpos : ∀ a ∈ v, 1 ≤
     refine ⟨K, fun k hk => ?_⟩
     have hnot := hK k hk
     rw [hE] at hnot
-    simp only [Set.mem_setOf_eq, not_le] at hnot
+    simp only [Set.mem_ofPred_eq, not_le] at hnot
     rw [Real.dist_eq]
     calc |a k - γv|
         = |blockCount A ((k + 1) ^ 2) y / (((k + 1) ^ 2 : ℕ) : ℝ) - γv| := by

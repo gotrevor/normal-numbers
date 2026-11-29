@@ -221,11 +221,11 @@ theorem potential_step (c r : ι → ℝ) (st : ι → ℕ) {K : ℕ} (hK : 5 �
     refine ENNReal.tsum_le_tsum fun i => ?_
     simp only [Set.indicator_apply, potSet, hS, Set.mem_ofPred_eq]
     by_cases h1 : st i ≤ k + 1 ∧ (obstacle c r i ∩ window ℓ₀ K (k + 1) (x + j * ℓ')).Nonempty
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       rcases Nat.lt_or_ge (st i) (k + 1) with h | h
-      · rw [if_pos ⟨by omega, h1.2⟩]; exact le_self_add
-      · rw [if_neg (fun h' => by omega), if_pos ⟨by omega, h1.2⟩, zero_add]
-    · rw [if_neg h1]; exact zero_le
+      · rw [ite_eq_left ⟨by omega, h1.2⟩]; exact le_self_add
+      · rw [ite_eq_right (fun h' => by omega), ite_eq_left ⟨by omega, h1.2⟩, zero_add]
+    · rw [ite_eq_right h1]; exact zero_le
   -- pointwise bound for the sum over children
   have hpt : ∀ i, ∑ j ∈ Finset.range K, (S j).indicator f' i ≤
       ENNReal.ofReal (2 * Real.sqrt K) * (potSet c r st ℓ₀ K (· ≤ k) k x).indicator f i := by
@@ -647,10 +647,10 @@ theorem newPotential_le (k : ℕ) (x : ℝ) :
         refine ENNReal.tsum_le_tsum fun b => ?_
         have h := hfib b
         split_ifs with hb
-        · rw [if_pos hb] at h
+        · rw [ite_eq_left hb] at h
           gcongr
           exact_mod_cast h
-        · rw [if_neg hb, nonpos_iff_eq_zero] at h
+        · rw [ite_eq_right hb, nonpos_iff_eq_zero] at h
           simp [h]
     _ ≤ _ := tsum_base_weight_le
 

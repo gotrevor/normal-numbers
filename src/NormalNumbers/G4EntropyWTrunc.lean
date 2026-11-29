@@ -130,10 +130,10 @@ theorem overhang_gen_le (i : ℕ) (T : Finset (ℕ × (gridAt i).Atom))
   have hinj : (T \ (badWPairs i)).card ≤ (startsOf i T).card := by
     refine Finset.card_le_card_of_injOn (fun z => 2 * kIdx (gridAt i) z.1 z.2) ?_ ?_
     · intro z hz
-      simp only [Finset.coe_sdiff, Set.mem_diff] at hz
+      simp only [Finset.coe_sdiff, Set.mem_sdiff] at hz
       exact (mem_startsOf i T).2 ⟨z, hz.1, rfl⟩
     · intro z hz z' hz' heq
-      simp only [Finset.coe_sdiff, Set.mem_diff, Finset.mem_coe] at hz hz'
+      simp only [Finset.coe_sdiff, Set.mem_sdiff, Finset.mem_coe] at hz hz'
       simp only at heq
       have hzB : z ∈ bandWPairs i := hT hz.1
       have hzB' : z' ∈ bandWPairs i := hT hz'.1

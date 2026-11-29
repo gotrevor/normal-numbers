@@ -58,7 +58,7 @@ theorem prefix_tailPowerDivisorCount_bound (r : ℕ) (hr : 2 ≤ r) (N : ℕ) :
       apply Finset.sum_le_sum
       intro d hd
       by_cases hD : 8 < d
-      · rw [if_pos hD]
+      · rw [ite_eq_left hD]
         let q := d ^ r
         have hq : 0 < q := Nat.pow_pos (by omega)
         have hmajor : d * (d - 1) ≤ q := by
@@ -117,7 +117,7 @@ theorem prefix_tailPowerDivisorCount_bound (r : ℕ) (hr : 2 ≤ r) (N : ℕ) :
           _ = (((Finset.range N).filter fun n => n ≠ 0 ∧ q ∣ n).card : ℝ) := hcard
           _ ≤ (N : ℝ) / (q : ℝ) := hcast
           _ = (N : ℝ) / (d : ℝ) ^ r := by simp [q]
-      · simp [if_neg hD, indicator, hD]
+      · simp [ite_eq_right hD, indicator, hD]
     _ ≤ (N : ℝ) / 8 := by
       calc
         _ ≤ (N : ℝ) *
@@ -127,7 +127,7 @@ theorem prefix_tailPowerDivisorCount_bound (r : ℕ) (hr : 2 ≤ r) (N : ℕ) :
           apply Finset.sum_le_sum
           intro d hd
           by_cases hD : 8 < d
-          · rw [if_pos hD, if_pos hD]
+          · rw [ite_eq_left hD, ite_eq_left hD]
             have hd1 : (1 : ℝ) ≤ (d : ℝ) := by
               exact_mod_cast (show 1 ≤ d by omega)
             have hsq : (d : ℝ) ^ 2 ≤ (d : ℝ) ^ r := by
@@ -142,7 +142,7 @@ theorem prefix_tailPowerDivisorCount_bound (r : ℕ) (hr : 2 ≤ r) (N : ℕ) :
                   (N : ℝ) / ((d : ℝ) * ((d : ℝ) - 1)) :=
                 div_le_div_of_nonneg_left (by positivity) hdenpos hden
               _ = (N : ℝ) * (1 / ((d : ℝ) * ((d : ℝ) - 1))) := by ring
-          · simp [if_neg hD]
+          · simp [ite_eq_right hD]
         _ ≤ (N : ℝ) * (1 / 8) :=
           mul_le_mul_of_nonneg_left (reciprocalDivisorTail_le_eighth N) (by positivity)
         _ = (N : ℝ) / 8 := by ring

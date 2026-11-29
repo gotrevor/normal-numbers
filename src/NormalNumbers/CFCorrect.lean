@@ -531,9 +531,9 @@ theorem logTailMass_nonneg (K : ℕ) (l : List ℕ) : 0 ≤ logTailMass K l := b
   rw [List.mem_map] at hx
   obtain ⟨a, -, rfl⟩ := hx
   by_cases h : K < a
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ a))
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
 
 theorem logTailMass_append (K : ℕ) (l₁ l₂ : List ℕ) :
     logTailMass K (l₁ ++ l₂) = logTailMass K l₁ + logTailMass K l₂ := by
@@ -554,12 +554,12 @@ theorem logTailMass_cutoff_mono {K K' : ℕ} (h : K ≤ K') (l : List ℕ) :
     simp only [logTailMass, List.map_cons, List.sum_cons] at ih ⊢
     have hterm : (if K' < a then Real.log a else 0) ≤ (if K < a then Real.log a else 0) := by
       by_cases hK' : K' < a
-      · rw [if_pos hK', if_pos (lt_of_le_of_lt h hK')]
-      · rw [if_neg hK']
+      · rw [ite_eq_left hK', ite_eq_left (lt_of_le_of_lt h hK')]
+      · rw [ite_eq_right hK']
         by_cases hK : K < a
-        · rw [if_pos hK]
+        · rw [ite_eq_left hK]
           exact Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ a))
-        · rw [if_neg hK]
+        · rw [ite_eq_right hK]
     linarith
 
 /-- **Family log-tail payload, per stage**: the block appended at step `s` has

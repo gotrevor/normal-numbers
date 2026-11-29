@@ -226,7 +226,7 @@ theorem moebius_pmul_cmExt_mul_cmExt :
     have hsplit : cmExt U d * cmExt U (n / d) = cmExt U n := by
       rw [← cmExt_mul U hd0 hq0, Nat.mul_div_cancel' hdvd]
     rw [ArithmeticFunction.pmul_apply, ArithmeticFunction.natCoe_apply,
-      ArithmeticFunction.zeta_apply, if_neg hq0]
+      ArithmeticFunction.zeta_apply, ite_eq_right hq0]
     push_cast
     rw [mul_assoc, hsplit]
     ring

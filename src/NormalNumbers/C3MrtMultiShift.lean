@@ -97,7 +97,7 @@ theorem sum_pow_omega_multi_eq (z : ℕ → ℂ) :
               * (z K) ^ omegaNat (n + (K + 1)) := by
         refine Finset.sum_congr rfl fun n _ => ?_
         rw [Fin.prod_univ_castSucc]
-        simp only [Fin.coe_castSucc, Fin.val_last]
+        simp only [Fin.val_castSucc, Fin.val_last]
         ring_nf
       rw [hstep]
       rw [sum_pow_omega_offset_eq (z K) (fun n => F n * ∏ i : Fin K, (z i) ^ omegaNat (n + i + 1))
@@ -140,7 +140,7 @@ theorem sum_pow_omega_multi_eq (z : ℕ → ℂ) :
       have hprod : (∏ i : Fin (K + 1), sqfW (z i) ((Fin.snoc d' dK : Fin (K + 1) → ℕ) i))
           = (∏ i : Fin K, sqfW (z i) (d' i)) * sqfW (z K) dK := by
         rw [Fin.prod_univ_castSucc]
-        simp only [Fin.coe_castSucc, Fin.val_last, Fin.snoc_castSucc, Fin.snoc_last]
+        simp only [Fin.val_castSucc, Fin.val_last, Fin.snoc_castSucc, Fin.snoc_last]
       -- and so do the two filters
       have hfilter : (S.filter (fun n => dK ∣ n + (K + 1))).filter
             (fun n => ∀ i : Fin K, d' i ∣ n + i + 1)
@@ -150,7 +150,7 @@ theorem sum_pow_omega_multi_eq (z : ℕ → ℂ) :
         constructor
         · intro hh i
           rcases Fin.eq_castSucc_or_eq_last i with ⟨i', rfl⟩ | rfl
-          · rw [Fin.snoc_castSucc, Fin.coe_castSucc]
+          · rw [Fin.snoc_castSucc, Fin.val_castSucc]
             exact hh.2 i'
           · rw [Fin.snoc_last, Fin.val_last]
             exact hh.1
@@ -160,7 +160,7 @@ theorem sum_pow_omega_multi_eq (z : ℕ → ℂ) :
             rw [Fin.snoc_last, Fin.val_last] at h
             exact h
           · have h := hh i.castSucc
-            rw [Fin.snoc_castSucc, Fin.coe_castSucc] at h
+            rw [Fin.snoc_castSucc, Fin.val_castSucc] at h
             exact h
       rw [hprod, hfilter]
       have hsum : (∑ n ∈ S.filter (fun n => ∀ i : Fin (K + 1),
@@ -173,7 +173,7 @@ theorem sum_pow_omega_multi_eq (z : ℕ → ℂ) :
               ((n + i + 1) / (Fin.snoc d' dK : Fin (K + 1) → ℕ) i) := by
         refine Finset.sum_congr rfl fun n _ => ?_
         rw [Fin.prod_univ_castSucc]
-        simp only [Fin.coe_castSucc, Fin.val_last, Fin.snoc_castSucc, Fin.snoc_last]
+        simp only [Fin.val_castSucc, Fin.val_last, Fin.snoc_castSucc, Fin.snoc_last]
         ring
       rw [hsum]
       ring

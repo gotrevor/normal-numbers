@@ -99,14 +99,14 @@ theorem mem_Omega_coe_iff {x : ℝ} {k : ℕ} :
   constructor
   · intro h
     by_cases hne : (degAnSet x).Nonempty
-    · rw [if_pos hne] at h
+    · rw [ite_eq_left hne] at h
       have hk : sInf (degAnSet x) = k := by exact_mod_cast h
       exact ⟨hk ▸ Nat.sInf_mem hne, fun j hj => hk ▸ Nat.sInf_le hj⟩
-    · rw [if_neg hne] at h
+    · rw [ite_eq_right hne] at h
       exact absurd h (ENat.top_ne_natCast k)
   · rintro ⟨hk, hmin⟩
     have hne : (degAnSet x).Nonempty := ⟨k, hk⟩
-    rw [if_pos hne]
+    rw [ite_eq_left hne]
     exact_mod_cast le_antisymm (Nat.sInf_le hk) (le_csInf hne hmin)
 
 /-- The working criterion for `x ∈ Ω_k`: every `p` with `1 ≤ deg p < k` gives a normal `p(x)`,
@@ -1201,7 +1201,7 @@ theorem polyOfList_coeffs (p : ℤ[X]) :
 theorem exists_polyOfCode_eq (k : ℕ) (p : ℤ[X]) (h1 : 1 ≤ p.natDegree) (hk : p.natDegree < k) :
     ∃ i, polyOfCode k i = p := by
   refine ⟨Encodable.encode ((List.range (p.natDegree + 1)).map p.coeff), ?_⟩
-  simp only [polyOfCode, Encodable.encodek, polyOfList_coeffs, if_pos (And.intro h1 hk)]
+  simp only [polyOfCode, Encodable.encodek, polyOfList_coeffs, ite_eq_left (And.intro h1 hk)]
 
 theorem polyOfCode_ne_zero (k i : ℕ) : polyOfCode k i ≠ 0 := by
   unfold polyOfCode
@@ -1501,12 +1501,12 @@ theorem polyOfList_clist (k i : ℕ) (hk : 1 ≤ k) : polyOfList (clist k i) = p
   unfold clist polyOfCode
   rcases h : (Encodable.decode (α := List ℤ) i) with _ | l
   · simp only [Option.getD_none]
-    rw [if_neg]; · exact polyOfList_01
+    rw [ite_eq_right]; · exact polyOfList_01
     rw [okL_iff k hk]; simp [polyOfList]
   · simp only [Option.getD_some]
     by_cases hc : okL k l
-    · rw [if_pos hc, if_pos ((okL_iff k hk l).1 hc)]
-    · rw [if_neg hc, if_neg (fun h' => hc ((okL_iff k hk l).2 h')), polyOfList_01]
+    · rw [ite_eq_left hc, ite_eq_left ((okL_iff k hk l).1 hc)]
+    · rw [ite_eq_right hc, ite_eq_right (fun h' => hc ((okL_iff k hk l).2 h')), polyOfList_01]
 
 theorem hgt_polyOfList (l : List ℤ) :
     (hgt (polyOfList l) : ℝ) = ∑ j ∈ Finset.range l.length, |((l.getD j 0 : ℤ) : ℝ)| := by
@@ -1949,11 +1949,11 @@ theorem bakerBanajiAnalyticQuarterCantor_of_general (h : BakerBanajiAnalytic) :
             1 / 4 * cantorReal ω + (3 / 8 + if a = 1 then 1 / 8 else 0) := by
           by_cases h : a = 1 <;> simp [h, hc] <;> ring
         rw [he]
-      rw [Measure.finsetSum_apply, Fin.sum_univ_two, Measure.smul_apply, Measure.smul_apply,
+      rw [sum_apply, Fin.sum_univ_two, smul_apply, smul_apply,
         smul_eq_mul, smul_eq_mul, hm 0 false (by decide), hm 1 true (by decide),
         Measure.map_apply hmc hA]
       conv_lhs => rw [CantorSelfSimilar.coinMeasure_eq]
-      simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+      simp only [add_apply, smul_apply, smul_eq_mul]
       ring
   have h := hBB (coinMeasure.map cantorReal) inferInstance
     hss F U hU hsub hF hF''
@@ -1990,7 +1990,7 @@ theorem isSelfSimilarOnWindow_nu (m : ℕ) (hm : 1 ≤ m) :
       have : 1 / (m + 2 : ℝ) < 1 := by rw [div_lt_one hB]; linarith
       intro h; linarith
     intro h
-    rw [div_left_inj' hr] at h
+    rw [div_left_inj₀ hr] at h
     simp at h
     linarith
 

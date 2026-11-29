@@ -50,9 +50,9 @@ lemma iterate_swapState (k : ℕ) (N : RState D) :
     rw [Function.iterate_succ_apply', ih]
     have hc : ((k + 1 : ℕ) : ZMod 2) = (k : ZMod 2) + 1 := by push_cast; ring
     rcases h2 (k : ZMod 2) with h | h
-    · rw [h, if_pos rfl, hc, h, if_neg (by decide : ¬((0 : ZMod 2) + 1 = 0))]
-    · rw [h, if_neg (by decide : ¬((1 : ZMod 2) = 0)), swapState_swapState, hc, h,
-        if_pos (by decide : ((1 : ZMod 2) + 1 = 0))]
+    · rw [h, ite_eq_left rfl, hc, h, ite_eq_right (by decide : ¬((0 : ZMod 2) + 1 = 0))]
+    · rw [h, ite_eq_right (by decide : ¬((1 : ZMod 2) = 0)), swapState_swapState, hc, h,
+        ite_eq_left (by decide : ((1 : ZMod 2) + 1 = 0))]
 
 /-- The phase-corrected run, transported by the involution. -/
 lemma runState_lrDelta_swapState (hD : 0 < D) (N : RState D) (w : List ℕ) :
@@ -98,12 +98,12 @@ noncomputable def tPlus (t : RState D) : RPlus D :=
 lemma tPlus_val_of_pos {t : RState D} (h : t.val.det = (D : ℤ)) :
     (tPlus t).val = t.val := by
   show (if t.val.det = (D : ℤ) then t.val else Mat2.swapRows t.val) = t.val
-  rw [if_pos h]
+  rw [ite_eq_left h]
 
 lemma tPlus_val_of_neg {t : RState D} (h : ¬ t.val.det = (D : ℤ)) :
     (tPlus t).val = Mat2.swapRows t.val := by
   show (if t.val.det = (D : ℤ) then t.val else Mat2.swapRows t.val) = Mat2.swapRows t.val
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 /-- **The determinant pins the phase**: a state is occupied only at positions of one parity,
 and there it determines its phase-corrected representative. -/
@@ -116,22 +116,22 @@ lemma runState_lrDelta_eq_iff (hD : 0 < D) (M : RPlus D) (w : List ℕ) (t : RSt
   generalize hgen : runState (rplusDelta hD) M w = P
   have hPdet : P.val.det = (D : ℤ) := P.2.2
   by_cases hpar : ((w.length : ℕ) : ZMod 2) = 0
-  · rw [if_pos hpar]
+  · rw [ite_eq_left hpar]
     constructor
     · rintro rfl
       have hdet : (P.toRState).val.det = (D : ℤ) := hPdet
       refine ⟨Subtype.ext ?_, ?_⟩
       · rw [tPlus_val_of_pos hdet]; rfl
-      · rw [tPhase, if_pos hdet, hpar]
+      · rw [tPhase, ite_eq_left hdet, hpar]
     · rintro ⟨h1, h2⟩
       have hdet : t.val.det = (D : ℤ) := by
         by_contra h
-        rw [tPhase, if_neg h, hpar] at h2
+        rw [tPhase, ite_eq_right h, hpar] at h2
         exact hne01 h2
       have hval : (tPlus t).val = P.val := by rw [← h1]
       rw [tPlus_val_of_pos hdet] at hval
       exact Subtype.ext hval.symm
-  · rw [if_neg hpar]
+  · rw [ite_eq_right hpar]
     have hpar1 : ((w.length : ℕ) : ZMod 2) = 1 := by
       have h2 : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
       rcases h2 ((w.length : ℕ) : ZMod 2) with h | h
@@ -145,11 +145,11 @@ lemma runState_lrDelta_eq_iff (hD : 0 < D) (M : RPlus D) (w : List ℕ) (t : RSt
     · rintro rfl
       refine ⟨Subtype.ext ?_, ?_⟩
       · rw [tPlus_val_of_neg (by rw [hsw]; exact hswapdet), hsw, Mat2.swapRows_swapRows]
-      · rw [tPhase, if_neg (by rw [hsw]; exact hswapdet), hpar1]
+      · rw [tPhase, ite_eq_right (by rw [hsw]; exact hswapdet), hpar1]
     · rintro ⟨h1, h2⟩
       have hdet : ¬ t.val.det = (D : ℤ) := by
         intro h
-        rw [tPhase, if_pos h, hpar1] at h2
+        rw [tPhase, ite_eq_left h, hpar1] at h2
         exact hne01 h2.symm
       have hval : (tPlus t).val = P.val := by rw [← h1]
       rw [tPlus_val_of_neg hdet] at hval
@@ -223,7 +223,7 @@ theorem jointStateFreq_lrDelta (D : ℕ) [Fact (Nat.Prime D)] (hD : 0 < D) (s₀
     obtain ⟨L, hL⟩ := tendsto_jointCount_lrDelta D hD t hq hqpos
     exact ⟨L * (gaussMeasure (cfCylinder q)).toReal, fun y hy => hL s₀ y hy⟩
   have hval : rhoLR hD s₀ q t = hex.choose := by
-    rw [rhoLR, if_neg (by push_neg; exact ⟨hq, hqpos⟩), dif_pos hex]
+    rw [rhoLR, ite_eq_right (by push_neg; exact ⟨hq, hqpos⟩), dite_eq_left hex]
   rw [hval]
   exact hex.choose_spec x hx
 
@@ -233,7 +233,7 @@ theorem subWindow_rhoLR (D : ℕ) [Fact (Nat.Prime D)] (hD : 0 < D) (s₀ : RPlu
   classical
   intro w t
   by_cases hgen : w = [] ∨ ¬ (∀ a ∈ w, 1 ≤ a)
-  · have : rhoLR hD s₀ w t = 0 := by rw [rhoLR, if_pos hgen]
+  · have : rhoLR hD s₀ w t = 0 := by rw [rhoLR, ite_eq_left hgen]
     rw [this]
     exact ⟨le_rfl, ENNReal.toReal_nonneg⟩
   · push_neg at hgen

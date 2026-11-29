@@ -215,7 +215,7 @@ theorem exists_joint_progression
     intro j hjk hjr
     have h1 : p j 0 ≤ slotProd p j := by
       simp only [slotProd]
-      exact Finset.single_le_prod' (fun i hi => (hp j i hjk hjr (Finset.mem_range.mp hi)).pos)
+      exact Finset.single_le_prod (fun i hi => (hp j i hjk hjr (Finset.mem_range.mp hi)).pos)
         (Finset.mem_range.mpr (by omega))
     have := (hp j 0 hjk hjr (by omega)).two_le
     omega
@@ -242,18 +242,18 @@ theorem exists_joint_progression
     by_cases hjr : j = r
     · simp [hMdef, hjr]; positivity
     · have := hslot2 j hjk hjr
-      simp only [hMdef, if_neg hjr]
+      simp only [hMdef, ite_eq_right hjr]
       exact Nat.pow_pos (by omega)
   have hMcop : ∀ i j, i < k → j < k → i ≠ j → Nat.Coprime (M i) (M j) := by
     intro i j hik hjk hij
     by_cases hir : i = r
     · have hjr : j ≠ r := by omega
-      simp only [hMdef, if_pos hir, if_neg hjr, hir]
+      simp only [hMdef, ite_eq_left hir, ite_eq_right hjr, hir]
       exact Nat.Coprime.pow _ _ (hcop_q_slot j hjk hjr)
     · by_cases hjr : j = r
-      · simp only [hMdef, if_neg hir, if_pos hjr, hjr]
+      · simp only [hMdef, ite_eq_right hir, ite_eq_left hjr, hjr]
         exact Nat.Coprime.pow _ _ (hcop_q_slot i hik hir).symm
-      · simp only [hMdef, if_neg hir, if_neg hjr]
+      · simp only [hMdef, ite_eq_right hir, ite_eq_right hjr]
         exact Nat.Coprime.pow _ _ (hcop_slot i j hik hir hjk hjr hij)
   have hprodM : ∏ j ∈ range k, M j = jointA c a k r q p := by
     have hrmem : r ∈ range k := Finset.mem_range.mpr hrk

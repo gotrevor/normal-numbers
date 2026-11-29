@@ -198,17 +198,17 @@ lemma jointDev_eq_devFun (δ : S → ℕ → S) (d t : S) (q : List ℕ) (L : �
   rw [VandeheyCocycle.jointDev, devFun]
   by_cases hw : q = cfWindow y k q.length
   · have hwin : y ∈ winEvent q k := (mem_winEvent_iff hirr hy q k).mpr hw
-    rw [if_pos hw, Set.indicator_of_mem hwin]
+    rw [ite_eq_left hw, Set.indicator_of_mem hwin]
     by_cases hst : stateAt δ d y k = t
-    · rw [if_pos hst,
+    · rw [ite_eq_left hst,
         Set.indicator_of_mem ((mem_jointEvent_iff δ d t hirr hy q k).mpr ⟨hw, hst⟩)]
       ring
-    · rw [if_neg hst,
+    · rw [ite_eq_right hst,
         Set.indicator_of_notMem
           (fun hj => hst ((mem_jointEvent_iff δ d t hirr hy q k).mp hj).2)]
       ring
   · have hwin : y ∉ winEvent q k := fun hc => hw ((mem_winEvent_iff hirr hy q k).mp hc)
-    rw [if_neg hw, Set.indicator_of_notMem hwin,
+    rw [ite_eq_right hw, Set.indicator_of_notMem hwin,
       Set.indicator_of_notMem (fun hj => hwin (jointEvent_subset_winEvent δ d t q k hj))]
     ring
 
@@ -279,7 +279,7 @@ omit [Fintype S] [DecidableEq S] in
 /-- The window event *is* a countable union of same-length cylinders. -/
 lemma winEvent_ae_eq (q : List ℕ) (k : ℕ) :
     winEvent q k =ᵐ[gaussMeasure] familySetC (pastWin q k) := by
-  refine Filter.eventuallyEq_set.mpr ?_
+  refine Filter.eventuallyEqSet_iff.mpr ?_
   filter_upwards [ae_irrational, ae_mem_Ioo] with y hirr hy
   rw [mem_winEvent_iff hirr hy q k,
     mem_familySetC_iff_cfWord (pastWin_len (q := q) (k := k)) hy]
@@ -300,7 +300,7 @@ omit [Fintype S] [DecidableEq S] in
 /-- The joint event *is* a countable union of same-length cylinders. -/
 lemma jointEvent_ae_eq (δ : S → ℕ → S) (d t : S) (q : List ℕ) (k : ℕ) :
     jointEvent δ d t q k =ᵐ[gaussMeasure] familySetC (pastJoint δ d t q k) := by
-  refine Filter.eventuallyEq_set.mpr ?_
+  refine Filter.eventuallyEqSet_iff.mpr ?_
   filter_upwards [ae_irrational, ae_mem_Ioo] with y hirr hy
   rw [mem_jointEvent_iff δ d t hirr hy q k,
     mem_familySetC_iff_cfWord (pastJoint_len δ d t (q := q) (k := k)) hy]
@@ -328,7 +328,7 @@ omit [Fintype S] [DecidableEq S] in
 lemma winEvent_shift_ae_eq (q : List ℕ) (m n : ℕ) :
     (winEvent q (m + n) : Set ℝ)
       =ᵐ[gaussMeasure] ((gaussMap^[m]) ⁻¹' horizonSet (cfCylinder q) n : Set ℝ) := by
-  refine Filter.eventuallyEq_set.mpr ?_
+  refine Filter.eventuallyEqSet_iff.mpr ?_
   filter_upwards [ae_irrational, ae_mem_Ioo] with y hirr hy
   exact (mem_iterate_horizonSet_iff q hirr hy m n).symm
 
@@ -338,9 +338,9 @@ lemma inter_winEvent_ae_eq (q : List ℕ) {E : Set ℝ} {𝒱 : Set (List ℕ)} 
     (E ∩ winEvent q (m + n) : Set ℝ)
       =ᵐ[gaussMeasure]
         (familySetC 𝒱 ∩ (gaussMap^[m]) ⁻¹' horizonSet (cfCylinder q) n : Set ℝ) := by
-  refine Filter.eventuallyEq_set.mpr ?_
-  filter_upwards [Filter.eventuallyEq_set.mp hE,
-    Filter.eventuallyEq_set.mp (winEvent_shift_ae_eq q m n)] with y h1 h2
+  refine Filter.eventuallyEqSet_iff.mpr ?_
+  filter_upwards [Filter.eventuallyEqSet_iff.mp hE,
+    Filter.eventuallyEqSet_iff.mp (winEvent_shift_ae_eq q m n)] with y h1 h2
   rw [Set.mem_inter_iff, Set.mem_inter_iff, h1, h2]
 
 omit [Fintype S] [DecidableEq S] in
@@ -354,8 +354,8 @@ lemma inter_jointEvent_ae_eq (δ : S → ℕ → S) (d t : S) (q : List ℕ) {E 
     (E ∩ jointEvent δ d t q (m + n) : Set ℝ)
       =ᵐ[gaussMeasure] (⋃ v ∈ 𝒱, cfCylinder v ∩ (gaussMap^[m]) ⁻¹'
         stateHorizonSet δ (cfCylinder q) n (runState δ d v) t : Set ℝ) := by
-  refine Filter.eventuallyEq_set.mpr ?_
-  filter_upwards [ae_irrational, ae_mem_Ioo, Filter.eventuallyEq_set.mp hE] with y hirr hy hEy
+  refine Filter.eventuallyEqSet_iff.mpr ?_
+  filter_upwards [ae_irrational, ae_mem_Ioo, Filter.eventuallyEqSet_iff.mp hE] with y hirr hy hEy
   rw [Set.mem_inter_iff, hEy, mem_familySetC_iff_cfWord hlen hy,
     ← mem_iterate_stateHorizonSet_iff δ d t q hirr hy m n]
   constructor

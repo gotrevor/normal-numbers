@@ -125,7 +125,7 @@ theorem zcount_eq (m j : ℕ) :
       rw [Polynomial.coeff_X_pow]
       by_cases h : zsumW (wordOf 8 m k) = j
       · simp [h]
-      · rw [if_neg (fun hc => h hc.symm), if_neg h]
+      · rw [ite_eq_right (fun hc => h hc.symm), ite_eq_right h]
     rw [Finset.sum_congr rfl hterm, Finset.card_filter]
     push_cast
     rfl
@@ -190,12 +190,12 @@ theorem zdig_eq (d : ℕ) : zdig d = (if d < 2 then 0 else 1) + (if d < 6 then 0
   unfold zdig
   have h1 : (if 2 ≤ d then 1 else 0) = (if d < 2 then 0 else 1) := by
     by_cases h : 2 ≤ d
-    · rw [if_pos h, if_neg (by omega)]
-    · rw [if_neg h, if_pos (by omega)]
+    · rw [ite_eq_left h, ite_eq_right (by omega)]
+    · rw [ite_eq_right h, ite_eq_left (by omega)]
   have h2 : (if 6 ≤ d then 1 else 0) = (if d < 6 then 0 else 1) := by
     by_cases h : 6 ≤ d
-    · rw [if_pos h, if_neg (by omega)]
-    · rw [if_neg h, if_pos (by omega)]
+    · rw [ite_eq_left h, ite_eq_right (by omega)]
+    · rw [ite_eq_right h, ite_eq_left (by omega)]
   rw [h1, h2]
 
 
@@ -383,7 +383,7 @@ theorem coeff_Wgf (r L S j : ℕ) :
   rw [Polynomial.coeff_X_pow]
   by_cases h : winOnes sortedTable 2 L r (wordOf 8 S k) = j
   · simp [h]
-  · rw [if_neg (fun hc => h hc.symm), if_neg h]
+  · rw [ite_eq_right (fun hc => h hc.symm), ite_eq_right h]
 
 theorem blockFreq_sorted (S L j : ℕ) :
     blockFreq sortedTable 2 8 S L j

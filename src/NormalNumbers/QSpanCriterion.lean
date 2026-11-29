@@ -276,7 +276,7 @@ theorem flatten_cover {α γ : Type*} [Inhabited α] [Inhabited γ] (out : γ �
       · rw [Finset.sum_insert hnot, List.filter_cons_of_neg (by simpa using hc)]
         simp only [if_true]
         rw [Finset.sum_congr rfl fun p hp => by
-          rw [if_neg (fun h : p = p0 => hnot (h ▸ hp))]]
+          rw [ite_eq_right (fun h : p = p0 => hnot (h ▸ hp))]]
         omega
     · refine ⟨I, g, ?_, ?_⟩
       · intro p hp
@@ -493,7 +493,7 @@ theorem core_bound (b : ℕ) (hb : 2 ≤ b) (x y : ℝ) (a c : ℤ) (hz : IsNorm
   set Sh := ((cs.filter fun e => ¬ t₀ ≤ (out e).length).map fun e => (out e).length).sum
   set Lg := ∑ p ∈ I, (out (g p)).length
   have hSh : Sh ≤ cs.length * t₀ := by
-    have := List.sum_le_card_nsmul ((cs.filter fun e => ¬ t₀ ≤ (out e).length).map
+    have := List.sum_le_length_nsmul ((cs.filter fun e => ¬ t₀ ≤ (out e).length).map
       fun e => (out e).length) t₀ (by
         intro v hv
         obtain ⟨e, he, rfl⟩ := List.mem_map.mp hv
@@ -2065,14 +2065,14 @@ theorem pairs_prefix_le (n : ℕ) (w : List (Fin (10 * 10))) :
   let t : ℕ → Set (Fin 5 × Fin 5) := fun i => emb5 ⁻¹' {w.getD i 0}
   have hsub : {ω | pre (fun i => emb5 (ω i)) n = w} ⊆ Set.pi (Finset.range n : Set ℕ) t := by
     intro ω hω i hi
-    simp only [Set.mem_setOf_eq] at hω
+    simp only [Set.mem_ofPred_eq] at hω
     simp only [Finset.coe_range, Set.mem_Iio] at hi
     subst hω
     simp [t, pre, hi]
   refine (measure_mono hsub).trans ?_
   rw [pairs, Measure.infinitePi_pi (μ := fun _ : ℕ => (uniformPMF (Fin 5 × Fin 5)).toMeasure)
     (fun i _ => MeasurableSet.of_discrete)]
-  refine (Finset.prod_le_prod' (s := Finset.range n) (g := fun _ => (25 : ℝ≥0∞)⁻¹)
+  refine (Finset.prod_le_prod (s := Finset.range n) (g := fun _ => (25 : ℝ≥0∞)⁻¹)
     fun i _ => ?_).trans (by simp)
   by_cases h : ∃ p, emb5 p = w.getD i 0
   · obtain ⟨p, hp⟩ := h
@@ -2138,7 +2138,7 @@ theorem shortEv_le (T : FST (10 * 10)) (n : ℕ) :
     rintro ω ⟨π, hπ, hrun⟩
     simp only [Set.mem_iUnion, Finset.mem_filter, Finset.mem_range]
     refine ⟨π.length, ⟨by omega, hπ⟩, fun i => π.get i, ?_⟩
-    simp only [Set.mem_setOf_eq, List.ofFn_get]; exact hrun.symm
+    simp only [Set.mem_ofPred_eq, List.ofFn_get]; exact hrun.symm
   refine (measure_mono hsub).trans ((measure_biUnion_finset_le _ _).trans ?_)
   calc ∑ l ∈ (Finset.range n).filter (fun l => 5 * l < 3 * n), pairs 5 (⋃ v : Fin l → Fin (10 * 10),
         {ω | pre (fun i => emb5 (ω i)) n = T.run (List.ofFn v)})

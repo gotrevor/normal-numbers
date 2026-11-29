@@ -317,9 +317,9 @@ theorem isDeterministic_of_oneFreqZero {y : ℝ} (hy : ExplicitSquare.OneFreqZer
         countOccurrences [1] ((List.range N).map ω) := by
       rw [countOccurrences_eq]
       refine Finset.card_le_card_of_injOn id (fun i hi => ?_) (fun _ _ _ _ h => h)
-      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hi
+      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi
       have h2 : ω i < 2 := digitOf_lt 2 le_rfl _ i
-      simp only [id, Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq, List.length_singleton,
+      simp only [id, Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq, List.length_singleton,
         List.range'_one, List.map_cons, List.map_nil, List.cons.injEq, and_true]
       exact ⟨by omega, by omega, by omega⟩
     have hc : ((((Finset.range N).filter (· ∈ {i | ω i ≠ 0})).card : ℕ) : ℝ) ≤ δ * N :=
@@ -328,7 +328,7 @@ theorem isDeterministic_of_oneFreqZero {y : ℝ} (hy : ExplicitSquare.OneFreqZer
     · congr
     · nlinarith [mul_pos hε hNR]
   · intro i hi
-    simp only [Set.mem_setOf_eq, not_not] at hi
+    simp only [Set.mem_ofPred_eq, not_not] at hi
     simp only [Finset.mem_singleton, List.ofFn_succ, List.ofFn_zero, Fin.val_zero, add_zero]
     exact congrArg (· :: []) hi
   · simpa using Real.one_lt_rpow (by norm_num : (1 : ℝ) < 2) hε

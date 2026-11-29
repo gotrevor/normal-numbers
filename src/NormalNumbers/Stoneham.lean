@@ -272,9 +272,9 @@ theorem card_units_Ico (p q : ℕ) (hpq : p ≤ q) :
       have hmem : q ∉ (Finset.Ico p q).filter fun u => ¬ 3 ∣ u := by
         simp [Finset.mem_Ico]
       by_cases h3 : 3 ∣ q
-      · rw [if_neg (by simpa using h3), ih]
+      · rw [ite_eq_right (by simpa using h3), ih]
         omega
-      · rw [if_pos h3, Finset.card_insert_of_notMem hmem, ih]
+      · rw [ite_eq_left h3, Finset.card_insert_of_notMem hmem, ih]
         omega
 
 /-- Counting a predicate of the residue: `#{q < B·T : p (q % T)} = B · #{r < T : p r}`. -/
@@ -418,7 +418,7 @@ theorem segment_visit_upper (M : ℕ) (hM : 1 ≤ M) (u : ℕ)
         norm_num at this
   have hinj : Set.InjOn f ((Finset.range ord).filter p) := by
     intro r hr s hs hrs
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hr hs
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hr hs
     -- move to ZMod P
     have hz : ((u * 2 ^ r : ℕ) : ZMod (3 ^ M)) = ((u * 2 ^ s : ℕ) : ZMod (3 ^ M)) := by
       rw [ZMod.natCast_eq_natCast_iff]

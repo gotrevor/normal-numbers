@@ -41,7 +41,7 @@ theorem pow_card_le_prod_of_le {S : Finset ℕ} {m : ℕ} (hS : ∀ p ∈ S, m �
     m ^ S.card ≤ ∏ p ∈ S, p := by
   classical
   calc m ^ S.card = ∏ _p ∈ S, m := by rw [Finset.prod_const]
-    _ ≤ ∏ p ∈ S, p := Finset.prod_le_prod' hS
+    _ ≤ ∏ p ∈ S, p := Finset.prod_le_prod hS
 
 /-- **Cardinality bound.**  A set of integers `≥ m ≥ 2` whose product is `≤ N` has at most
 `log N / log m` elements. -/

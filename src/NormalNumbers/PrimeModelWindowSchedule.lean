@@ -64,7 +64,7 @@ theorem two_mul_chainCount_le (k : ℕ) (y : Fin k → ℕ)
 theorem chainCount_spec (k : ℕ) (y : Fin k → ℕ)
     (hmono : ∀ i j : Fin k, i ≤ j → y j ≤ y i) {q : ℕ} (hq : 2 * k ≤ q) (j : Fin k) :
     q ≤ y j ↔ (j : ℕ) < chainCount k y hmono q := by
-  rw [chainCount, if_pos hq]
+  rw [chainCount, ite_eq_left hq]
   exact (exists_dp_schedule k y hmono).choose_spec.2 q j
 
 /-- **G5b, Theorem A in schedule form.**  Both halves of the graded regrade are now discharged:

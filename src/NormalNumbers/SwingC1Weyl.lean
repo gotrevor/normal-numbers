@@ -153,9 +153,9 @@ theorem hWindowChar_of_equidistributed (b : ℕ) (hb : 2 ≤ b) (L : ℕ)
       have := hflM n
       omega
     rw [Finset.sum_eq_single u]
-    · rw [if_pos ((mem_Ico_div_iff M hMpos (orbitFract b n) u).mpr huw.symm), hval n, huw]
+    · rw [ite_eq_left ((mem_Ico_div_iff M hMpos (orbitFract b n) u).mpr huw.symm), hval n, huw]
     · intro v _ hvu
-      refine if_neg ?_
+      refine ite_eq_right ?_
       intro hcon
       have := (mem_Ico_div_iff M hMpos (orbitFract b n) v).mp hcon
       exact hvu (by omega)

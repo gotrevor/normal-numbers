@@ -86,7 +86,7 @@ theorem gaussMeasure_zFreeSet_succ_le (z : List ℕ) (hzpos : ∀ a ∈ z, 1 ≤
       = (cfCylinder z ∩ P) ∪ ((Set.Ioo (0 : ℝ) 1 \ cfCylinder z) ∩ P) := by
     have hzsub := cfCylinder_subset_Ioo z
     ext y
-    simp only [Set.mem_inter_iff, Set.mem_union, Set.mem_diff]
+    simp only [Set.mem_inter_iff, Set.mem_union, Set.mem_sdiff]
     constructor
     · rintro ⟨hy, hyP⟩
       by_cases h : y ∈ cfCylinder z

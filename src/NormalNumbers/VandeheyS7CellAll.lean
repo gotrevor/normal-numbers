@@ -35,9 +35,9 @@ lemma cellCounts_eq_zero_of_unused {net : StateNet Φ x η ρ M} {w : List ℕ} 
   classical
   constructor
   · unfold cellCount
-    exact Finset.sum_eq_zero fun m _ => if_neg (hun m)
+    exact Finset.sum_eq_zero fun m _ => ite_eq_right (hun m)
   · unfold cellHitCount
-    exact Finset.sum_eq_zero fun m _ => if_neg (hun m)
+    exact Finset.sum_eq_zero fun m _ => ite_eq_right (hun m)
 
 open Classical in
 /-- **S7-CA.**  The per-cell bound with an explicit constant, from `CellMemory` alone. -/

@@ -41,10 +41,10 @@ lemma card_filter_dvd_le (p a e R : ℕ) (hp : p.Prime) (hpa : ¬ p ∣ a) :
   classical
   refine le_trans (Finset.card_le_card_of_injOn (t := range (R / p + 1)) (fun i => i / p) ?_ ?_) ?_
   · intro i hi
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range, Finset.mem_coe] at hi ⊢
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range, Finset.mem_coe] at hi ⊢
     exact Nat.lt_succ_of_le (Nat.div_le_div_right hi.1.le)
   · intro i hi j hj hij
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hi hj
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hi hj
     -- `p ∣ a (i − j)` and `p ∤ a`, so `p ∣ i − j`; but `i, j` share a block, so `|i − j| < p`.
     have key : ∀ u v : ℕ, u / p = v / p → p ∣ a * u + e → p ∣ a * v + e → v ≤ u → u = v := by
       intro u v huv hu hv hvu
@@ -79,10 +79,10 @@ lemma card_filter_dvd_le_coprime (d a e R : ℕ) (hd : 0 < d) (hda : Nat.Coprime
   classical
   refine le_trans (Finset.card_le_card_of_injOn (t := range (R / d + 1)) (fun i => i / d) ?_ ?_) ?_
   · intro i hi
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range, Finset.mem_coe] at hi ⊢
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range, Finset.mem_coe] at hi ⊢
     exact Nat.lt_succ_of_le (Nat.div_le_div_right hi.1.le)
   · intro i hi j hj hij
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hi hj
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hi hj
     have key : ∀ u v : ℕ, u / d = v / d → d ∣ a * u + e → d ∣ a * v + e → v ≤ u → u = v := by
       intro u v huv hu hv hvu
       have hdvd : d ∣ a * (u - v) := by
@@ -144,7 +144,7 @@ lemma card_filter_dvd_ge (d a e R : ℕ) (hd : 0 < d) (hda : Nat.Coprime d a) :
       have h1 : d ∣ a * (s * d) := ⟨a * s, by ring⟩
       have heq : a * (r + s * d) + e = (a * r + e) + a * (s * d) := by ring
       rw [heq]; exact Nat.dvd_add hdvd h1
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range]
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range]
     exact ⟨hlt, hdd⟩
   · intro s _ s' _ hss
     dsimp only at hss
@@ -249,14 +249,14 @@ theorem sum_omegaNat_AP_le (a e R y : ℕ) (ha : a ≠ 0) (he : 0 < e) (hy : 2 �
     intro p hp
     rw [hPB, Nat.mem_primesBelow] at hp
     by_cases hpa : p ∣ a
-    · simp only [hpa, if_pos]
+    · simp only [hpa, ite_eq_left]
       have h := card_filter_dvd_le_card p a e R
       have : (#{i ∈ range R | p ∣ a * i + e} : ℝ) ≤ (R : ℝ) := by exact_mod_cast h
       have hp0 : (0 : ℝ) < (p : ℝ) := by
         have := hp.2.pos; exact_mod_cast this
       have : (0 : ℝ) ≤ (R : ℝ) * (p : ℝ)⁻¹ := by positivity
       linarith [show (#{i ∈ range R | p ∣ a * i + e} : ℝ) ≤ (R : ℝ) by exact_mod_cast h]
-    · simp only [hpa, if_neg, not_false_eq_true]
+    · simp only [hpa, ite_eq_right, not_false_eq_true]
       have h := card_filter_dvd_le p a e R hp.2 hpa
       have hcast : (#{i ∈ range R | p ∣ a * i + e} : ℝ) ≤ ((R / p : ℕ) : ℝ) + 1 := by
         exact_mod_cast h

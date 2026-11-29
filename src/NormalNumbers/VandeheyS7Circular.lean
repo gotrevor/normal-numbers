@@ -65,13 +65,13 @@ theorem abs_gap_witness (p : ℕ) :
       have h0 : (2 * k) % 2 = 0 := by omega
       have h1 : (2 * k + 1) % 2 = 1 := by omega
       constructor
-      · rw [if_pos h0, if_pos h0, if_neg (by omega : ¬ (2 * k + 1) % 2 = 0),
-          if_neg (by omega : ¬ (2 * k + 1) % 2 = 0)]
+      · rw [ite_eq_left h0, ite_eq_left h0, ite_eq_right (by omega : ¬ (2 * k + 1) % 2 = 0),
+          ite_eq_right (by omega : ¬ (2 * k + 1) % 2 = 0)]
         have := ih.1
         push_cast
         linarith [this]
-      · rw [if_pos h0, if_pos h0, if_neg (by omega : ¬ (2 * k + 1) % 2 = 0),
-          if_neg (by omega : ¬ (2 * k + 1) % 2 = 0)]
+      · rw [ite_eq_left h0, ite_eq_left h0, ite_eq_right (by omega : ¬ (2 * k + 1) % 2 = 0),
+          ite_eq_right (by omega : ¬ (2 * k + 1) % 2 = 0)]
         have := ih.2
         push_cast at this ⊢
         rw [show |(1:ℝ) - 0| = 1 from by norm_num, show |(0:ℝ) - 1| = 1 from by norm_num]

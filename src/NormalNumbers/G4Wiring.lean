@@ -105,7 +105,7 @@ lemma integrable_torusChar {r : ℕ} (q : Fin r → ℤ) : Integrable (torusChar
 lemma integral_fourier_eq_zero {n : ℤ} (hn : n ≠ 0) :
     ∫ x : UnitAddCircle, fourier n x = 0 := by
   have h := congrFun (fourierCoeff_fourier (T := 1) n) 0
-  rw [Pi.single_apply, if_neg (Ne.symm hn)] at h
+  rw [Pi.single_apply, ite_eq_right (Ne.symm hn)] at h
   unfold fourierCoeff at h
   simpa [fourier_zero, AddCircle.integral_haarAddCircle] using h
 

@@ -77,10 +77,10 @@ theorem subsetLambert_two_pow_eq {k : ℕ} (hk : 1 ≤ k) :
       rw [hinj he]; exact ⟨hq, hSq⟩
     · rintro ⟨hp, hSp⟩; exact ⟨p, hp, hSp, rfl⟩
   by_cases h : p.Prime ∧ S p
-  · rw [if_pos h, if_pos (hiff.2 h)]
+  · rw [ite_eq_left h, ite_eq_left (hiff.2 h)]
     push_cast
     rw [pow_mul]
-  · rw [if_neg h, if_neg (fun h' => h (hiff.1 h'))]
+  · rw [ite_eq_right h, ite_eq_right (fun h' => h (hiff.1 h'))]
 
 /-! ### Base change `4 → 2` -/
 
@@ -108,18 +108,18 @@ lemma ind_doubling {a c u : ℝ} (ha : 0 ≤ a) (hac : a ≤ c) (hc : c ≤ 1) (
   simp only [Set.mem_Ico]
   rcases lt_or_ge u (1 / 2) with hu | hu
   · have hf : Int.fract (2 * u) = 2 * u := Int.fract_eq_self.2 ⟨by linarith, by linarith⟩
-    rw [hf, if_neg (show ¬((1 + a) / 2 ≤ u ∧ u < (1 + c) / 2) by intro h; linarith [h.1])]
+    rw [hf, ite_eq_right (show ¬((1 + a) / 2 ≤ u ∧ u < (1 + c) / 2) by intro h; linarith [h.1])]
     by_cases h : a ≤ 2 * u ∧ 2 * u < c
-    · rw [if_pos h, if_pos ⟨by linarith [h.1], by linarith [h.2]⟩]
-    · rw [if_neg h, if_neg (fun h' => h ⟨by linarith [h'.1], by linarith [h'.2]⟩)]
+    · rw [ite_eq_left h, ite_eq_left ⟨by linarith [h.1], by linarith [h.2]⟩]
+    · rw [ite_eq_right h, ite_eq_right (fun h' => h ⟨by linarith [h'.1], by linarith [h'.2]⟩)]
   · have hf : Int.fract (2 * u) = 2 * u - 1 := by
       rw [show Int.fract (2 * u) = Int.fract ((2 * u - 1) + ((1 : ℤ) : ℝ)) by push_cast; ring_nf,
         Int.fract_add_intCast,
         Int.fract_eq_self.2 ⟨by linarith, by linarith⟩]
-    rw [hf, if_neg (show ¬(a / 2 ≤ u ∧ u < c / 2) by intro h; linarith [h.2])]
+    rw [hf, ite_eq_right (show ¬(a / 2 ≤ u ∧ u < c / 2) by intro h; linarith [h.2])]
     by_cases h : a ≤ 2 * u - 1 ∧ 2 * u - 1 < c
-    · rw [if_pos h, if_pos ⟨by linarith [h.1], by linarith [h.2]⟩]
-    · rw [if_neg h, if_neg (fun h' => h ⟨by linarith [h'.1], by linarith [h'.2]⟩)]
+    · rw [ite_eq_left h, ite_eq_left ⟨by linarith [h.1], by linarith [h.2]⟩]
+    · rw [ite_eq_right h, ite_eq_right (fun h' => h ⟨by linarith [h'.1], by linarith [h'.2]⟩)]
 
 lemma visitCount_two_even (x : ℝ) {a c : ℝ} (ha : 0 ≤ a) (hac : a ≤ c) (hc : c ≤ 1) (n : ℕ) :
     visitCount (orbit 2 x) a c (2 * n) = visitCount (orbit 4 x) a c n
@@ -210,7 +210,7 @@ theorem kMulPrimes_infinite {c C : ℝ} (hm : G4.MertensAP.MertensRate S c C) {k
     refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun _ _ _ => by positivity)
     intro p hp
     simp only [Finset.mem_filter] at hp
-    simp only [T, Set.Finite.mem_toFinset, Set.mem_setOf_eq]
+    simp only [T, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
     exact ⟨Nat.prime_of_mem_primesBelow hp.1, hp.2⟩
   obtain ⟨hc, hm⟩ := hm
   have hlim : Tendsto (fun N : ℕ => c * Real.log (Real.log N)) atTop atTop :=

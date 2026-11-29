@@ -73,7 +73,7 @@ theorem kataiPairGram_eq (b : ℕ) (hb : 2 ≤ b) (t : ℝ) (w N : ℕ) :
   refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
   by_cases hpq : p = q
   · simp [hpq]
-  · rw [if_neg hpq, if_neg hpq, csGram_kataiTrunc, twoPointTruncSum]
+  · rw [ite_eq_right hpq, ite_eq_right hpq, csGram_kataiTrunc, twoPointTruncSum]
     exact congrArg _ (Finset.sum_congr rfl fun m _ => heq p q m)
 
 /-- The open leaf, stated purely arithmetically: the truncated weighted two-point correlations

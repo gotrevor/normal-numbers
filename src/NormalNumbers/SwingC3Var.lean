@@ -105,8 +105,8 @@ theorem norm_sum_addChar_ap_le {Q j : ℕ} (hQ : 0 < Q) (hj0 : 0 < j) (hjQ : j <
       · intro h; exact (Nat.add_modEq_right).trans h
     simp only [hf]
     by_cases hc : n ≡ a [MOD m]
-    · rw [if_pos (this.2 hc), if_pos hc]
-    · rw [if_neg (fun hcc => hc (this.1 hcc)), if_neg hc]
+    · rw [ite_eq_left (this.2 hc), ite_eq_left hc]
+    · rw [ite_eq_right (fun hcc => hc (this.1 hcc)), ite_eq_right hc]
   have hsum : ∑ n ∈ (range N).filter (fun n => n ≡ a [MOD m]),
       ee (((j : ℝ) * n / Q : ℝ) : ℂ) = ∑ n ∈ range N, g n := by
     rw [Finset.sum_filter]

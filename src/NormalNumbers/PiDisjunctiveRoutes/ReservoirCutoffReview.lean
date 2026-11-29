@@ -50,7 +50,7 @@ def CutoffSixCubicLaw : Prop :=
 theorem exit_cube_24k_one (k : ℕ) [Fact (Nat.Prime (24*k+1))] :
     ((4 : ZMod (24*k+1)) * 16^(k+1))^3 = 64^3 := by
   have he := two_pow_half_eq (p := 24*k+1) (by omega)
-  rw [if_pos (by omega), show (24*k+1)/2 = 12*k by omega] at he
+  rw [ite_eq_left (by omega), show (24*k+1)/2 = 12*k by omega] at he
   have hnum : (4 : ZMod (24*k+1)) * 16^(k+1) = 64 * 2^(4*k) := by
     rw [pow_succ, show (16 : ZMod (24*k+1)) = 2^4 by norm_num, ← pow_mul]
     ring

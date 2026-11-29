@@ -59,8 +59,8 @@ theorem outCount_eq_blockCount (Φ : MapState) (x : ℝ) (w : List ℕ) (k : ℕ
   rw [outCount, blockCount_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases hm : gaussMap^[i] (Φ.mob x) ∈ cfCylinder w
-  · rw [if_pos hm, blockIndic_eq_one' hm]
-  · rw [if_neg hm, blockIndic_eq_zero' hm]
+  · rw [ite_eq_left hm, blockIndic_eq_one' hm]
+  · rw [ite_eq_right hm, blockIndic_eq_zero' hm]
 
 theorem outCount_mono (Φ : MapState) (x : ℝ) (w : List ℕ) : Monotone (outCount Φ x w) := by
   classical
@@ -68,8 +68,8 @@ theorem outCount_mono (Φ : MapState) (x : ℝ) (w : List ℕ) : Monotone (outCo
   rw [outCount, outCount]
   refine Finset.sum_le_sum_of_subset_of_nonneg (by exact fun i hi => Finset.mem_range.2 (lt_of_lt_of_le (Finset.mem_range.1 hi) hkl)) fun i _ _ => ?_
   by_cases hm : gaussMap^[i] (Φ.mob x) ∈ cfCylinder w
-  · rw [if_pos hm]; norm_num
-  · rw [if_neg hm]
+  · rw [ite_eq_left hm]; norm_num
+  · rw [ite_eq_right hm]
 
 /-! ## The image's digit-block frequency -/
 

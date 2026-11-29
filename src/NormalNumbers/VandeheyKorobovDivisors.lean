@@ -23,7 +23,7 @@ noncomputable section
 
 private def rpowAF (x : ℝ) : ArithmeticFunction ℝ where
   toFun n := if n = 0 then 0 else (n : ℝ) ^ x
-  map_zero' := if_pos rfl
+  map_zero' := ite_eq_left rfl
 
 private lemma rpowAF_apply {x : ℝ} {n : ℕ} (hn : n ≠ 0) :
     rpowAF x n = (n : ℝ) ^ x := by

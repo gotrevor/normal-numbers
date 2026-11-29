@@ -39,11 +39,11 @@ theorem finite_L1_of_lower_atoms {ι : Type*} [Fintype ι] [DecidableEq ι]
       (if i ∈ B then η * μ i + e i else μ i) := by
     intro i
     by_cases hi : i ∈ B
-    · rw [if_pos hi]
+    · rw [ite_eq_left hi]
       apply max_le
       · have := hlower i hi; nlinarith
       · exact add_nonneg (mul_nonneg hη (hμ0 i)) (he i hi)
-    · rw [if_neg hi]
+    · rw [ite_eq_right hi]
       exact max_le (sub_le_self _ (hν0 i)) (hμ0 i)
   have hsumμ : ∑ i ∈ B, μ i ≤ 1 := by
     rw [← hμ]

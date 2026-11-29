@@ -48,7 +48,7 @@ lemma padG_injective (G : Finset A) (m : ℕ) : Function.Injective (padG G m) :=
   intro v v' h
   funext α
   have := congrFun h (α : A)
-  rw [padG, padG, dif_pos α.2, dif_pos α.2] at this
+  rw [padG, padG, dite_eq_left α.2, dite_eq_left α.2] at this
   exact this
 
 /-- The coordinate split used for subadditivity: the restricted family (padded out) together
@@ -71,7 +71,7 @@ theorem H₂_restrictCoords_ge (G : Finset A) (m : ℕ) (L : FinLaw (A → Fin (
     funext α
     by_cases hα : α ∈ G
     · have hnone := congrFun (congrFun h none) α
-      simp only [splitG, padG, restrictCoords, dif_pos hα] at hnone
+      simp only [splitG, padG, restrictCoords, dite_eq_left hα] at hnone
       exact hnone
     · have hβ : α ∈ Gᶜ := Finset.mem_compl.2 hα
       have hsome := congrFun (congrFun h (some ⟨α, hβ⟩)) α

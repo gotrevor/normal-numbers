@@ -52,7 +52,7 @@ theorem card_badPairs_mul_le (b : ℕ) (t : ℝ) (η : ℝ) (w N : ℕ) (hη : 0
       η * (N : ℝ) ≤ (if pq.1 = pq.2 then 0 else ‖twoPointTruncSum b pq.1 pq.2 t N‖) := by
     intro pq hpq
     have h := (Finset.mem_filter.mp hpq).2
-    rw [if_neg h.1]
+    rw [ite_eq_right h.1]
     exact h.2
   calc ((badPairs b t η w N).card : ℝ) * (η * (N : ℝ))
       = ∑ _pq ∈ badPairs b t η w N, η * (N : ℝ) := by rw [Finset.sum_const]; ring

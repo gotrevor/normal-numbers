@@ -113,7 +113,7 @@ theorem nxt_far (c : ℕ) : nxt p e (far p c) =
     [far p (c % D p * p)] ++ (if c % D p = cm2 p e then [nm1 p] else [])
       ++ (if c % D p = c2 p e then [nm1' p] else []) := by
   have hlt : (far p c).1 < D p := Nat.mod_lt _ (D_pos p)
-  unfold nxt; rw [if_pos hlt]; rfl
+  unfold nxt; rw [ite_eq_left hlt]; rfl
 
 /-- The far cycle edge is always present. -/
 theorem far_mul_mem (c : ℕ) : far p (c * p) ∈ nxt p e (far p c) := by
@@ -122,7 +122,7 @@ theorem far_mul_mem (c : ℕ) : far p (c * p) ∈ nxt p e (far p c) := by
 /-- Junction 1 is available at `F_{c₋₂}`. -/
 theorem nm1_mem : nm1 p ∈ nxt p e (far p (cm2 p e)) := by
   have hc : cm2 p e < D p := Nat.mod_lt _ (D_pos p)
-  rw [nxt_far, Nat.mod_eq_of_lt hc, if_pos rfl]; simp
+  rw [nxt_far, Nat.mod_eq_of_lt hc, ite_eq_left rfl]; simp
 
 /-- Junction 2 is available at `F_{c₂}`. -/
 theorem nm1'_mem : nm1' p ∈ nxt p e (far p (c2 p e)) := by
@@ -482,18 +482,18 @@ theorem walkA_two : walkA p e 2 = n0 p := by simp [walkA]
 theorem walkA_far1 (i : ℕ) (h3 : 3 ≤ i) (hi : i < e + 3) :
     walkA p e i = far p ((D p - 1) * p ^ (i - 3)) := by
   unfold walkA
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos hi]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hi]
 theorem walkA_e3 : walkA p e (e + 3) = nm1' p := by
   unfold walkA
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos rfl]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
 theorem walkA_e4 : walkA p e (e + 4) = n0' p := by
   unfold walkA
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-    if_neg (by omega), if_pos rfl]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega), ite_eq_left rfl]
 theorem walkA_far2 (i : ℕ) (hi : e + 5 ≤ i) : walkA p e i = far p (p ^ (i - e - 4)) := by
   unfold walkA
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-    if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem far_pow_succ (j : ℕ) : far p (p ^ (j + 1)) = far p (p ^ j * p) := by rw [pow_succ]
 

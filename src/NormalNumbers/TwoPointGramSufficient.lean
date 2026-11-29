@@ -55,7 +55,7 @@ theorem twoPointGramSum_le_of_uniform (b : ℕ) (t : ℝ) (δ : ℝ) (w N : ℕ)
     refine Finset.sum_le_sum fun q hq => ?_
     by_cases hpq : p = q
     · simp [hpq]
-    · rw [if_neg hpq, if_neg hpq, mul_one_div]
+    · rw [ite_eq_right hpq, ite_eq_right hpq, mul_one_div]
       exact h p hp q hq hpq
   refine le_trans hstep ?_
   have hM := maxRecipSum_le_two_card w

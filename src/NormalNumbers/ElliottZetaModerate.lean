@@ -59,7 +59,7 @@ theorem exists_midband_bound (B : ℝ) :
     refine (Metric.isBounded_closedBall (x := (0 : ℂ)) (r := |B| + 4)).subset ?_
     intro s hs
     obtain ⟨h1, h2, -, h4⟩ := hs
-    simp only [Set.mem_setOf_eq] at h1 h2 h4
+    simp only [Set.mem_ofPred_eq] at h1 h2 h4
     have hB : B ≤ |B| := le_abs_self B
     have hre : |s.re| ≤ |B| := by rw [abs_le]; constructor <;> [linarith; linarith]
     have hnorm : ‖s‖ ≤ |s.re| + |s.im| := Complex.norm_le_abs_re_add_abs_im s
@@ -69,7 +69,7 @@ theorem exists_midband_bound (B : ℝ) :
   have hne1 : ∀ s ∈ S, s ≠ 1 := by
     intro s hs h
     obtain ⟨-, -, h3, -⟩ := hs
-    simp only [Set.mem_setOf_eq, h] at h3
+    simp only [Set.mem_ofPred_eq, h] at h3
     norm_num at h3
   have hcont : ContinuousOn (logDeriv riemannZeta) S := by
     intro s hs

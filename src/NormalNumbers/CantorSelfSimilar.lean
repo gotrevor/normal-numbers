@@ -88,7 +88,7 @@ theorem coinMeasure_eq :
   symm
   refine Measure.eq_infinitePi _ fun s t ht => ?_
   have hpi : MeasurableSet (Set.pi (↑s) t) := MeasurableSet.pi s.countable_toSet fun i _ => ht i
-  simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+  simp only [add_apply, smul_apply, smul_eq_mul]
   rw [Measure.map_apply (measurable_consB true) hpi, Measure.map_apply (measurable_consB false) hpi,
     preimage_consB_pi, preimage_consB_pi, prod_split]
   have hc : coinMeasure (Set.pi ↑(s.preimage Nat.succ (Nat.succ_injective.injOn))
@@ -123,12 +123,12 @@ theorem cantorReal_consB (c : Bool) (ω : ℕ → Bool) :
     intro i
     have hd : cantorDigits (consB c ω) (i + 3) = cantorDigits ω (i + 1) := by
       unfold cantorDigits
-      rw [if_neg (show i + 3 ≠ 0 by omega), if_neg (show i + 1 ≠ 0 by omega)]
+      rw [ite_eq_right (show i + 3 ≠ 0 by omega), ite_eq_right (show i + 1 ≠ 0 by omega)]
       have hpar : (i + 3) % 2 = (i + 1) % 2 := by omega
       rw [hpar]
       by_cases h : (i + 1) % 2 = 0
-      · rw [if_pos h, if_pos h, show (i + 3) / 2 - 1 = ((i + 1) / 2 - 1) + 1 by omega]; rfl
-      · rw [if_neg h, if_neg h]
+      · rw [ite_eq_left h, ite_eq_left h, show (i + 3) / 2 - 1 = ((i + 1) / 2 - 1) + 1 by omega]; rfl
+      · rw [ite_eq_right h, ite_eq_right h]
     rw [hd]; ring
   unfold cantorReal realOfDigits
   simp only [Nat.cast_ofNat]

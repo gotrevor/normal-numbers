@@ -150,9 +150,9 @@ theorem sum_junk_le' (c : ℕ → ℕ) {X P₀ b₀ ρ : ℕ} (hP₀ : 0 < P₀)
       rw [← Finset.sum_filter_add_sum_filter_not pb (fun p => p ∣ P₀)]
       congr 1
       · exact Finset.sum_congr rfl fun p hp => by
-          rw [if_pos (Finset.mem_filter.1 hp).2]; ring
+          rw [ite_eq_left (Finset.mem_filter.1 hp).2]; ring
       · exact Finset.sum_congr rfl fun p hp => by
-          rw [if_neg (Finset.mem_filter.1 hp).2]; ring
+          rw [ite_eq_right (Finset.mem_filter.1 hp).2]; ring
     rw [hsplit]
     refine add_le_add ?_ ?_
     · refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun p hp _ => ?_

@@ -100,7 +100,7 @@ theorem exists_deficit_law_pointwise_zero {m t : ℕ} (hm : 1 ≤ m) (ht : 0 < t
     rw [FinLaw.prob_singleton_map]
     refine Finset.sum_eq_zero fun z hz => ?_
     rw [Finset.mem_filter] at hz
-    rw [uniformOn_p, if_neg]
+    rw [uniformOn_p, ite_eq_right]
     intro hmem
     -- on the box, every leading bit is `0`, so the pattern is the all-zeros word
     have hzero : pvPat m 1 t blk b (fun _ => 0) z

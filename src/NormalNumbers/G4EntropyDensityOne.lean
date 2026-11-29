@@ -138,7 +138,7 @@ lemma graft_local {g : ℕ → ℕ} (hg : ∀ j, g j < 2) {x : ℝ}
     digitOf 2 (Int.fract x) j = digitOf 2 (Int.fract (graftReal S g x)) j := by
   rw [digitOf_graftReal hg hz]
   unfold graftDigits
-  rw [if_pos hj]
+  rw [ite_eq_left hj]
 
 end Graft
 
@@ -183,24 +183,24 @@ lemma allComp_le_two_mul_evenComp (L : ℕ) : allComp S L ≤ 2 * evenComp S L :
       rw [Finset.range_add_one, Finset.filter_insert]
       by_cases h : S L
       · simp [h]
-      · rw [if_pos h, Finset.card_insert_of_notMem (by simp)]
+      · rw [ite_eq_left h, Finset.card_insert_of_notMem (by simp)]
         simp [h]
     have hE : evenComp S (L + 1)
         = evenComp S L + (if ¬ S L ∧ Even (compIdx S L) then 1 else 0) := by
       unfold evenComp
       rw [Finset.range_add_one, Finset.filter_insert]
       by_cases h : ¬ S L ∧ Even (compIdx S L)
-      · rw [if_pos h, Finset.card_insert_of_notMem (by simp)]
+      · rw [ite_eq_left h, Finset.card_insert_of_notMem (by simp)]
         simp [h]
       · simp [h]
     by_cases hS : S L
-    · rw [hA, hE, if_neg (not_not_intro hS), if_neg (by tauto)]
+    · rw [hA, hE, ite_eq_right (not_not_intro hS), ite_eq_right (by tauto)]
       omega
     · rw [hidx] at hE
       by_cases hev : Even (allComp S L)
-      · rw [hA, hE, if_pos hS, if_pos ⟨hS, hev⟩]
+      · rw [hA, hE, ite_eq_left hS, ite_eq_left ⟨hS, hev⟩]
         omega
-      · rw [hA, hE, if_pos hS, if_neg (by tauto)]
+      · rw [hA, hE, ite_eq_left hS, ite_eq_right (by tauto)]
         have : allComp S L % 2 = 1 := Nat.not_even_iff.1 hev
         omega
 
@@ -322,11 +322,11 @@ theorem tendsto_density_compl_zero {P : ℝ → Prop}
   · have hz0 : ∀ M : ℕ, ∃ j, M ≤ j ∧ graftDigits S (fun _ => 0) x j = 0 := by
       intro M
       obtain ⟨j, hj, hs⟩ := hmiss M
-      exact ⟨j, hj, by unfold graftDigits; rw [if_neg hs]⟩
+      exact ⟨j, hj, by unfold graftDigits; rw [ite_eq_right hs]⟩
     have hz1 : ∀ M : ℕ, ∃ j, M ≤ j ∧ graftDigits S (pariFill S) x j = 0 := by
       intro M
       obtain ⟨j, hj, hs, he⟩ := exists_odd_compIdx hmiss M
-      exact ⟨j, hj, by unfold graftDigits pariFill; rw [if_neg hs, if_neg he]⟩
+      exact ⟨j, hj, by unfold graftDigits pariFill; rw [ite_eq_right hs, ite_eq_right he]⟩
     have hgz : ∀ j : ℕ, (fun _ : ℕ => 0) j < 2 := fun _ => by norm_num
     have hnorm : ∀ (g : ℕ → ℕ), (∀ j, g j < 2) →
         (∀ M : ℕ, ∃ j, M ≤ j ∧ graftDigits S g x j = 0) → IsNormal 2 (graftReal S g x) := by

@@ -140,9 +140,9 @@ theorem rect_sum_forced (ha : 2 ≤ a) (I : Finset ℕ) (v o : ℕ → ℕ) (hv 
     Finset.prod_congr rfl (fun i _ => rfac_sum a I v o hv i),
     ← Finset.prod_sdiff (spos_subset a ha), mul_comm]
   congr 1
-  · exact Finset.prod_congr rfl (fun i hi => by rw [if_pos hi])
+  · exact Finset.prod_congr rfl (fun i hi => by rw [ite_eq_left hi])
   · exact Finset.prod_congr rfl (fun i hi => by
-      rw [if_neg (Finset.mem_sdiff.mp hi).2])
+      rw [ite_eq_right (Finset.mem_sdiff.mp hi).2])
 
 theorem mem_spos {i : ℕ} : i ∈ spos a ↔ i = 0 ∨ i = 1 ∨ i = a ∨ i = a + 1 := by
   simp [spos]
@@ -162,23 +162,23 @@ theorem rect_pattern (ha : 2 ≤ a) (d : ℕ) (hP : rectP a d) {ε : ℕ} (h0 : 
     rcases hi with rfl | rfl | rfl | rfl
     · simpa [vv] using h0
     · simpa [vv, (by omega : ¬ (1 : ℕ) = 0)] using h1
-    · rw [vv, if_neg (by omega), if_neg (by omega), if_pos rfl, hA, h1]
-    · rw [vv, if_neg (by omega), if_neg (by omega), if_neg (by omega), hB, h0]
+    · rw [vv, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl, hA, h1]
+    · rw [vv, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), hB, h0]
   · intro i
     by_cases hi : i ∈ spos a
-    · rw [if_pos hi, rectG, if_pos ⟨hne, hA, hB⟩]
+    · rw [ite_eq_left hi, rectG, ite_eq_left ⟨hne, hA, hB⟩]
       rw [mem_spos] at hi
       rcases hi with rfl | rfl | rfl | rfl
-      · rw [if_neg (by omega), if_neg (by omega), ww, if_pos rfl, h0]
-      · rw [if_neg (by omega), if_neg (by omega), ww, if_neg (by omega), if_pos rfl, h1]
-      · rw [if_pos rfl, ww, if_neg (by omega), if_neg (by omega), if_pos rfl, hB, h0]
-      · rw [if_neg (by omega), if_pos rfl, ww, if_neg (by omega), if_neg (by omega),
-          if_neg (by omega), hA, h1]
-    · rw [if_neg hi, rectG, if_pos ⟨hne, hA, hB⟩]
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ww, ite_eq_left rfl, h0]
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ww, ite_eq_right (by omega), ite_eq_left rfl, h1]
+      · rw [ite_eq_left rfl, ww, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl, hB, h0]
+      · rw [ite_eq_right (by omega), ite_eq_left rfl, ww, ite_eq_right (by omega), ite_eq_right (by omega),
+          ite_eq_right (by omega), hA, h1]
+    · rw [ite_eq_right hi, rectG, ite_eq_left ⟨hne, hA, hB⟩]
       rw [mem_spos] at hi
       push_neg at hi
       obtain ⟨-, -, h3, h4⟩ := hi
-      rw [if_neg h3, if_neg h4]
+      rw [ite_eq_right h3, ite_eq_right h4]
 
 /-- Off `rectP`, no forced pattern can be matched. -/
 theorem rect_not_pattern (ha : 2 ≤ a) (d : ℕ) (hP : ¬ rectP a d) {ε : ℕ} (hε : ε < 2) :
@@ -191,10 +191,10 @@ theorem rect_not_pattern (ha : 2 ≤ a) (d : ℕ) (hP : ¬ rectP a d) {ε : ℕ}
     simpa [vv, (by omega : ¬ (1 : ℕ) = 0)] using hcon 1 (mem_spos a |>.mpr (Or.inr (Or.inl rfl)))
   have e2 : bitw (a + 2) d a = 1 - ε := by
     have := hcon a (mem_spos a |>.mpr (Or.inr (Or.inr (Or.inl rfl))))
-    rwa [vv, if_neg (by omega), if_neg (by omega), if_pos rfl] at this
+    rwa [vv, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl] at this
   have e3 : bitw (a + 2) d (a + 1) = ε := by
     have := hcon (a + 1) (mem_spos a |>.mpr (Or.inr (Or.inr (Or.inr rfl))))
-    rwa [vv, if_neg (by omega), if_neg (by omega), if_neg (by omega)] at this
+    rwa [vv, ite_eq_right (by omega), if_neg (by omega), ite_eq_right (by omega)] at this
   exact hP ⟨by omega, by omega, by omega⟩
 
 /-- A matched forced product collapses to the plain product with the output bits substituted on
@@ -206,9 +206,9 @@ theorem rfac_prod_matched (I : Finset ℕ) (v o : ℕ → ℕ) (d : ℕ)
           (if i ∈ I then (if i ∈ spos a then o i else bitw (a + 2) d i) else 0) := by
   refine Finset.prod_congr rfl (fun i _ => ?_)
   by_cases hs : i ∈ spos a
-  · rw [rfac, if_pos hs, if_pos (hm i hs)]
+  · rw [rfac, ite_eq_left hs, ite_eq_left (hm i hs)]
     by_cases hI : i ∈ I <;> simp [hI, hs]
-  · rw [rfac, if_neg hs]
+  · rw [rfac, ite_eq_right hs]
     by_cases hI : i ∈ I <;> simp [hI, hs]
 
 /-- An unmatched forced product vanishes. -/
@@ -217,7 +217,7 @@ theorem rfac_prod_unmatched (ha : 2 ≤ a) (I : Finset ℕ) (v o : ℕ → ℕ) 
     ∏ i ∈ range (a + 2), rfac a I v o i (bitw (a + 2) d i) = 0 := by
   obtain ⟨i, hi, hne⟩ := hm
   refine Finset.prod_eq_zero (spos_subset a ha hi) ?_
-  rw [rfac, if_pos hi, if_neg hne]
+  rw [rfac, ite_eq_left hi, ite_eq_right hne]
 
 /-- **The pointwise identity.**  The table's window monomial is the plain one plus the two
 forced corrections. -/
@@ -247,8 +247,8 @@ theorem rect_key (ha : 2 ≤ a) (I : Finset ℕ) (d : ℕ) :
       · rw [rfac_prod_matched a I _ _ d hmε]
         refine Finset.prod_congr rfl (fun i _ => ?_)
         by_cases hs : i ∈ spos a
-        · rw [if_pos hs, hmε i hs]
-        · rw [if_neg hs]
+        · rw [ite_eq_left hs, hmε i hs]
+        · rw [ite_eq_right hs]
     have hzero : ∀ ε : ℕ, ε < 2 → bitw (a + 2) d 0 ≠ ε →
         ∀ o : ℕ → ℕ, ∏ i ∈ range (a + 2), rfac a I (vv a ε) o i (bitw (a + 2) d i) = 0 := by
       intro ε hε hne o
@@ -261,7 +261,7 @@ theorem rect_key (ha : 2 ≤ a) (I : Finset ℕ) (d : ℕ) :
     · obtain ⟨e1, e2⟩ := hkey 1 (by rw [← h]; exact hm)
       rw [e1, e2, hzero 0 (by norm_num) (by omega) _, hzero 0 (by norm_num) (by omega) _]
       ring
-  · have hg : ∀ i, rectG a i d = bitw (a + 2) d i := fun i => by rw [rectG, if_neg hP]
+  · have hg : ∀ i, rectG a i d = bitw (a + 2) d i := fun i => by rw [rectG, ite_eq_right hP]
     have hz : ∀ ε : ℕ, ε < 2 → ∀ o : ℕ → ℕ,
         ∏ i ∈ range (a + 2), rfac a I (vv a ε) o i (bitw (a + 2) d i) = 0 := by
       intro ε hε o
@@ -326,24 +326,24 @@ theorem rect_segGf (ha : 2 ≤ a) (I : Finset ℕ) (hI : I ⊆ range (a + 2)) :
     rect_sum_forced a ha I _ _ (vv_lt_two a (by norm_num))]
   have hv00 : vv a 0 0 = 0 := by simp [vv]
   have hv01 : vv a 0 1 = 1 := by simp [vv]
-  have hv0a : vv a 0 a = 1 := by rw [vv, if_neg (by omega), if_neg (by omega), if_pos rfl]
+  have hv0a : vv a 0 a = 1 := by rw [vv, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
   have hv0b : vv a 0 (a + 1) = 0 := by
-    rw [vv, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [vv, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   have hw00 : ww a 0 0 = 0 := by simp [ww]
   have hw01 : ww a 0 1 = 1 := by simp [ww]
-  have hw0a : ww a 0 a = 0 := by rw [ww, if_neg (by omega), if_neg (by omega), if_pos rfl]
+  have hw0a : ww a 0 a = 0 := by rw [ww, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
   have hw0b : ww a 0 (a + 1) = 1 := by
-    rw [ww, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [ww, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   have hv10 : vv a 1 0 = 1 := by simp [vv]
   have hv11 : vv a 1 1 = 0 := by simp [vv]
-  have hv1a : vv a 1 a = 0 := by rw [vv, if_neg (by omega), if_neg (by omega), if_pos rfl]
+  have hv1a : vv a 1 a = 0 := by rw [vv, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
   have hv1b : vv a 1 (a + 1) = 1 := by
-    rw [vv, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [vv, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   have hw10 : ww a 1 0 = 1 := by simp [ww]
   have hw11 : ww a 1 1 = 0 := by simp [ww]
-  have hw1a : ww a 1 a = 1 := by rw [ww, if_neg (by omega), if_neg (by omega), if_pos rfl]
+  have hw1a : ww a 1 a = 1 := by rw [ww, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
   have hw1b : ww a 1 (a + 1) = 0 := by
-    rw [ww, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [ww, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   rw [prod_spos a ha, prod_spos a ha, prod_spos a ha, prod_spos a ha,
     hv00, hv01, hv0a, hv0b, hw00, hw01, hw0a, hw0b,
     hv10, hv11, hv1a, hv1b, hw10, hw11, hw1a, hw1b]
@@ -357,10 +357,10 @@ theorem rect_base_eq (I : Finset ℕ) (hI : I ⊆ range (a + 2)) :
   classical
   rw [← Finset.prod_sdiff hI]
   have h1 : ∏ i ∈ I, (if i ∈ I then (1 + X : ℝ[X]) else 2) = (1 + X) ^ I.card := by
-    rw [Finset.prod_congr rfl (fun i hi => if_pos hi), Finset.prod_const]
+    rw [Finset.prod_congr rfl (fun i hi => ite_eq_left hi), Finset.prod_const]
   have h2 : ∏ i ∈ (range (a + 2)) \ I, (if i ∈ I then (1 + X : ℝ[X]) else 2)
       = 2 ^ ((range (a + 2)) \ I).card := by
-    rw [Finset.prod_congr rfl (fun i hi => if_neg (Finset.mem_sdiff.mp hi).2), Finset.prod_const]
+    rw [Finset.prod_congr rfl (fun i hi => ite_eq_right (Finset.mem_sdiff.mp hi).2), Finset.prod_const]
   have hcard : ((range (a + 2)) \ I).card = (a + 2) - I.card := by
     rw [Finset.card_sdiff, Finset.card_range, Finset.inter_eq_left.mpr hI]
   have hle : I.card ≤ a + 2 := by
@@ -390,17 +390,17 @@ theorem rect_binomSeg (ha : 2 ≤ a) : BinomSeg (rectG a) (a + 2) (2 ^ (a + 2)) 
     · by_cases h1 : hi ≤ 1
       · have ha1 : ¬ (0 ≤ a ∧ a < hi) := by omega
         have ha2 : ¬ (0 ≤ a + 1 ∧ a + 1 < hi) := by omega
-        rw [if_neg ha1, if_neg ha2, sub_self, zero_mul]
+        rw [ite_eq_right ha1, ite_eq_right ha2, sub_self, zero_mul]
       · have hb1 : (0 ≤ 0 ∧ 0 < hi) := by omega
         have hb2 : (0 ≤ 1 ∧ (1 : ℕ) < hi) := by omega
-        rw [if_pos hb1, if_pos hb2, sub_self, mul_zero]
+        rw [ite_eq_left hb1, ite_eq_left hb2, sub_self, mul_zero]
     · by_cases h1 : lo ≤ a
       · have ha1 : (lo ≤ a ∧ a < a + 2) := by omega
         have ha2 : (lo ≤ a + 1 ∧ a + 1 < a + 2) := by omega
-        rw [if_pos ha1, if_pos ha2, sub_self, zero_mul]
+        rw [ite_eq_left ha1, ite_eq_left ha2, sub_self, zero_mul]
       · have hb1 : ¬ (lo ≤ 0 ∧ (0 : ℕ) < a + 2) := by omega
         have hb2 : ¬ (lo ≤ 1 ∧ (1 : ℕ) < a + 2) := by omega
-        rw [if_neg hb1, if_neg hb2, sub_self, mul_zero]
+        rw [ite_eq_right hb1, ite_eq_right hb2, sub_self, mul_zero]
   rw [rect_segGf a ha _ hI, hzero, mul_zero, add_zero, rect_base_eq a _ hI,
     Nat.card_Ico]
   norm_num
@@ -432,11 +432,11 @@ theorem rect_corr_eq_zero (ha : 2 ≤ a) (lo hi : ℕ) (hhi : hi ≤ a + 2)
       ((lo ≤ 0 ∧ 0 < hi) ↔ (lo ≤ 1 ∧ (1 : ℕ) < hi)) := by omega
   rcases key with k | k
   · by_cases hc : lo ≤ a ∧ a < hi
-    · rw [if_pos hc, if_pos (k.mp hc), sub_self, zero_mul]
-    · rw [if_neg hc, if_neg (fun h => hc (k.mpr h)), sub_self, zero_mul]
+    · rw [ite_eq_left hc, ite_eq_left (k.mp hc), sub_self, zero_mul]
+    · rw [ite_eq_right hc, ite_eq_right (fun h => hc (k.mpr h)), sub_self, zero_mul]
   · by_cases hc : lo ≤ 0 ∧ 0 < hi
-    · rw [if_pos hc, if_pos (k.mp hc), sub_self, mul_zero]
-    · rw [if_neg hc, if_neg (fun h => hc (k.mpr h)), sub_self, mul_zero]
+    · rw [ite_eq_left hc, ite_eq_left (k.mp hc), sub_self, mul_zero]
+    · rw [ite_eq_right hc, ite_eq_right (fun h => hc (k.mpr h)), sub_self, mul_zero]
 
 /-- **The rectangle sequence is abelian at every window length except `a`.** -/
 theorem rect_isAbelianAt_of_ne (ha : 2 ≤ a) (c : ℕ → ℕ) (hcB : ∀ m, c m < 2 ^ (a + 2))
@@ -529,12 +529,12 @@ theorem rect_defect_factor (ha : 2 ≤ a) :
   have hcf : (∏ i ∈ (range (a + 2)) \ spos a,
       (if i ∈ segSet (a + 2) a 1 0 then (1 + X : ℝ[X]) else 2)) = (1 + X) ^ (a - 2) := by
     rw [sdiff_spos a ha, hset,
-      Finset.prod_congr rfl (fun i hi => if_pos (by
+      Finset.prod_congr rfl (fun i hi => ite_eq_left (by
         rw [Finset.mem_Ico] at hi ⊢; omega)), Finset.prod_const, Nat.card_Ico]
   rw [rect_segOnes_gf a ha, hlen, hcf, hset]
   congr 2
-  rw [if_pos (by rw [Finset.mem_Ico]; omega), if_neg (by rw [Finset.mem_Ico]; omega),
-    if_neg (by rw [Finset.mem_Ico]; omega), if_pos (by rw [Finset.mem_Ico]; omega)]
+  rw [ite_eq_left (by rw [Finset.mem_Ico]; omega), ite_eq_right (by rw [Finset.mem_Ico]; omega),
+    ite_eq_right (by rw [Finset.mem_Ico]; omega), ite_eq_left (by rw [Finset.mem_Ico]; omega)]
   norm_num
 
 theorem rect_empty_factor (ha : 2 ≤ a) (b : ℕ) (hb : 1 ≤ b) :

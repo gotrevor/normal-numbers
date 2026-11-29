@@ -93,16 +93,16 @@ lemma sqfW_apply {z : ℂ} {n : ℕ} (hn : n ≠ 0) :
     sqfW z n = if Powerful n then (z - z ^ 2) ^ omegaNat n else 0 := by rw [sqfW]; simp [hn]
 
 @[simp] lemma sqfW_one {z : ℂ} : sqfW z 1 = 1 := by
-  rw [sqfW_apply one_ne_zero, if_pos powerful_one]
+  rw [sqfW_apply one_ne_zero, ite_eq_left powerful_one]
   simp [omegaNat]
 
 lemma sqfW_prime {z : ℂ} {p : ℕ} (hp : p.Prime) : sqfW z p = 0 := by
-  rw [sqfW_apply hp.pos.ne', if_neg (not_powerful_prime hp)]
+  rw [sqfW_apply hp.pos.ne', ite_eq_right (not_powerful_prime hp)]
 
 lemma sqfW_prime_pow {z : ℂ} {p k : ℕ} (hp : p.Prime) (hk : 2 ≤ k) :
     sqfW z (p ^ k) = z - z ^ 2 := by
   have hne : p ^ k ≠ 0 := pow_ne_zero _ hp.pos.ne'
-  rw [sqfW_apply hne, if_pos (powerful_prime_pow hp hk)]
+  rw [sqfW_apply hne, ite_eq_left (powerful_prime_pow hp hk)]
   have hom : omegaNat (p ^ k) = 1 := by
     rw [omegaNat, Nat.primeFactors_prime_pow (by omega) hp]
     simp
@@ -141,18 +141,18 @@ theorem zOm_mul_sqfW_prime_pow (z : ℂ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
     rw [hOm]
     by_cases hjk : j = k
     · subst hjk
-      rw [Nat.sub_self, pow_zero, sqfW_one, if_pos rfl]
+      rw [Nat.sub_self, pow_zero, sqfW_one, ite_eq_left rfl]
     · by_cases hjk1 : j = k - 1
       · have h1 : k - j = 1 := by omega
-        rw [h1, pow_one, sqfW_prime hp, mul_zero, if_neg hjk, if_pos hjk1]
+        rw [h1, pow_one, sqfW_prime hp, mul_zero, ite_eq_right hjk, ite_eq_left hjk1]
       · have h2 : 2 ≤ k - j := by omega
-        rw [sqfW_prime_pow hp h2, if_neg hjk, if_neg hjk1]
+        rw [sqfW_prime_pow hp h2, ite_eq_right hjk, ite_eq_right hjk1]
   rw [Finset.sum_congr rfl hterm, zom_apply hpk]
   match k, hp with
   | 0, _ => simp [omegaNat]
   | 1, _ =>
-      rw [Finset.sum_range_succ, Finset.sum_range_one, if_neg (by norm_num : (0 : ℕ) ≠ 1),
-        if_pos (by norm_num : (0 : ℕ) = 1 - 1), if_pos rfl, omegaNat_prime_pow hp le_rfl]
+      rw [Finset.sum_range_succ, Finset.sum_range_one, ite_eq_right (by norm_num : (0 : ℕ) ≠ 1),
+        ite_eq_left (by norm_num : (0 : ℕ) = 1 - 1), ite_eq_left rfl, omegaNat_prime_pow hp le_rfl]
       ring
   | (k + 2), _ =>
       have hk1 : k + 2 - 1 = k + 1 := by omega
@@ -162,9 +162,9 @@ theorem zOm_mul_sqfW_prime_pow (z : ℂ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
             = ∑ j ∈ range (k + 1), z ^ j * (z - z ^ 2) := by
         refine Finset.sum_congr rfl fun j hj => ?_
         rw [Finset.mem_range] at hj
-        rw [if_neg (by omega), if_neg (by omega)]
-      rw [hhead, if_neg (by omega : k + 1 ≠ k + 2), if_pos (by omega : k + 1 = k + 2 - 1),
-        if_pos rfl, omegaNat_prime_pow hp (by omega)]
+        rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+      rw [hhead, ite_eq_right (by omega : k + 1 ≠ k + 2), ite_eq_left (by omega : k + 1 = k + 2 - 1),
+        ite_eq_left rfl, omegaNat_prime_pow hp (by omega)]
       have : ∑ j ∈ range (k + 1), z ^ j * (z - z ^ 2)
           = (z - z ^ 2) * ∑ j ∈ range (k + 1), z ^ j := by
         rw [Finset.mul_sum]
@@ -227,13 +227,13 @@ theorem isMultiplicative_sqfW (z : ℂ) : (sqfW z).IsMultiplicative := by
   rw [sqfW_apply (by positivity), sqfW_apply hm, sqfW_apply hn]
   by_cases hP : Powerful (m * n)
   · obtain ⟨hPm, hPn⟩ := (powerful_mul_iff hco).1 hP
-    rw [if_pos hP, if_pos hPm, if_pos hPn, omegaNat_mul_of_coprime hm hn hco, pow_add]
-  · rw [if_neg hP]
+    rw [ite_eq_left hP, ite_eq_left hPm, ite_eq_left hPn, omegaNat_mul_of_coprime hm hn hco, pow_add]
+  · rw [ite_eq_right hP]
     by_cases hPm : Powerful m
     · by_cases hPn : Powerful n
       · exact absurd ((powerful_mul_iff hco).2 ⟨hPm, hPn⟩) hP
-      · rw [if_neg hPn, mul_zero]
-    · rw [if_neg hPm, zero_mul]
+      · rw [ite_eq_right hPn, mul_zero]
+    · rw [ite_eq_right hPm, zero_mul]
 
 /-- **The bridge, as an identity of arithmetic functions.** -/
 theorem zOm_mul_sqfW (z : ℂ) : zOm z * sqfW z = zom z :=

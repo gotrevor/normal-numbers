@@ -144,7 +144,7 @@ theorem gridFrameWA_propC (W : TWeight) (a : ℕ → ℕ) (bb : ℕ) (hbb : 2 �
     hsP' hR1 hR ρ hk hθ0 (fun p hp _ => hsep q' hq'0 hq'D p hp) hM hlam' hlam
   -- every prime of `sm` is good and active, so the per-prime seed is the constant `θ₀`
   have hif : ∀ p ∈ sm, 4 * (if GoodPrime ρ p ∧ 1 ≤ a p then θ₀ else 0) / (p : ℝ)
-      = 4 * θ₀ / (p : ℝ) := fun p hp => by rw [if_pos ⟨hgood p hp, hact p hp⟩]
+      = 4 * θ₀ / (p : ℝ) := fun p hp => by rw [ite_eq_left ⟨hgood p hp, hact p hp⟩]
   rw [Finset.sum_congr rfl hif] at key
   have hsame : sampleAvg (gridFrameWA W a bb hbb G X hne sm γ hη hε D).P
       (gridFrameWA W a bb hbb G X hne sm γ hη hε D).S (torusChar q)

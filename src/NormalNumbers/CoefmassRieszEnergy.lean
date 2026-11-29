@@ -362,10 +362,10 @@ lemma sum_localCenteredCorr_eq_zero_of_mem_ne (T U : Finset ℕ) (J : ℕ)
   classical
   by_cases hpT : p ∈ T <;> by_cases hpU : p ∈ U
   · exact (hne (propext ⟨fun _ ↦ hpU, fun _ ↦ hpT⟩)).elim
-  · simp only [localCenteredCorr, localCenteredFactor, if_pos hpT, if_neg hpU]
+  · simp only [localCenteredCorr, localCenteredFactor, ite_eq_left hpT, ite_eq_right hpU]
     rw [← Finset.sum_mul, sum_centered_psiP J y h p hp]
     simp
-  · simp only [localCenteredCorr, localCenteredFactor, if_neg hpT, if_pos hpU]
+  · simp only [localCenteredCorr, localCenteredFactor, ite_eq_right hpT, ite_eq_left hpU]
     rw [← Finset.mul_sum, ← map_sum, sum_centered_psiP J y h p hp]
     simp
   · exact (hne (propext ⟨fun hmem ↦ (hpT hmem).elim,
@@ -379,9 +379,9 @@ lemma sum_localCenteredCorr_self (T : Finset ℕ) (J : ℕ) (y : Fin J → ℕ)
         ((if p ∈ T then 1 - ‖muP J y h p‖ ^ 2 else ‖muP J y h p‖ ^ 2 : ℝ) : ℂ) := by
   classical
   by_cases hpT : p ∈ T
-  · simp only [localCenteredCorr, localCenteredFactor, if_pos hpT]
+  · simp only [localCenteredCorr, localCenteredFactor, ite_eq_left hpT]
     exact sum_centered_mul_conj J y h p hp
-  · simp only [localCenteredCorr, localCenteredFactor, if_neg hpT]
+  · simp only [localCenteredCorr, localCenteredFactor, ite_eq_right hpT]
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Complex.mul_conj']
     push_cast
     ring

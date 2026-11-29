@@ -27,11 +27,11 @@ theorem binInd_mul (I : Finset ℕ) (hI : ∀ p ∈ I, p.Prime) (m n : ℕ) :
   unfold binInd
   by_cases hm : ∃ p ∈ I, p ∣ m
   · obtain ⟨p, hp, hpm⟩ := hm
-    rw [if_pos ⟨p, hp, hpm.mul_right n⟩, if_pos ⟨p, hp, hpm⟩, zero_mul]
+    rw [ite_eq_left ⟨p, hp, hpm.mul_right n⟩, ite_eq_left ⟨p, hp, hpm⟩, zero_mul]
   · by_cases hn : ∃ p ∈ I, p ∣ n
     · obtain ⟨p, hp, hpn⟩ := hn
-      rw [if_pos ⟨p, hp, hpn.mul_left m⟩, if_neg hm, if_pos ⟨p, hp, hpn⟩, mul_zero]
-    · rw [if_neg, if_neg hm, if_neg hn, one_mul]
+      rw [ite_eq_left ⟨p, hp, hpn.mul_left m⟩, ite_eq_right hm, ite_eq_left ⟨p, hp, hpn⟩, mul_zero]
+    · rw [ite_eq_right, ite_eq_right hm, ite_eq_right hn, one_mul]
       rintro ⟨p, hp, hpmn⟩
       rcases (Nat.Prime.dvd_mul (hI p hp)).1 hpmn with h | h
       · exact hm ⟨p, hp, h⟩
@@ -41,7 +41,7 @@ theorem binInd_isCoprimeMultiplicative (I : Finset ℕ) (hI : ∀ p ∈ I, p.Pri
     CastingOut.IsCoprimeMultiplicativeNat (binInd I) := by
   refine ⟨?_, fun m n _ _ _ => binInd_mul I hI m n⟩
   unfold binInd
-  rw [if_neg]
+  rw [ite_eq_right]
   rintro ⟨p, hp, h1⟩
   exact (hI p hp).one_lt.ne' (Nat.dvd_one.1 h1)
 
@@ -91,10 +91,10 @@ theorem one_sub_binInd_re (I : Finset ℕ) (m : ℕ) :
   unfold binInd binCount
   by_cases h : ∃ p ∈ I, p ∣ m
   · obtain ⟨p, hp, hpm⟩ := h
-    rw [if_pos ⟨p, hp, hpm⟩, if_neg]
+    rw [ite_eq_left ⟨p, hp, hpm⟩, ite_eq_right]
     · simp
     · rw [card_eq_zero, filter_eq_empty_iff]; exact fun hh => hh hp hpm
-  · rw [if_neg h, if_pos]
+  · rw [ite_eq_right h, ite_eq_left]
     · simp
     · rw [card_eq_zero, filter_eq_empty_iff]; exact fun p hp hpm => h ⟨p, hp, hpm⟩
 

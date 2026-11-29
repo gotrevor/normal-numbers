@@ -69,10 +69,10 @@ theorem bld_stable : ∀ n i, i ≤ n → (bld arm n).1 i = bQ arm i ∧ (bld ar
         exact ⟨rfl, rfl⟩
       · have h2 : (bld arm (n + 1)).1 i = (bld arm n).1 i := by
           show (if i ≤ n then (bld arm n).1 i else _) = _
-          rw [if_pos h1]
+          rw [ite_eq_left h1]
         have h3 : (bld arm (n + 1)).2 i = (bld arm n).2 i := by
           show (if i ≤ n then (bld arm n).2 i else _) = _
-          rw [if_pos h1]
+          rw [ite_eq_left h1]
         rw [h2, h3]
         exact ih i h1
 
@@ -82,7 +82,7 @@ theorem bOff_zero : bOff arm 0 = 2 * (arm 0 + 64) := rfl
 
 theorem bQ_succ (n : ℕ) : bQ arm (n + 1) = 2 * bQ arm n * (arm (n + 1) + 2) := by
   show (if n + 1 ≤ n then _ else 2 * (bld arm n).1 n * (arm (n + 1) + 2)) = _
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   rfl
 
 theorem bQ_pos (n : ℕ) : 0 < bQ arm n := by
@@ -236,7 +236,7 @@ theorem bOff_succ_spec (n : ℕ) : ∃ o, o < bQ arm n ∧ GoodOff arm (bQ arm) 
   show (if n + 1 ≤ n then (bld arm n).2 (n + 1)
     else (if h : ∃ o, o < (bld arm n).1 n ∧ GoodOff arm (bld arm n).1 (bld arm n).2 n o
       then h.choose else 0) + (bld arm n).1 n * (arm (n + 1) + 2)) = _
-  rw [if_neg (by omega), dif_pos hcond]
+  rw [ite_eq_right (by omega), dite_eq_left hcond]
   rfl
 
 /-! ## The layer system -/

@@ -56,7 +56,7 @@ theorem bonfIndic_le_bonfPartial (b : ℕ) {r : ℕ} (hr : Even r) :
   cases b with
   | zero => simp [bonfIndic]
   | succ b =>
-      rw [bonfPartial_succ, hr.neg_one_pow, one_mul, bonfIndic, if_neg (by omega)]
+      rw [bonfPartial_succ, hr.neg_one_pow, one_mul, bonfIndic, ite_eq_right (by omega)]
       positivity
 
 /-- `0 ≤ I`. -/
@@ -69,7 +69,7 @@ theorem bonfPartial_sub_le (b : ℕ) {r : ℕ} (hr : Even r) :
   cases b with
   | zero => simp [bonfIndic, Nat.choose_eq_zero_of_lt (Nat.succ_pos r)]
   | succ b =>
-      rw [bonfPartial_succ, hr.neg_one_pow, one_mul, bonfIndic, if_neg (by omega)]
+      rw [bonfPartial_succ, hr.neg_one_pow, one_mul, bonfIndic, ite_eq_right (by omega)]
       have hp : ((b + 1).choose (r + 1) : ℤ) = (b.choose r : ℤ) + (b.choose (r + 1) : ℤ) := by
         rw [Nat.choose_succ_succ]; push_cast; ring
       rw [hp]
@@ -163,12 +163,12 @@ theorem sum_powersetCard_prod (x : α → ℤ) (hx : ∀ p, x p = 0 ∨ x p = 1)
     intro E hE
     rw [Finset.mem_powersetCard] at hE
     by_cases hsub : E ⊆ S
-    · rw [if_pos hsub]
+    · rw [ite_eq_left hsub]
       refine Finset.prod_eq_one fun p hp => ?_
       have := hsub hp
       rw [hS, Finset.mem_filter] at this
       exact this.2
-    · rw [if_neg hsub]
+    · rw [ite_eq_right hsub]
       obtain ⟨p, hpE, hpS⟩ := Finset.not_subset.1 hsub
       refine Finset.prod_eq_zero hpE ?_
       rcases hx p with h | h

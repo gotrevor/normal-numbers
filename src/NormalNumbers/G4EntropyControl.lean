@@ -110,7 +110,7 @@ lemma prob_highHalf_uniformOn_lowHalf {m : ℕ} (hm : 1 ≤ m) :
     (uniformOn (lowHalf m) (lowHalf_nonempty hm)).prob (highHalf m) = 0 := by
   classical
   refine Finset.sum_eq_zero fun z hz => ?_
-  rw [uniformOn_p, if_neg]
+  rw [uniformOn_p, ite_eq_right]
   intro hlow
   rw [highHalf, Finset.mem_filter] at hz
   rw [lowHalf, Finset.mem_filter] at hlow

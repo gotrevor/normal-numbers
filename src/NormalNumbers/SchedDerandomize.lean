@@ -90,12 +90,12 @@ theorem abs_Vtrue_sub_Vc_le {N : ℕ} (hΨ : ∀ b m p, Ψ b m p = ⌊A p * (b :
           dA Ψ b k ℓ p = v := by rw [hiff, hd]
       have ht0 : (0 : ℝ) ≤ t (ℓ + k) := by positivity
       by_cases hQ : dA Ψ b k ℓ p = v
-      · rw [if_pos (hPQ.2 hQ), if_pos hQ]; simpa using ht0
-      · rw [if_neg (fun h => hQ (hPQ.1 h)), if_neg hQ]; simpa using ht0
+      · rw [ite_eq_left (hPQ.2 hQ), ite_eq_left hQ]; simpa using ht0
+      · rw [ite_eq_right (fun h => hQ (hPQ.1 h)), ite_eq_right hQ]; simpa using ht0
     · have htop := top_of_floor_ne b hb ha hax (k + ℓ) n ?_ hfl
       · have : t (ℓ + k) = 1 := by
           simp only [ht, dA, hΨ, show ℓ + k + n = k + ℓ + n by ring]
-          rw [if_pos htop]
+          rw [ite_eq_left htop]
         rw [this]
         split_ifs <;> norm_num
       · have hbn : (0 : ℝ) < (b : ℝ) ^ n := by positivity
@@ -134,8 +134,8 @@ theorem Tc_le {N : ℕ} (hΨ : ∀ b m p, Ψ b m p = ⌊A p * (b : ℝ) ^ m⌋�
   have hj' := Finset.mem_range.1 hj
   by_cases h1 : dA Ψ b j n p = b ^ n - 1
   swap
-  · rw [if_neg h1]; split_ifs <;> norm_num
-  rw [if_pos h1]
+  · rw [ite_eq_right h1]; split_ifs <;> norm_num
+  rw [ite_eq_left h1]
   have hη' : (x - A p) * (b : ℝ) ^ j ≤ 1 / (b : ℝ) ^ n := by
     have hbn : (0 : ℝ) < (b : ℝ) ^ n := by positivity
     have hpow : (b : ℝ) ^ j * (b : ℝ) ^ n ≤ (b : ℝ) ^ (N + 2 * n) := by
@@ -148,8 +148,8 @@ theorem Tc_le {N : ℕ} (hΨ : ∀ b m p, Ψ b m p = ⌊A p * (b : ℝ) ^ m⌋�
   have htop : ⌊A p * (b : ℝ) ^ (j + n)⌋₊ % b ^ n = b ^ n - 1 := by
     rw [dA, hΨ] at h1; exact h1
   rcases orbit_mem_of_top b hb ha hax j n hη' htop with h | h
-  · rw [if_pos h]; split_ifs <;> norm_num
-  · rw [if_pos h]; split_ifs <;> norm_num
+  · rw [ite_eq_left h]; split_ifs <;> norm_num
+  · rw [ite_eq_left h]; split_ifs <;> norm_num
 
 end Count
 
@@ -366,7 +366,7 @@ theorem tail_prob_w (hG : Measurable G) {κ Wv : ℝ} (hκ : 0 ≤ κ) (hW : 0 �
       {ω | 2 * ρ + ρ <
         |(visitCount (orbit 2 (G ω)) a c (N + n) : ℝ) / ((N + n : ℕ) : ℝ) - (c - a)|} := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω ⊢
+    simp only [Set.mem_ofPred_eq] at hω ⊢
     set V := (visitCount (orbit 2 (G ω)) a c (N + n) : ℝ)
     have hNn : (0 : ℝ) < ((N + n : ℕ) : ℝ) := by positivity
     have hle : ((N + n : ℕ) : ℝ) ≤ 2 * (N : ℝ) := by
@@ -401,7 +401,7 @@ theorem levelBad_pos_cases {n N : ℕ} {p : List Bool} (h : 0 < levelBad Ψ n N 
   by_cases ht : failsTop Ψ 2 n N p
   · exact Or.inl ht
   · right
-    rw [if_neg ht, zero_add, list_sum_range_map] at h
+    rw [ite_eq_right ht, zero_add, list_sum_range_map] at h
     obtain ⟨ℓ, hℓ, hpos⟩ := exists_pos_of_sum_pos h
     split_ifs at hpos with hc
     · rw [list_sum_range_map] at hpos
@@ -415,13 +415,13 @@ theorem pass_of_levelBad_zero {n N : ℕ} {p : List Bool} (h : levelBad Ψ n N p
     ¬ failsTop Ψ 2 n N p ∧ ∀ ℓ, 1 ≤ ℓ → 2 ^ ℓ ≤ n → ∀ v, v < 2 ^ ℓ → ¬ fails Ψ 2 n N ℓ v p := by
   rw [levelBad, Nat.add_eq_zero_iff] at h
   obtain ⟨h1, h2⟩ := h
-  refine ⟨fun ht => by rw [if_pos ht] at h1; exact one_ne_zero h1, fun ℓ hℓ hℓn v hv hf => ?_⟩
+  refine ⟨fun ht => by rw [ite_eq_left ht] at h1; exact one_ne_zero h1, fun ℓ hℓ hℓn v hv hf => ?_⟩
   rw [list_sum_range_map, Finset.sum_eq_zero_iff] at h2
   have hℓle : ℓ ≤ n := (Nat.lt_two_pow_self).le.trans hℓn
   have h3 := h2 ℓ (Finset.mem_range.2 (by omega))
-  rw [if_pos ⟨hℓ, hℓn⟩, list_sum_range_map, Finset.sum_eq_zero_iff] at h3
+  rw [ite_eq_left ⟨hℓ, hℓn⟩, list_sum_range_map, Finset.sum_eq_zero_iff] at h3
   have h4 := h3 v (Finset.mem_range.2 hv)
-  rw [if_pos hf] at h4
+  rw [ite_eq_left hf] at h4
   exact one_ne_zero h4
 
 end Level
@@ -672,7 +672,7 @@ theorem exists_computable_normal_sched (Ψ : ℕ → ℕ → List Bool → ℕ)
     have hsub : {ω | bad j (pre ω (d j)) = true} ⊆
         {ω | 0 < levelBad Ψ (nr J) (Ns J) (pre ω (D1 J))} ∪ {ω | bad' J (pre ω (d' J)) = true} := by
       intro ω hω
-      simp only [Set.mem_setOf_eq, hbaddef, Bool.or_eq_true, decide_eq_true_eq] at hω
+      simp only [Set.mem_ofPred_eq, hbaddef, Bool.or_eq_true, decide_eq_true_eq] at hω
       rw [pre_take' ω (le_max_left _ _), pre_take' ω (le_max_right _ _)] at hω
       exact hω
     refine (measureReal_mono hsub (measure_ne_top _ _)).trans

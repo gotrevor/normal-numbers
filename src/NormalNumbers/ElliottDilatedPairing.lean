@@ -192,15 +192,15 @@ theorem sum_dilatedBlockPairing_mul_phase {H T α D : ℕ} [NeZero T] [NeZero α
     · have hmem : (⟨m.1 + σ, hm⟩ : Fin H) ∈ (Finset.univ : Finset (Fin H)) := Finset.mem_univ _
       rw [Finset.sum_eq_single_of_mem _ hmem]
       · have hrfl : m.1 + σ = (⟨m.1 + σ, hm⟩ : Fin H).1 := rfl
-        rw [dilatedPairShiftEdge, if_pos hdvd, dif_pos hm, if_pos hrfl, if_pos hdvd]
+        rw [dilatedPairShiftEdge, ite_eq_left hdvd, dite_eq_left hm, ite_eq_left hrfl, ite_eq_left hdvd]
         ring
       · intro k _ hk
         have hne : ¬ (m.1 + σ = k.1) := fun hEq ↦ hk (Fin.ext hEq.symm)
         simp [hne]
     · have hzero : ∀ k : Fin H, ¬ (m.1 + σ = k.1) := fun k hEq ↦ hm (hEq ▸ k.2)
-      rw [dilatedPairShiftEdge, if_pos hdvd, dif_neg hm]
+      rw [dilatedPairShiftEdge, ite_eq_left hdvd, dite_eq_right hm]
       simp [hzero]
-  · rw [dilatedPairShiftEdge, if_neg hdvd]
+  · rw [dilatedPairShiftEdge, ite_eq_right hdvd]
     simp [hdvd]
 
 
@@ -415,7 +415,7 @@ theorem norm_dilatedPairTwistedMean_le_largeFrequencies {H T α D : ℕ} [NeZero
         ‖blockFourier T b ((x.1 : ℤ) + (x.2 : ℤ) * D)‖ * ‖blockFourier T c' (x.1 : ℤ)‖ :=
       norm_dilatedBlockPairing T D b c _ _
     by_cases htlarge : θ ≤ ‖dilatedTwistedMultiplier T D h c₁ s w (x.1 : ℤ) (x.2 : ℤ)‖
-    · rw [if_pos htlarge, hnorm]
+    · rw [ite_eq_left htlarge, hnorm]
       have hkey : ‖blockFourier T b ((x.1 : ℤ) + (x.2 : ℤ) * D)‖ *
           ‖blockFourier T c' (x.1 : ℤ)‖ *
           ‖dilatedTwistedMultiplier T D h c₁ s w (x.1 : ℤ) (x.2 : ℤ)‖ ≤
@@ -435,7 +435,7 @@ theorem norm_dilatedPairTwistedMean_le_largeFrequencies {H T α D : ℕ} [NeZero
         sq_nonneg ‖blockFourier T c' (x.1 : ℤ)‖, mul_nonneg hθ
           (add_nonneg (sq_nonneg ‖blockFourier T b ((x.1 : ℤ) + (x.2 : ℤ) * D)‖)
             (sq_nonneg ‖blockFourier T c' (x.1 : ℤ)‖))]
-    · rw [if_neg htlarge, add_zero, hnorm]
+    · rw [ite_eq_right htlarge, add_zero, hnorm]
       have hlt := le_of_not_ge htlarge
       have hamgm : ‖blockFourier T b ((x.1 : ℤ) + (x.2 : ℤ) * D)‖ *
           ‖blockFourier T c' (x.1 : ℤ)‖ ≤
@@ -537,7 +537,7 @@ theorem dilatedPairShiftEdge_affineBlock {H : ℕ} (f₁ f₂ : ℕ → ℂ) (a 
     refine ⟨(k : ℤ), ?_⟩
     push_cast
     ring
-  rw [dilatedPairShiftEdge, if_pos hdvd, dif_pos hmσ, affineBlock, affineBlock, pairObservable]
+  rw [dilatedPairShiftEdge, ite_eq_left hdvd, dite_eq_left hmσ, affineBlock, affineBlock, pairObservable]
   congr 1
   · congr 1
     simp only [integerAffine]
@@ -560,13 +560,13 @@ theorem dilatedPairShiftEdge_eq_extend {H : ℕ} (b c : Fin H → ℂ) (α : ℕ
     dilatedPairShiftEdge b c α s σ m =
       if (α : ℤ) ∣ (m.1 : ℤ) - s then blockExtend b m.1 * blockExtend c (m.1 + σ) else 0 := by
   by_cases hdvd : (α : ℤ) ∣ (m.1 : ℤ) - s
-  · rw [dilatedPairShiftEdge, if_pos hdvd, if_pos hdvd]
+  · rw [dilatedPairShiftEdge, ite_eq_left hdvd, ite_eq_left hdvd]
     unfold blockExtend
-    rw [dif_pos m.2]
+    rw [dite_eq_left m.2]
     by_cases hm : m.1 + σ < H
-    · rw [dif_pos hm, dif_pos hm]
-    · rw [dif_neg hm, dif_neg hm, mul_zero]
-  · rw [dilatedPairShiftEdge, if_neg hdvd, if_neg hdvd]
+    · rw [dite_eq_left hm, dite_eq_left hm]
+    · rw [dite_eq_right hm, dite_eq_right hm, mul_zero]
+  · rw [dilatedPairShiftEdge, ite_eq_right hdvd, ite_eq_right hdvd]
 
 /-- **The dilated edge sum is a sum along the arithmetic progression `r, r+α, r+2α, …`**, where
 `r = s mod α`.  This is the reindexing that turns the graph side into a sum of affine pair
@@ -614,8 +614,8 @@ theorem sum_dilatedPairShiftEdge_eq_progression {H : ℕ} (b c : Fin H → ℂ) 
           rw [Finset.sum_filter]
           refine Finset.sum_congr rfl fun i _ ↦ ?_
           by_cases hi : i % α = r
-          · rw [if_pos ((hmem i).mpr hi), if_pos hi]
-          · rw [if_neg (fun hd ↦ hi ((hmem i).mp hd)), if_neg hi]
+          · rw [ite_eq_left ((hmem i).mpr hi), ite_eq_left hi]
+          · rw [ite_eq_right (fun hd ↦ hi ((hmem i).mp hd)), ite_eq_right hi]
     _ = _ := by
           refine Finset.sum_nbij' (i := fun i ↦ (i - r) / α) (j := fun j ↦ α * j + r)
             ?_ ?_ ?_ ?_ ?_
@@ -691,7 +691,7 @@ theorem sum_dilatedPairShiftEdge_affineBlock {H : ℕ} (f₁ f₂ : ℕ → ℂ)
     have hover : ¬ (a * j + r + q * h < H) := by
       intro hlt; exact hj' ⟨hj.1, hlt⟩
     simp only [blockExtend]
-    rw [dif_neg hover, mul_zero]
+    rw [dite_eq_right hover, mul_zero]
   rw [← Finset.sum_subset hsub hzero]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   simp only [Finset.mem_filter, Finset.mem_range] at hj
@@ -702,7 +702,7 @@ theorem sum_dilatedPairShiftEdge_affineBlock {H : ℕ} (f₁ f₂ : ℕ → ℂ)
     push_cast [Nat.cast_sub hdj]
     ring
   simp only [blockExtend]
-  rw [dif_pos hlt1, dif_pos hlt, affineBlock, affineBlock, pairObservable]
+  rw [dite_eq_left hlt1, dite_eq_left hlt, affineBlock, affineBlock, pairObservable]
   congr 1
   · congr 1
     simp only [integerAffine]

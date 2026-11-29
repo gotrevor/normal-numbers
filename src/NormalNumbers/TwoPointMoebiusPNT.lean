@@ -92,7 +92,7 @@ theorem sum_moebius_mul_natDiv {N : ℕ} (hN : 1 ≤ N) :
   rw [← Finset.sum_congr rfl hright, ← hconv, Finset.sum_congr rfl hleft,
     Finset.sum_ite_eq' (Finset.Ioc 0 N) 1 (fun _ => (1 : ℝ))]
   simp only [Finset.mem_Ioc]
-  rw [if_pos ⟨by omega, hN⟩]
+  rw [ite_eq_left ⟨by omega, hN⟩]
 
 /-- The log-weighted Möbius sum is `O(N)`. -/
 theorem exists_sum_moebiusLog_le :

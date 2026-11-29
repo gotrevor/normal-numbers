@@ -78,7 +78,7 @@ theorem H₂_le_sum_blocks {G : ℕ} (grp : A → Fin G) (m : ℕ)
     funext α
     have hα : α ∈ atomsIn grp (grp α) := (mem_atomsIn grp (grp α) α).2 rfl
     have := congrFun (congrFun h (grp α)) α
-    simpa [hf, FinLaw.padG, FinLaw.restrictCoords, dif_pos hα] using this
+    simpa [hf, FinLaw.padG, FinLaw.restrictCoords, dite_eq_left hα] using this
   refine le_trans (L.H₂_le_sum_H₂_map f hinj) (le_of_eq ?_)
   refine Finset.sum_congr rfl fun g _ => ?_
   exact L.H₂_map_congr_comp (FinLaw.restrictCoords (atomsIn grp g) m)

@@ -126,8 +126,8 @@ theorem posSet_card_succ (free : ℕ → Bool) (v k : ℕ) (hk : 1 ≤ k) :
   unfold posSet
   rw [show v + (k + 1) = (v + k) + 1 by ring, Finset.range_add_one, Finset.filter_insert]
   by_cases hf : free (v + k) = true
-  · rw [if_pos ⟨by omega, hf⟩, Finset.card_insert_of_notMem (by simp), if_pos hf]
-  · rw [if_neg (fun h => hf h.2), if_neg hf, add_zero]
+  · rw [ite_eq_left ⟨by omega, hf⟩, Finset.card_insert_of_notMem (by simp), ite_eq_left hf]
+  · rw [ite_eq_right (fun h => hf h.2), ite_eq_right hf, add_zero]
 
 theorem posSet_card_le (free : ℕ → Bool) (v k : ℕ) : (posSet free v k).card ≤ k - 1 := by
   unfold posSet

@@ -94,13 +94,13 @@ theorem kataiMultiplicativeError (w N : ℕ) (a f : ℕ → ℂ)
       ‖(f (p * m) - f p * f m) * a (p * m)‖ ≤ if p ∣ m then (2 : ℝ) else 0 := by
     intro p hp m
     by_cases hdvd : p ∣ m
-    · rw [if_pos hdvd, norm_mul]
+    · rw [ite_eq_left hdvd, norm_mul]
       have h1 : ‖f (p * m) - f p * f m‖ ≤ 2 := by
         refine le_trans (norm_sub_le _ _) ?_
         rw [norm_mul]
         nlinarith [hf (p * m), hf p, hf m, norm_nonneg (f p), norm_nonneg (f m)]
       nlinarith [h1, ha (p * m), norm_nonneg (a (p * m)), norm_nonneg (f (p * m) - f p * f m)]
-    · rw [if_neg hdvd]
+    · rw [ite_eq_right hdvd]
       have hco : Nat.Coprime p m :=
         (Nat.Prime.coprime_iff_not_dvd (prime_of_mem_primesLe hp)).mpr hdvd
       rw [hmul p m hco, sub_self, zero_mul, norm_zero]

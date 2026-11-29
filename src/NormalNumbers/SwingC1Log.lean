@@ -89,9 +89,9 @@ theorem normalCastLaw_one (b r : ℕ) (hb : 3 ≤ b) :
   congr 2
   refine Finset.card_nbij (fun v => (v 0 : ℕ)) ?_ ?_ ?_
   · intro v hv
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq,
+    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq,
       Fin.sum_univ_one] at hv
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq]
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq]
     exact ⟨(v 0).isLt, hv⟩
   · intro v _ v' _ h
     funext i
@@ -99,9 +99,9 @@ theorem normalCastLaw_one (b r : ℕ) (hb : 3 ≤ b) :
     subst this
     exact Fin.ext h
   · intro d hd
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hd
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hd
     refine ⟨fun _ => ⟨d, hd.1⟩, ?_, rfl⟩
-    simp only [Set.mem_image, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq,
+    simp only [Set.mem_image, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq,
       Fin.sum_univ_one]
     exact hd.2
 

@@ -74,9 +74,9 @@ lemma omegaNat_primePow_mul {p k m : ℕ} (hp : p.Prime) (hk : k ≠ 0) (hm : m 
   rw [omegaNat, omegaNat, hpf]
   by_cases h : p ∣ m
   · have : p ∈ m.primeFactors := Nat.mem_primeFactors.2 ⟨hp, h, hm⟩
-    rw [Finset.insert_eq_self.2 this, if_pos h, add_zero]
+    rw [Finset.insert_eq_self.2 this, ite_eq_left h, add_zero]
   · have : p ∉ m.primeFactors := fun hmem => h (Nat.dvd_of_mem_primeFactors hmem)
-    rw [Finset.card_insert_of_notMem this, if_neg h]
+    rw [Finset.card_insert_of_notMem this, ite_eq_right h]
 
 /-- The corresponding factorisation of `f = z^ω`. -/
 lemma fOm_primePow_mul {z : ℂ} {p k m : ℕ} (hp : p.Prime) (hk : k ≠ 0) (hm : m ≠ 0) :
@@ -253,7 +253,7 @@ theorem sum_vonMangoldt_div_mul_minFac_le (N : ℕ) :
     have hpp : IsPrimePow d := (Finset.mem_filter.1 hd).2
     have hc : ((d.minFac : ℝ)) ^ (d.factorization d.minFac) = (d:ℝ) := by
       exact_mod_cast congrArg (fun n : ℕ => (n : ℝ)) (hpow d hd)
-    rw [ppTerm, ppPair, vonMangoldt_apply, if_pos hpp]
+    rw [ppTerm, ppPair, vonMangoldt_apply, ite_eq_left hpp]
     simp only
     rw [hc]
   have hsub : ((Finset.Ioc 0 N).filter IsPrimePow).image ppPair
@@ -376,8 +376,8 @@ theorem sum_hyperbola_swap {R : Type*} [CommRing R] (k T : ℕ → R) (N : ℕ) 
     have hc : e * d = d * e := Nat.mul_comm e d
     rw [hc]
     by_cases h : d * e ≤ N
-    · rw [if_pos h, if_pos h]; ring
-    · rw [if_neg h, if_neg h, mul_zero]
+    · rw [ite_eq_left h, ite_eq_left h]; ring
+    · rw [ite_eq_right h, ite_eq_right h, mul_zero]
   rw [hL, hR, Finset.sum_comm]
 
 /-! ### The scale equation `‖M(N) log N − z·N·T(N)‖ ≤ C·N` -/

@@ -110,7 +110,7 @@ theorem laurentZeroLemma : Literature.LaurentZeroLemma := by
     funext l
     have hc := congrArg (fun p : ℚ[X] => p.coeff (l : ℕ)) hp0
     simp only [hp, finsetSum_coeff, coeff_C_mul_X_pow, coeff_zero] at hc
-    rw [Fintype.sum_eq_single l fun l' hl' => if_neg fun h => hl' (Subtype.ext h.symm)] at hc
+    rw [Fintype.sum_eq_single l fun l' hl' => ite_eq_right fun h => hl' (Subtype.ext h.symm)] at hc
     simpa using hc
   obtain ⟨f, hf⟩ := exists_det_submatrix_ne_zero A hA
   -- 2. the polynomial determinant

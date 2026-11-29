@@ -212,8 +212,8 @@ theorem digitMeasure_eq :
   symm
   refine Measure.eq_infinitePi _ fun s t ht => ?_
   have hpi : MeasurableSet (Set.pi (↑s) t) := MeasurableSet.pi s.countable_toSet fun i _ => ht i
-  rw [Measure.finsetSum_apply]
-  simp only [Measure.smul_apply, smul_eq_mul]
+  rw [sum_apply]
+  simp only [smul_apply, smul_eq_mul]
   have hc : digitMeasure m (Set.pi ↑(s.preimage Nat.succ (Nat.succ_injective.injOn))
       (fun j => t (j + 1))) =
       ∏ j ∈ s.preimage Nat.succ (Nat.succ_injective.injOn),
@@ -240,14 +240,14 @@ theorem nu_eq_sum_map :
   ext A hA
   have hfm : ∀ a : Fin (m + 1), Measurable (fMap a) := fun a => by
     unfold fMap; fun_prop
-  rw [Measure.finsetSum_apply]
-  simp only [Measure.smul_apply, smul_eq_mul]
+  rw [sum_apply]
+  simp only [smul_apply, smul_eq_mul]
   unfold nu
   rw [Measure.map_apply measurable_yReal hA]
   conv_lhs => rw [digitMeasure_eq]
-  rw [Measure.finsetSum_apply]
+  rw [sum_apply]
   refine Finset.sum_congr rfl fun a _ => ?_
-  simp only [Measure.smul_apply, smul_eq_mul]
+  simp only [smul_apply, smul_eq_mul]
   rw [Measure.map_apply (measurable_consF a) (measurable_yReal hA),
     Measure.map_apply (hfm a) hA, Measure.map_apply measurable_yReal ((hfm a) hA)]
   congr 2
@@ -446,7 +446,7 @@ theorem le_dimH_of_one_le_nu (d : ℝ≥0) (hd1 : d ≤ 1)
   have hle : C⁻¹ • nu m ≤ μH[(d : ℝ)] := by
     refine Measure.le_hausdorffMeasure _ _ (ENNReal.ofReal (1 / (4 * (m + 2 : ℕ))))
       (by simp; positivity) fun s hs => ?_
-    rw [Measure.smul_apply, smul_eq_mul]
+    rw [smul_apply, smul_eq_mul]
     calc C⁻¹ * nu m s ≤ C⁻¹ * (C * Metric.ediam s ^ (d : ℝ)) := by
           gcongr; exact nu_le_mul_ediam_rpow d hd1 hd s hs
       _ = Metric.ediam s ^ (d : ℝ) := by
@@ -454,7 +454,7 @@ theorem le_dimH_of_one_le_nu (d : ℝ≥0) (hd1 : d ≤ 1)
   refine le_dimH_of_hausdorffMeasure_ne_zero ?_
   intro h0
   have := hle E
-  rw [h0, Measure.smul_apply, smul_eq_mul] at this
+  rw [h0, smul_apply, smul_eq_mul] at this
   have h1 : C⁻¹ * 1 ≤ C⁻¹ * nu m E := by gcongr
   have : C⁻¹ = 0 := le_antisymm (by simpa using h1.trans this) bot_le
   exact ENNReal.inv_ne_zero.2 hCt this

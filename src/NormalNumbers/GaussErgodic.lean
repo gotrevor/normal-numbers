@@ -227,7 +227,7 @@ lemma measurableSet_cylBody (U : Set ℝ) (n : ℕ) : MeasurableSet (cylBody U n
 lemma gaussMeasure_inter_irrational {S : Set ℝ} (hS : MeasurableSet S) :
     gaussMeasure (S ∩ {x : ℝ | Irrational x}) = gaussMeasure S := by
   refine measure_congr (MeasureTheory.ae_eq_set.2 ⟨?_, ?_⟩)
-  · simp only [Set.diff_eq_empty.2 Set.inter_subset_left, measure_empty]
+  · simp only [Set.sdiff_eq_empty.2 Set.inter_subset_left, measure_empty]
   · refine measure_mono_null (fun y hy => ?_)
       (gaussMeasure_countable_null (S := Set.range ((↑) : ℚ → ℝ)) (Set.countable_range _))
     by_contra hcon
@@ -393,10 +393,10 @@ theorem gaussMeasure_inter_invariant {A : Set ℝ} (hA : MeasurableSet A)
       (BorelSpace.measurable_eq (α := ℝ)) isPiSystem_isOpen ?_ ?_
     · intro U hU
       have hUo : IsOpen U := hU
-      rw [Measure.restrict_apply hUo.measurableSet, Measure.smul_apply, smul_eq_mul,
+      rw [Measure.restrict_apply hUo.measurableSet, smul_apply, smul_eq_mul,
         mul_comm]
       exact gaussMeasure_isOpen_inter_invariant hA hA1 hinv hUo
-    · rw [Measure.restrict_apply MeasurableSet.univ, Measure.smul_apply, smul_eq_mul,
+    · rw [Measure.restrict_apply MeasurableSet.univ, smul_apply, smul_eq_mul,
         gaussMeasure_univ, mul_one, Set.univ_inter]
   have := congrArg (fun μ => μ B) key
   simpa [Measure.restrict_apply hB, mul_comm] using this
@@ -468,7 +468,7 @@ theorem eq_gaussMeasure_of_ac_invariant {μ : Measure ℝ} [IsFiniteMeasure μ]
     rw [withDensity_const]
   have hc1 : c = 1 := by
     have := hmass
-    rw [hsm, Measure.smul_apply, smul_eq_mul, gaussMeasure_univ, mul_one] at this
+    rw [hsm, smul_apply, smul_eq_mul, gaussMeasure_univ, mul_one] at this
     exact this
   rw [hsm, hc1, one_smul]
 

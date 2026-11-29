@@ -50,7 +50,7 @@ theorem norm_divTerm_le {f : ℕ → ℂ} (hf : ∀ n : ℕ, ‖f n‖ ≤ 1) (d
 
 theorem divTerm_eq_zero_of_not_dvd {f : ℕ → ℂ} {d : ℕ} {m : ℤ} (h : ¬ (d : ℤ) ∣ m) :
     divTerm f d m = 0 := by
-  rw [divTerm, if_neg h]
+  rw [divTerm, ite_eq_right h]
 
 /-- **The pointwise expansion.**  Valid at every integer `m ≤ Y`, including `m ≤ 0` (where both
 sides vanish). -/
@@ -101,7 +101,7 @@ theorem posExt_eq_sum_divTerm {U : ℕ → ℂ} (hone : U 1 = 1) {Y : ℕ} {m : 
       rw [← hmt]
       exact (Int.natCast_div t d).symm ▸ rfl
     have hqpos : 0 < t / d := Nat.div_pos (Nat.le_of_dvd htpos hdvd) hd1
-    rw [divTerm, if_pos hdvdZ, hquot, positiveIntExtension_natCast hqpos]
+    rw [divTerm, ite_eq_left hdvdZ, hquot, positiveIntExtension_natCast hqpos]
 
 /-! ## The correlation as a `d`-sum -/
 
@@ -232,7 +232,7 @@ theorem norm_elliottLogCorrelation_le_truncated {U₁ : ℕ → ℂ} (hone : U�
           _ = (n : ℝ)⁻¹ * ‖S‖ := by ring
       refine le_trans hnorm ?_
       rcases lt_or_ge 0 (integerAffine a₁ b₁ n) with hpos | hnp
-      · simp only [hF, if_pos hpos]
+      · simp only [hF, ite_eq_left hpos]
         refine mul_le_mul_of_nonneg_left ?_ hwnn
         have hcast : ((integerAffine a₁ b₁ n).toNat : ℤ) = integerAffine a₁ b₁ n :=
           Int.toNat_of_nonneg hpos.le
@@ -241,13 +241,13 @@ theorem norm_elliottLogCorrelation_le_truncated {U₁ : ℕ → ℂ} (hone : U�
               ≤ if d ∣ (integerAffine a₁ b₁ n).toNat then ‖squarefullPart U₁ d‖ else 0 := by
           intro d _
           by_cases hdvd : d ∣ (integerAffine a₁ b₁ n).toNat
-          · rw [if_pos hdvd, norm_mul]
+          · rw [ite_eq_left hdvd, norm_mul]
             calc ‖squarefullPart U₁ d‖ * ‖divTerm (fun k => cmExt U₁ k) d
                   (integerAffine a₁ b₁ n)‖
                 ≤ ‖squarefullPart U₁ d‖ * 1 :=
                   mul_le_mul_of_nonneg_left (norm_divTerm_le hcm d _) (norm_nonneg _)
               _ = ‖squarefullPart U₁ d‖ := by ring
-          · rw [if_neg hdvd]
+          · rw [ite_eq_right hdvd]
             have hnd : ¬ (d : ℤ) ∣ integerAffine a₁ b₁ n := by
               rw [← hcast]
               intro hcon
@@ -277,7 +277,7 @@ theorem norm_elliottLogCorrelation_le_truncated {U₁ : ℕ → ℂ} (hone : U�
           rw [this, mul_zero]
         rw [hzero, norm_zero, mul_zero]
         simp only [hF]
-        rw [if_neg (by omega)]
+        rw [ite_eq_right (by omega)]
     refine le_trans (le_trans (norm_sum_le _ _) (Finset.sum_le_sum hterm)) ?_
     have hFsum : ∑ n ∈ elliottLogWindow X W, F n
         = ∑ n ∈ (elliottLogWindow X W).filter (fun n => 0 < integerAffine a₁ b₁ n),

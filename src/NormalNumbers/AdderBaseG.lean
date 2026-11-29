@@ -523,7 +523,7 @@ theorem gchan_shadow (g : ℕ) (hg : 2 ≤ g) (ch : ZChannel) (X Y : ℝ) (m : �
       Nat.mod_eq_of_lt (winCodeG_lt g hg1 z m (ch.ell - 1))]
   -- assemble
   unfold ZChannel.gpred
-  rw [← hv, if_neg hne]
+  rw [← hv, ite_eq_right hne]
   congr 1
   rw [hvdiv, hformed, hmodwin]
   unfold gchanCode

@@ -350,7 +350,7 @@ theorem segment_visit_upper_four (M : ℕ) (hM : 1 ≤ M) (u : ℕ)
       exact_mod_cast h2
   have hinj : Set.InjOn f ((Finset.range ord).filter p) := by
     intro r hr s hs hrs
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hr hs
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hr hs
     have hz : ((u * 4 ^ r : ℕ) : ZMod (3 ^ M)) =
         ((u * 4 ^ s : ℕ) : ZMod (3 ^ M)) := by
       rw [ZMod.natCast_eq_natCast_iff]
