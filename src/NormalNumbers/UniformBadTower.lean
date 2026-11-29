@@ -376,6 +376,9 @@ theorem pow_mod_red_gen (q n0 lam : ℕ) (hlam : 0 < lam)
 /-- Every residue satisfies `r^(n0+lam) ≡ r^n0 (mod q)` (checked on residues). -/
 def perCheck (q n0 lam : ℕ) : Bool := (List.range q).all fun r => r ^ (n0 + lam) % q == r ^ n0 % q
 
+-- v4.36 port: `LawfulBEq ℕ` now resolves through `Std.LawfulBEqOrd`, which uses `Classical.choice`;
+-- prefer the `DecidableEq` instance, as before the bump.
+attribute [local instance high] instLawfulBEq in
 theorem perCheck_spec {q n0 lam : ℕ} (hq : 0 < q) (h : perCheck q n0 lam = true) (r : ℕ) :
     r ^ (n0 + lam) % q = r ^ n0 % q := by
   have := List.all_eq_true.1 h (r % q) (List.mem_range.2 (Nat.mod_lt _ hq))

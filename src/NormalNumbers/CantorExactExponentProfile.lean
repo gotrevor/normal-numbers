@@ -2104,8 +2104,9 @@ def profKappa (μ₀ : ℚ) (K b : ℕ) : ℕ :=
 theorem profG_cast (n m : ℕ) : (profG n m : ℝ) = 2 * n.factorial * 2 ^ n * (m : ℝ) ^ n := by
   unfold profG; push_cast; ring
 
-theorem profG_mono (n : ℕ) {m m' : ℕ} (h : m ≤ m') : profG n m ≤ profG n m' := by
-  unfold profG; gcongr
+theorem profG_mono (n : ℕ) {m m' : ℕ} (h : m ≤ m') : profG n m ≤ profG n m' :=
+  -- v4.36 port: a direct term; `gcongr` on `ℕ` now goes through a `Classical.choice` order lemma.
+  Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h n)
 
 /-- **Small `N`** (below the square of the small-`m` constant): the polylog weight costs at most
 a constant times `|h|`. -/

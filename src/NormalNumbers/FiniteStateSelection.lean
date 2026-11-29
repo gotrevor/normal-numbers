@@ -321,6 +321,9 @@ def cpSeq (k : ℕ) [NeZero k] (i : ℕ) : Fin k := (cpPrefix k (i + 1)).getD i 
 /-- The real number with digit sequence `cpSeq k`. -/
 def cpReal (k : ℕ) [NeZero k] : ℝ := realOfDigits k fun i => (cpSeq k i : ℕ)
 
+-- v4.36 port: `BEq (Fin 5)` now resolves through core's `Fin.instLinearOrderPackage`, which uses
+-- `Classical.choice`; prefer the `DecidableEq` route, as before the bump.
+attribute [local instance high] instBEqOfDecidableEq in
 /-- Non-vacuity anchor: on `w₁ w̃₁ = 0 1 2 3 4 4 3 2 1 0` (base 5) the coder emits six zeros
 (the leading `0` read on an empty stack, then five cancellations). -/
 theorem encRun_cpPrefix_five_one_anchor :
