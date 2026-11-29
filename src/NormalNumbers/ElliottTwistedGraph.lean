@@ -224,13 +224,13 @@ theorem sum_pairBlockPairing_mul_phase {H T : ℕ} [NeZero T] (b c : Fin H → �
   · have hmem : (⟨j.1 + a, hj⟩ : Fin H) ∈ (Finset.univ : Finset (Fin H)) := Finset.mem_univ _
     rw [Finset.sum_eq_single_of_mem _ hmem]
     · have hrfl : j.1 + a = (⟨j.1 + a, hj⟩ : Fin H).1 := rfl
-      rw [pairShiftEdge, dif_pos hj, if_pos hrfl]
+      rw [pairShiftEdge, dite_eq_left hj, ite_eq_left hrfl]
       ring
     · intro k _ hk
       have hne : ¬ (j.1 + a = k.1) := fun hEq ↦ hk (Fin.ext hEq.symm)
       simp [hne]
   · have hzero : ∀ k : Fin H, ¬ (j.1 + a = k.1) := fun k hEq ↦ hj (hEq ▸ k.2)
-    rw [pairShiftEdge, dif_neg hj]
+    rw [pairShiftEdge, dite_eq_right hj]
     simp [hzero]
 
 /-! ## The pair-twisted mean -/
@@ -304,7 +304,7 @@ theorem norm_pairTwistedPrimeGraphMean_le_largeFrequencies {H T : ℕ} [NeZero T
     have hnorm : ‖pairBlockPairing T b c (t : ℤ)‖ =
         ‖blockFourier T b (t : ℤ)‖ * ‖blockFourier T c' (t : ℤ)‖ := norm_pairBlockPairing T b c _
     by_cases htlarge : θ ≤ ‖twistedPrimeGraphMultiplier T h s w (t : ℤ)‖
-    · rw [if_pos htlarge, hnorm]
+    · rw [ite_eq_left htlarge, hnorm]
       have hkey : ‖blockFourier T b (t : ℤ)‖ * ‖blockFourier T c' (t : ℤ)‖ *
           ‖twistedPrimeGraphMultiplier T h s w (t : ℤ)‖ ≤
             (H : ℝ) * M * ‖blockFourier T b (t : ℤ)‖ := by
@@ -322,7 +322,7 @@ theorem norm_pairTwistedPrimeGraphMean_le_largeFrequencies {H T : ℕ} [NeZero T
         sq_nonneg ‖blockFourier T c' (t : ℤ)‖, mul_nonneg hθ
           (add_nonneg (sq_nonneg ‖blockFourier T b (t : ℤ)‖)
             (sq_nonneg ‖blockFourier T c' (t : ℤ)‖))]
-    · rw [if_neg htlarge, add_zero, hnorm]
+    · rw [ite_eq_right htlarge, add_zero, hnorm]
       have hlt := le_of_not_ge htlarge
       have hamgm : ‖blockFourier T b (t : ℤ)‖ * ‖blockFourier T c' (t : ℤ)‖ ≤
           (‖blockFourier T b (t : ℤ)‖ ^ 2 + ‖blockFourier T c' (t : ℤ)‖ ^ 2) / 2 := by

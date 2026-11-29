@@ -106,19 +106,19 @@ lemma card_res_eq_winCountG (c : ℕ → ℕ) (w : List ℕ) {q r : ℕ} (hq : 0
   rw [winCount]
   refine Finset.card_nbij' (fun n => n / q) (fun m => q * m + r) ?_ ?_ ?_ ?_
   · intro n hn
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hn
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hn
     obtain ⟨hlt, hmod, hmatch⟩ := hn
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range]
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range]
     refine ⟨(lt_blocksG_iff hq hr N (n / q)).2 ?_, hmatch⟩
     have hd := Nat.div_add_mod n q
     rw [hmod] at hd
     rw [hd]
     exact hlt
   · intro m hm
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hm
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hm
     obtain ⟨hlt, hmatch⟩ := hm
     have hlt' := (lt_blocksG_iff hq hr N m).1 hlt
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range]
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range]
     refine ⟨hlt', by
       rw [Nat.add_comm, Nat.add_mul_mod_self_left]
       exact Nat.mod_eq_of_lt hr, ?_⟩
@@ -126,7 +126,7 @@ lemma card_res_eq_winCountG (c : ℕ → ℕ) (w : List ℕ) {q r : ℕ} (hq : 0
       rw [Nat.add_comm, Nat.add_mul_div_left _ _ hq, Nat.div_eq_of_lt hr]; omega]
     exact hmatch
   · intro n hn
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hn
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hn
     obtain ⟨-, hmod, -⟩ := hn
     show q * (n / q) + r = n
     have hd := Nat.div_add_mod n q
@@ -212,17 +212,17 @@ lemma indicator_decompG (hB : 0 < B) (hq : 0 < q) (hcB : ∀ m, c m < B) (n : �
   rw [Finset.sum_eq_single (n % q)]
   · rw [Finset.sum_eq_single k₀]
     · rw [show (if n % q = n % q ∧ blk c S m = wordOf B S k₀ then (1:ℝ) else 0) = 1 from
-        if_pos ⟨rfl, hblk⟩, mul_one, ← hblk]
+        ite_eq_left ⟨rfl, hblk⟩, mul_one, ← hblk]
     · intro k hk hne
       have : ¬ (n % q = n % q ∧ blk c S m = wordOf B S k) := by
         rintro ⟨-, h⟩
         exact hne (wordOf_injOn B hB S k₀ k hk₀lt (Finset.mem_range.mp hk) (hblk ▸ h)).symm
-      rw [if_neg this, mul_zero]
+      rw [ite_eq_right this, mul_zero]
     · intro h; exact absurd (Finset.mem_range.mpr hk₀lt) h
   · intro r hr hne
     refine Finset.sum_eq_zero (fun k _ => ?_)
     have : ¬ (n % q = r ∧ blk c S m = wordOf B S k) := fun h => hne h.1.symm
-    rw [if_neg this, mul_zero]
+    rw [ite_eq_right this, mul_zero]
   · intro h; exact absurd hr₀ h
 
 /-- **Block-density workhorse, any block length.**  Any event determined by the residue of the

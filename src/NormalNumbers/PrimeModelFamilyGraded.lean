@@ -346,7 +346,7 @@ theorem epsG_mul_uG_sq_le (N : ℕ) : epsG P N * ((uG P N : ℕ) : ℝ) ^ 2 ≤ 
       rw [uG]
       exact le_trans (Nat.floor_le (le_min (Real.sqrt_nonneg _) (invEpsG_nonneg P N)))
         (min_le_right _ _)
-    rw [invEpsG, if_neg (not_le.mpr hpos)] at hu
+    rw [invEpsG, ite_eq_right (not_le.mpr hpos)] at hu
     have hsp : 0 < Real.sqrt (epsG P N) := Real.sqrt_pos.mpr hpos
     have hsq : Real.sqrt (epsG P N) * Real.sqrt (epsG P N) = epsG P N :=
       Real.mul_self_sqrt (le_of_lt hpos)
@@ -1059,7 +1059,7 @@ theorem termE4c_tendsto (hS : SqrtFreshMassZero P) (hP : DivergentRecip P) :
       ≤ Real.exp (0.25 * Real.log (N : ℝ)) := by
     have h1 : (∏ j : Fin (JG P N), (Nat.floor (TG N j) : ℝ))
         ≤ ∏ j : Fin (JG P N), TG N j :=
-      Finset.prod_le_prod (fun j _ => Nat.cast_nonneg _)
+      Finset.prod_le_prod₀ (fun j _ => Nat.cast_nonneg _)
         (fun j _ => Nat.floor_le (by rw [hTeq]; positivity))
     have h2 : (∏ j : Fin (JG P N), TG N j)
         = Real.exp (∑ j : Fin (JG P N),
@@ -1725,13 +1725,13 @@ theorem schedule_admissible (hS : SqrtFreshMassZero P) (hP : DivergentRecip P) :
     have := hlogy (j : ℕ) (by omega)
     linarith [Real.log_two_gt_d9]
   · intro b hb
-    simp only [loG, if_pos hb]
+    simp only [loG, ite_eq_left hb]
   · intro b hb
-    simp only [loG, if_neg (by omega : ¬ ((b : ℕ) + 1 < JG P N))]
+    simp only [loG, ite_eq_right (by omega : ¬ ((b : ℕ) + 1 < JG P N))]
   · -- `hcutlo`: the dyadic chain of band `b` reaches below `lo b`
     intro b
     by_cases hb : (b : ℕ) + 1 < JG P N
-    · simp only [loG, if_pos hb, cut]
+    · simp only [loG, ite_eq_left hb, cut]
       have hj1 : (b : ℕ) + 1 ≤ J1 N := by omega
       have ht16 : (16 : ℝ) ≤ (N : ℝ) ^ (aG P N * ((1 : ℝ) / 2) ^ ((b : ℕ) + 1)) := by
         refine le_trans (hy16r _ hj1) ?_
@@ -1751,7 +1751,7 @@ theorem schedule_admissible (hS : SqrtFreshMassZero P) (hP : DivergentRecip P) :
       rw [hyj, hyj1]
       exact cut_le_next (by linarith) hL4
     · have hbe : (b : ℕ) = JG P N - 1 := by omega
-      have hlo : loG P N b = 2 * JG P N := by simp only [loG, if_neg hb]
+      have hlo : loG P N b = 2 * JG P N := by simp only [loG, ite_eq_right hb]
       rw [hlo]
       simp only [cut, hbe]
       refine le_of_lt ?_

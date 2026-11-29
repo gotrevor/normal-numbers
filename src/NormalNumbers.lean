@@ -1,4 +1,6 @@
 import NormalNumbers.BlockRigidity
+import NormalNumbers.UniformPMF
+import NormalNumbers.PadicValNatBridge
 import NormalNumbers.PowerBaseStatement
 import NormalNumbers.PowerBaseReal
 import NormalNumbers.PowerBaseBlock
@@ -181,6 +183,7 @@ import NormalNumbers.LiteratureFurstenberg
 import NormalNumbers.AdderEngineSplit
 import NormalNumbers.AdderMusicalKData
 import NormalNumbers.AdderMusical
+import NormalNumbers.AdderEngineBlocks
 import NormalNumbers.AdderTowerC8KData
 import NormalNumbers.AdderTowerC8Chunk0
 import NormalNumbers.AdderTowerC8Chunk1

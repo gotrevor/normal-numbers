@@ -56,7 +56,7 @@ lemma exists_gaussMap_iterate_div_eq_zero :
       have hb' : (0 : ℝ) < (b : ℝ) := by exact_mod_cast hb
       have hx0 : ((a : ℝ) / (b : ℝ)) ≠ 0 := by positivity
       have hstep : gaussMap ((a : ℝ) / (b : ℝ)) = ((b % a : ℕ) : ℝ) / (a : ℝ) := by
-        rw [gaussMap, if_neg hx0, inv_div, Int.fract_div_natCast_eq_div_natCast_mod]
+        rw [gaussMap, ite_eq_right hx0, inv_div, Int.fract_div_natCast_eq_div_natCast_mod]
       obtain ⟨n, hn⟩ := ih a hab (b % a) (Nat.mod_lt _ ha)
       exact ⟨n + 1, by rw [Function.iterate_succ_apply, hstep, hn]⟩
 
@@ -71,7 +71,7 @@ lemma exists_gaussMap_iterate_eq_zero {y : ℝ} (hy : ¬ Irrational y) :
     set r : ℚ := Int.fract q⁻¹ with hr
     have hstep : gaussMap (q : ℝ) = (r : ℝ) := by
       have hinv : ((q : ℝ))⁻¹ = ((q⁻¹ : ℚ) : ℝ) := by push_cast; ring
-      rw [gaussMap, if_neg hy0, hr, hinv, Int.fract, Int.fract, Rat.floor_cast]
+      rw [gaussMap, ite_eq_right hy0, hr, hinv, Int.fract, Int.fract, Rat.floor_cast]
       push_cast
       ring
     have hr0 : 0 ≤ r := Int.fract_nonneg _

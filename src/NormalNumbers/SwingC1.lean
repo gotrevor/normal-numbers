@@ -320,11 +320,11 @@ lemma card_filter_mod_range_mul_succ (q m r : ℕ) (hq : 0 < q) (hr : r < q) :
   by_cases h : q * m % q = r
   · have hr0 : r = 0 := by
       rw [Nat.mul_mod_right] at h; omega
-    rw [if_pos h, Finset.card_insert_of_notMem (by simp), card_filter_mod_range_mul q m r hq hr,
-      if_pos hr0]
+    rw [ite_eq_left h, Finset.card_insert_of_notMem (by simp), card_filter_mod_range_mul q m r hq hr,
+      ite_eq_left hr0]
   · have hr0 : r ≠ 0 := by
       intro h0; exact h (by rw [Nat.mul_mod_right, h0])
-    rw [if_neg h, card_filter_mod_range_mul q m r hq hr, if_neg hr0]
+    rw [ite_eq_right h, card_filter_mod_range_mul q m r hq hr, ite_eq_right hr0]
     omega
 
 /-- **`normalCastLaw` is a residue count.**  The law of the digit sum of `L` iid uniform base-`b`
@@ -687,9 +687,9 @@ lemma sum_zetaRoot_zpow (M : ℕ) (hM : 0 < M) (k : ℤ) :
     rw [mul_comm, zpow_mul, zpow_natCast]
   rw [Finset.sum_congr rfl fun a _ => hx a]
   by_cases hd : (M : ℤ) ∣ k
-  · rw [if_pos hd, (zetaRoot_zpow_eq_one_iff M hM k).mpr hd]
+  · rw [ite_eq_left hd, (zetaRoot_zpow_eq_one_iff M hM k).mpr hd]
     simp
-  · rw [if_neg hd]
+  · rw [ite_eq_right hd]
     have hne : zetaRoot M ^ k ≠ 1 := fun h => hd ((zetaRoot_zpow_eq_one_iff M hM k).mp h)
     rw [geom_sum_eq hne]
     have hMk : (zetaRoot M ^ k) ^ M = 1 := by
@@ -739,8 +739,8 @@ theorem norm_windowCharSum_sub_trunc (b L : ℕ) (κ : ℕ → ℕ) (a N : ℕ) 
       ≤ (if omegaWindowVal b L n ≠ windowValTrunc b L (κ n) n then (2 : ℝ) else 0) := by
     intro n _
     by_cases he : omegaWindowVal b L n = windowValTrunc b L (κ n) n
-    · rw [if_neg (by simpa using he), he, sub_self, norm_zero]
-    · rw [if_pos he]
+    · rw [ite_eq_right (by simpa using he), he, sub_self, norm_zero]
+    · rw [ite_eq_left he]
       refine (norm_sub_le _ _).trans ?_
       rw [norm_zetaRoot_zpow, norm_zetaRoot_zpow]
       norm_num
@@ -792,7 +792,7 @@ theorem hWindow_of_hWindowChar (b : ℕ) (hb : 2 ≤ b) (L : ℕ) (h : HWindowCh
     have hlt : ((windowResidue b L n : ℕ) : ℤ) < (M : ℤ) := by
       exact_mod_cast windowResidue_lt b hb L n
     by_cases he : windowResidue b L n = v
-    · rw [if_pos he, if_pos (by rw [he]; simp)]
+    · rw [ite_eq_left he, ite_eq_left (by rw [he]; simp)]
       field_simp
     · have hnd : ¬ ((M : ℤ) ∣ ((windowResidue b L n : ℤ) - (v : ℤ))) := by
         intro hdvd
@@ -800,7 +800,7 @@ theorem hWindow_of_hWindowChar (b : ℕ) (hb : 2 ≤ b) (L : ℕ) (h : HWindowCh
           rw [abs_lt]
           constructor <;> [skip; skip] <;> omega
         exact he (by have := Int.eq_zero_of_abs_lt_dvd hdvd habs; omega)
-      rw [if_neg he, if_neg hnd, mul_zero]
+      rw [ite_eq_right he, ite_eq_right hnd, mul_zero]
   -- the count, in ℂ
   have hcount : ∀ N : ℕ, ((((range N).filter (fun n => windowResidue b L n = v)).card : ℂ))
       = ∑ a ∈ range M, ((M : ℂ)⁻¹ * (zetaRoot M ^ (-((a : ℤ) * (v : ℤ)))) *
@@ -830,12 +830,12 @@ theorem hWindow_of_hWindowChar (b : ℕ) (hb : 2 ≤ b) (L : ℕ) (h : HWindowCh
       (𝓝 (if a = 0 then ((M : ℂ)⁻¹) else 0)) := by
     intro a ha
     rcases eq_or_ne a 0 with rfl | ha0
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
       refine Filter.Tendsto.congr' ?_ (tendsto_const_nhds (x := ((M : ℂ)⁻¹)))
       filter_upwards [Filter.eventually_gt_atTop 0] with N hN
       rw [hw0 N hN]
       simp
-    · rw [if_neg ha0]
+    · rw [ite_eq_right ha0]
       have hlim0 := h a (Nat.pos_of_ne_zero ha0) (by rw [← hM]; exact Finset.mem_range.mp ha)
       simpa using hlim0.const_mul ((M : ℂ)⁻¹ * (zetaRoot M ^ (-((a : ℤ) * (v : ℤ)))))
   have hsum : Tendsto (fun N : ℕ => ∑ a ∈ range M, ((M : ℂ)⁻¹ *
@@ -893,10 +893,10 @@ def HDepth (b L : ℕ) : Prop :=
 theorem hWindowChar_of_hDepth (b L : ℕ) (h : HDepth b L) : HWindowChar b L := by
   obtain ⟨κ, _, hA, hB⟩ := h
   intro a ha haL
-  rw [NormedAddCommGroup.tendsto_nhds_zero]
+  rw [NormedAddGroup.tendsto_nhds_zero]
   intro ε hε
-  have hbad' := (NormedAddCommGroup.tendsto_nhds_zero.mp hB) (ε / 4) (by linarith)
-  have h1 := (NormedAddCommGroup.tendsto_nhds_zero.mp (hA a ha haL)) (ε / 4) (by linarith)
+  have hbad' := (NormedAddGroup.tendsto_nhds_zero.mp hB) (ε / 4) (by linarith)
+  have h1 := (NormedAddGroup.tendsto_nhds_zero.mp (hA a ha haL)) (ε / 4) (by linarith)
   filter_upwards [h1, hbad'] with N hN1 hN2
   have hbd := norm_windowCharSum_sub_trunc b L κ a N
   have hN2' : (carryBadCount b L κ N : ℝ) / N ≤ ε / 4 := le_of_lt (by simpa using hN2)
@@ -1126,9 +1126,9 @@ theorem stateLaw_of_hAutoCorr (b : ℕ) (hb : 3 ≤ b) (h : HAutoCorr b) (L : �
     intro n
     rw [sum_zetaRoot_zpow q hqpos]
     by_cases he : castState b L n = ((r : ℕ) : ZMod q)
-    · rw [if_pos he, if_pos ((hfib n).mp he)]
+    · rw [ite_eq_left he, ite_eq_left ((hfib n).mp he)]
       field_simp
-    · rw [if_neg he, if_neg (fun hd => he ((hfib n).mpr hd)), mul_zero]
+    · rw [ite_eq_right he, ite_eq_right (fun hd => he ((hfib n).mpr hd)), mul_zero]
   -- the count as a sum over frequencies
   have hcount : ∀ N : ℕ, ((stateFreq b L ((r : ℕ) : ZMod q) N : ℝ) : ℂ)
       = ∑ j ∈ range q, ((q : ℂ)⁻¹ * zetaRoot q ^ (-((j : ℤ) * (r : ℤ))) * corrSum b j L N) := by
@@ -1162,7 +1162,7 @@ theorem stateLaw_of_hAutoCorr (b : ℕ) (hb : 3 ≤ b) (h : HAutoCorr b) (L : �
         (if j = 0 then 1 else ((b : ℂ))⁻¹ ^ L))) := by
     intro j hj
     rcases eq_or_ne j 0 with rfl | hj0
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
       refine Filter.Tendsto.congr' ?_ (tendsto_const_nhds
         (x := (q : ℂ)⁻¹ * zetaRoot q ^ (-((0 : ℤ) * (r : ℤ))) * 1))
       filter_upwards [Filter.eventually_gt_atTop 0] with N hN
@@ -1170,7 +1170,7 @@ theorem stateLaw_of_hAutoCorr (b : ℕ) (hb : 3 ≤ b) (h : HAutoCorr b) (L : �
       simp only [corrSum, Nat.cast_zero, zero_mul, zpow_zero, Finset.sum_const,
         Finset.card_range, nsmul_eq_mul, mul_one]
       rw [div_self hNC, mul_one]
-    · rw [if_neg hj0]
+    · rw [ite_eq_right hj0]
       exact ((h j (Nat.pos_of_ne_zero hj0) (by rw [← hq]; exact Finset.mem_range.mp hj) L)).const_mul _
   have hsum := tendsto_finsetSum _ hterm
   -- evaluate the limit
@@ -1184,7 +1184,7 @@ theorem stateLaw_of_hAutoCorr (b : ℕ) (hb : 3 ≤ b) (h : HAutoCorr b) (L : �
     rw [this]
     by_cases hr0 : r = 0
     · simp [hr0]
-    · rw [if_neg hr0, if_neg ?_]
+    · rw [ite_eq_right hr0, ite_eq_right ?_]
       intro hdvd
       have : ((q : ℤ)) ∣ (r : ℤ) := (dvd_neg).mp hdvd
       have := Int.le_of_dvd (by exact_mod_cast (by omega : 0 < r)) this
@@ -1199,10 +1199,10 @@ theorem stateLaw_of_hAutoCorr (b : ℕ) (hb : 3 ≤ b) (h : HAutoCorr b) (L : �
       intro j _
       rcases eq_or_ne j 0 with rfl | hj0
       · simp
-      · rw [if_neg hj0, if_neg hj0]; ring
+      · rw [ite_eq_right hj0, ite_eq_right hj0]; ring
     rw [Finset.sum_congr rfl hsplit, ← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum,
       hgeom, Finset.sum_ite_eq' (range q) 0 (fun _ => (1 : ℂ) - ((b : ℂ))⁻¹ ^ L)]
-    rw [if_pos (Finset.mem_range.mpr hqpos)]
+    rw [ite_eq_left (Finset.mem_range.mpr hqpos)]
     ring
   rw [hlim] at hsum
   -- descend to ℝ
@@ -1309,7 +1309,7 @@ theorem fourier_normalCastLaw (b : ℕ) (hb : 3 ≤ b) (L j : ℕ) (hj : 0 < j) 
     have hswap : (∑ r ∈ range q, zetaRoot q ^ ((j : ℤ) * (r : ℤ)))
         = ∑ r ∈ range q, zetaRoot q ^ ((r : ℤ) * (j : ℤ)) :=
       Finset.sum_congr rfl fun r _ => by rw [mul_comm]
-    rw [hswap, sum_zetaRoot_zpow q hqpos, if_neg]
+    rw [hswap, sum_zetaRoot_zpow q hqpos, ite_eq_right]
     intro hdvd
     have := Int.le_of_dvd (by exact_mod_cast hj) hdvd
     omega
@@ -1333,14 +1333,14 @@ theorem fourier_normalCastLaw (b : ℕ) (hb : 3 ≤ b) (L j : ℕ) (hj : 0 < j) 
         + (if r = 0 then ((b : ℂ) ^ L)⁻¹ else 0) := by
     intro r _
     rcases eq_or_ne r 0 with rfl | hr0
-    · rw [if_pos rfl, if_pos rfl]
+    · rw [ite_eq_left rfl, ite_eq_left rfl]
       simp only [Nat.cast_zero, mul_zero, zpow_zero]
       field_simp
       ring
-    · rw [if_neg hr0, if_neg hr0]; ring
+    · rw [ite_eq_right hr0, ite_eq_right hr0]; ring
   rw [Finset.sum_congr rfl hexp, Finset.sum_add_distrib, ← Finset.mul_sum, hgeom, mul_zero,
     zero_add, Finset.sum_ite_eq' (range q) 0 (fun _ => ((b : ℂ) ^ L)⁻¹),
-    if_pos (Finset.mem_range.mpr hqpos), inv_pow]
+    ite_eq_left (Finset.mem_range.mpr hqpos), inv_pow]
 
 /-- **The converse.**  `StateLaw` at every `L` gives the autocorrelation spectrum. -/
 theorem hAutoCorr_of_stateLaw (b : ℕ) (hb : 3 ≤ b) (h : ∀ L, StateLaw b L) : HAutoCorr b := by
@@ -1358,7 +1358,7 @@ theorem hAutoCorr_of_stateLaw (b : ℕ) (hb : 3 ≤ b) (h : ∀ L, StateLaw b L)
     have hswap : (∑ r ∈ range q, zetaRoot q ^ ((jj : ℤ) * (r : ℤ)))
         = ∑ r ∈ range q, zetaRoot q ^ ((r : ℤ) * (jj : ℤ)) :=
       Finset.sum_congr rfl fun r _ => by rw [mul_comm]
-    rw [hswap, sum_zetaRoot_zpow q hqpos, if_neg]
+    rw [hswap, sum_zetaRoot_zpow q hqpos, ite_eq_right]
     intro hdvd
     have := Int.le_of_dvd (by exact_mod_cast hjj) hdvd
     omega
@@ -2149,8 +2149,8 @@ theorem norm_corrSum_sub_omega (b : ℕ) (hb : 3 ≤ b) (j L N : ℕ) :
       ≤ (if ¬ (((b : ℤ) - 1) ∣ (omegaCarry b (n + L) - omegaCarry b n)) then (2 : ℝ) else 0) := by
     intro n _
     by_cases hd : ((b : ℤ) - 1) ∣ (omegaCarry b (n + L) - omegaCarry b n)
-    · rw [if_neg (by simpa using hd), hoff n hd, sub_self, norm_zero]
-    · rw [if_pos hd]
+    · rw [ite_eq_right (by simpa using hd), hoff n hd, sub_self, norm_zero]
+    · rw [ite_eq_left hd]
       refine (norm_sub_le _ _).trans ?_
       rw [norm_zetaRoot_zpow, norm_zetaRoot_zpow]
       norm_num

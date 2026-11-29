@@ -92,9 +92,9 @@ theorem prime_le_of_dvd_P₀ (G : GridParams) {p : ℕ} (hp : p.Prime) (hdvd : p
     · obtain ⟨i, -, hi⟩ := hp.prime.exists_mem_finset_dvd hB
       obtain ⟨i', -, hii⟩ := hp.prime.exists_mem_finset_dvd hi
       by_cases h : i = i'
-      · rw [if_pos h] at hii
+      · rw [ite_eq_left h] at hii
         exact absurd (Nat.le_of_dvd Nat.one_pos hii) (by have := hp.two_le; omega)
-      · rw [if_neg h] at hii
+      · rw [ite_eq_right h] at hii
         have hpos : 0 < Nat.dist (G.ρ i) (G.ρ i') :=
           Nat.dist_pos_of_ne (fun h' => h (G.ρ_injective h'))
         have hle : p ≤ Nat.dist (G.ρ i) (G.ρ i') := Nat.le_of_dvd hpos hii

@@ -69,7 +69,7 @@ lemma pow_clog_le (n : ℕ) (hn : 1 ≤ n) : 4 ^ Nat.clog 4 n ≤ 4 * n := by
   rcases eq_or_lt_of_le hn with h | h
   · simp [← h]
   · have hm : 1 ≤ Nat.clog 4 n := Nat.clog_pos (by norm_num) h
-    have hlt := Nat.pow_pred_clog_lt_self (b := 4) (by norm_num) h
+    have hlt := Nat.pow_pred_clog_lt_self 4 h
     calc 4 ^ Nat.clog 4 n = 4 ^ (Nat.clog 4 n - 1) * 4 := by
           rw [← pow_succ]; congr 1; omega
       _ ≤ n * 4 := Nat.mul_le_mul_right 4 (le_of_lt hlt)
@@ -241,7 +241,7 @@ lemma pow_clog_le_gen {b : ℕ} (hb : 2 ≤ b) (n : ℕ) (hn : 1 ≤ n) :
     b ^ Nat.clog b n ≤ b * n := by
   rcases eq_or_lt_of_le hn with h | h
   · simp [← h]; omega
-  · have hlt := Nat.pow_pred_clog_lt_self (b := b) (by omega) h
+  · have hlt := Nat.pow_pred_clog_lt_self b h
     have hm : 1 ≤ Nat.clog b n := Nat.clog_pos (by omega) h
     calc b ^ Nat.clog b n = b ^ (Nat.clog b n - 1) * b := by
           rw [← pow_succ]; congr 1; omega

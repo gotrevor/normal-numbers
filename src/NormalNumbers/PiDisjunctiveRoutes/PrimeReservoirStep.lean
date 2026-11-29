@@ -102,10 +102,10 @@ theorem bbpReservoirExit_mod_one (n : ℕ) : ∃ z : ℤ, bbpReservoirExit n =
         have h5 : ¬ (8 * k + 5 ≤ 4 * (2 * k) + 4) := by omega
         simp only [h5, and_false, if_false, sub_zero]
         by_cases hp : Nat.Prime (8 * k + 1)
-        · rw [if_pos ⟨hp, by omega, by omega⟩, if_pos hp]
-        · rw [if_neg (fun h => hp h.1), if_neg hp]
+        · rw [ite_eq_left ⟨hp, by omega, by omega⟩, ite_eq_left hp]
+        · rw [ite_eq_right (fun h => hp h.1), ite_eq_right hp]
       · intro b _ hb
-        rw [reservoirTerm, if_neg (fun h => hb (by omega)), if_neg (fun h => by omega), sub_zero,
+        rw [reservoirTerm, ite_eq_right (fun h => hb (by omega)), ite_eq_right (fun h => by omega), sub_zero,
           mul_zero]
       · intro h; exact absurd (Finset.mem_range.2 (by omega)) h
     rw [hsum]
@@ -113,9 +113,9 @@ theorem bbpReservoirExit_mod_one (n : ℕ) : ∃ z : ℤ, bbpReservoirExit n =
     rw [show 4 * (2 * (k : ℝ)) + 1 = 8 * k + 1 by ring, show 4 * (2 * k) + 1 = 8 * k + 1 by ring]
     by_cases hp : Nat.Prime (8 * k + 1)
     · have := Fact.mk hp
-      rw [if_pos hp, if_pos hp]
+      rw [ite_eq_left hp, ite_eq_left hp]
       have h2 := two_pow_half_eq (p := 8 * k + 1) (by omega)
-      rw [if_pos (by omega), show (8 * k + 1) / 2 = 4 * k by omega] at h2
+      rw [ite_eq_left (by omega), show (8 * k + 1) / 2 = 4 * k by omega] at h2
       obtain ⟨z, hz⟩ := real_div_eq_int_add_of_zmod (p := 8 * k + 1) (by omega)
         (4 * 16 ^ (k + 1)) (by
           push_cast
@@ -125,7 +125,7 @@ theorem bbpReservoirExit_mod_one (n : ℕ) : ∃ z : ℤ, bbpReservoirExit n =
       refine ⟨z, ?_⟩
       push_cast at hz
       rw [← hz]; ring
-    · rw [if_neg hp, if_neg hp]; exact ⟨0, by simp⟩
+    · rw [ite_eq_right hp, ite_eq_right hp]; exact ⟨0, by simp⟩
   · -- n = 2k+1: the pole is p = 8k+5 at j = k, coefficient -1, exponent k+2.
     have hsum : bbpReservoirExit (2 * k + 1) =
         -((16 : ℝ) ^ (k + 2) * (if Nat.Prime (8 * k + 5) then 1 / (8 * (k : ℝ) + 5) else 0)) := by
@@ -134,10 +134,10 @@ theorem bbpReservoirExit_mod_one (n : ℕ) : ∃ z : ℤ, bbpReservoirExit n =
         have h1 : ¬ (4 * (2 * k + 1) < 8 * k + 1) := by omega
         simp only [h1, and_false, false_and, if_false, zero_sub]
         by_cases hp : Nat.Prime (8 * k + 5)
-        · rw [if_pos ⟨hp, by omega, by omega⟩, if_pos hp]; ring
-        · rw [if_neg (fun h => hp h.1), if_neg hp]; ring
+        · rw [ite_eq_left ⟨hp, by omega, by omega⟩, ite_eq_left hp]; ring
+        · rw [ite_eq_right (fun h => hp h.1), ite_eq_right hp]; ring
       · intro b _ hb
-        rw [reservoirTerm, if_neg (fun h => by omega), if_neg (fun h => hb (by omega)), sub_zero,
+        rw [reservoirTerm, ite_eq_right (fun h => by omega), ite_eq_right (fun h => hb (by omega)), sub_zero,
           mul_zero]
       · intro h; exact absurd (Finset.mem_range.2 (by omega)) h
     rw [hsum]
@@ -146,9 +146,9 @@ theorem bbpReservoirExit_mod_one (n : ℕ) : ∃ z : ℤ, bbpReservoirExit n =
       show 4 * (2 * k + 1) + 1 = 8 * k + 5 by ring]
     by_cases hp : Nat.Prime (8 * k + 5)
     · have := Fact.mk hp
-      rw [if_pos hp, if_pos hp]
+      rw [ite_eq_left hp, ite_eq_left hp]
       have h2 := two_pow_half_eq (p := 8 * k + 5) (by omega)
-      rw [if_neg (by omega), show (8 * k + 5) / 2 = 4 * k + 2 by omega] at h2
+      rw [ite_eq_right (by omega), show (8 * k + 5) / 2 = 4 * k + 2 by omega] at h2
       obtain ⟨z, hz⟩ := real_div_eq_int_add_of_zmod (p := 8 * k + 5) (by omega)
         (-16 ^ (k + 2)) (by
           push_cast
@@ -158,6 +158,6 @@ theorem bbpReservoirExit_mod_one (n : ℕ) : ∃ z : ℤ, bbpReservoirExit n =
       refine ⟨z, ?_⟩
       push_cast at hz
       rw [← hz]; ring
-    · rw [if_neg hp, if_neg hp]; exact ⟨0, by simp⟩
+    · rw [ite_eq_right hp, ite_eq_right hp]; exact ⟨0, by simp⟩
 
 end NormalNumbers.PiDisjunctiveRoutes

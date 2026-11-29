@@ -6,6 +6,7 @@ Authors: Trevor Morris
 import NormalNumbers.QSpanNormal
 import NormalNumbers.DecayAeNormal
 import NormalNumbers.PowerBaseLimit
+import NormalNumbers.UniformPMF
 
 /-!
 # What the digits of a rational combination can look like
@@ -179,7 +180,7 @@ theorem normal_thin_cover (b : ℕ) (hb : 2 ≤ b) (s : ℕ → ℕ) (hsb : ∀ 
     have e : ∀ t : ℕ, (t : ℝ) * (V t).card / (b : ℝ) ^ t = ∑ v ∈ V t, (t : ℝ) * ((b : ℝ) ^ t)⁻¹ := by
       intro t; rw [Finset.sum_const, nsmul_eq_mul]; ring
     simp_rw [e]
-    refine tendsto_finset_sum _ fun t _ => tendsto_finset_sum _ fun v _ => ?_
+    refine tendsto_finsetSum _ fun t _ => tendsto_finsetSum _ fun v _ => ?_
     exact (PowerBase.tendsto_winCount_wordOf (by omega) hs t v).const_mul _
   filter_upwards [hlim.eventually (gt_mem_nhds hδ), eventually_gt_atTop 0] with n hn hn0 I ℓ hI
   have hnpos : (0 : ℝ) < n := by exact_mod_cast hn0
@@ -275,7 +276,7 @@ theorem flatten_cover {α γ : Type*} [Inhabited α] [Inhabited γ] (out : γ �
       · rw [Finset.sum_insert hnot, List.filter_cons_of_neg (by simpa using hc)]
         simp only [if_true]
         rw [Finset.sum_congr rfl fun p hp => by
-          rw [if_neg (fun h : p = p0 => hnot (h ▸ hp))]]
+          rw [ite_eq_right (fun h : p = p0 => hnot (h ▸ hp))]]
         omega
     · refine ⟨I, g, ?_, ?_⟩
       · intro p hp
@@ -492,7 +493,7 @@ theorem core_bound (b : ℕ) (hb : 2 ≤ b) (x y : ℝ) (a c : ℤ) (hz : IsNorm
   set Sh := ((cs.filter fun e => ¬ t₀ ≤ (out e).length).map fun e => (out e).length).sum
   set Lg := ∑ p ∈ I, (out (g p)).length
   have hSh : Sh ≤ cs.length * t₀ := by
-    have := List.sum_le_card_nsmul ((cs.filter fun e => ¬ t₀ ≤ (out e).length).map
+    have := List.sum_le_length_nsmul ((cs.filter fun e => ¬ t₀ ≤ (out e).length).map
       fun e => (out e).length) t₀ (by
         intro v hv
         obtain ⟨e, he, rfl⟩ := List.mem_map.mp hv
@@ -605,7 +606,7 @@ theorem span_jointDim_budget (b : ℕ) (hb : 2 ≤ b) (x y : ℝ) (c₁ c₂ : �
 
 /-- Independent uniform letters of `Fin m × Fin m`. -/
 noncomputable def pairs (m : ℕ) [NeZero m] : Measure (ℕ → Fin m × Fin m) :=
-  Measure.infinitePi (fun _ => (PMF.uniformOfFintype (Fin m × Fin m)).toMeasure)
+  Measure.infinitePi (fun _ => (uniformPMF (Fin m × Fin m)).toMeasure)
 
 /-- The real with base-`b` digits `dX (ω i).1`. -/
 noncomputable def realX {m : ℕ} (b : ℕ) (dX : Fin m → ℕ) (ω : ℕ → Fin m × Fin m) : ℝ :=
@@ -648,7 +649,7 @@ open DecayAeNormal in
 theorem fourierMean_orbit_eq (b : ℕ) (z : ℝ) (h : ℤ) (N : ℕ) :
     fourierMean (orbit b z) h N = weylAvg b z h N := by
   unfold fourierMean weylAvg
-  congr 1
+  refine congrArg (· / _) ?_
   refine Finset.sum_congr rfl fun k _ => ?_
   have := ee_int_mul_fract h (z * (b : ℝ) ^ k)
   unfold ee at this
@@ -801,7 +802,7 @@ theorem weylAvg_tendsto_zero_of_isNormal (b : ℕ) (hb : 2 ≤ b) (z : ℝ) (hz 
   refine (weyl_of_equidistributed _ (fun k => ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩) hz h
     hh).congr fun N => ?_
   rw [← fourierMean_orbit_eq, fourierMean]
-  congr 1
+  refine congrArg (· / _) ?_
   refine Finset.sum_congr rfl fun k _ => ?_
   unfold DecayAeNormal.ee orbit; push_cast; ring_nf
 
@@ -908,8 +909,8 @@ theorem weyl2_of_boxFreq (b : ℕ) (hb : 2 ≤ b) (u v : ℕ → ℝ)
         simp only [Prod.mk.injEq] at this
         rw [this.1, this.2]),
       Finset.sum_const, nsmul_eq_mul]
+    -- v4.36 port: `congr 3` now closes the filter congruence itself.
     congr 3
-    exact Finset.filter_congr fun n _ => by simp only [Prod.mk.injEq]
   rcases (Metric.tendsto_atTop.1 hPlim) (ε / 2) (by linarith) with ⟨N₀, hN₀⟩
   refine ⟨max N₀ 1, fun N hN => ?_⟩
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast le_of_max_le_right hN
@@ -1078,7 +1079,7 @@ theorem isNormal_span_of_jointNormal (b : ℕ) (hb : 2 ≤ b) (x y : ℝ)
       (fun n => ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩) hbox a c h hac hh
     refine this.congr fun N => ?_
     unfold weylAvg
-    congr 1
+    refine congrArg (· / _) ?_
     refine Finset.sum_congr rfl fun n _ => ?_
     unfold orbit
     rw [show (h : ℝ) * (a * Int.fract (x * b ^ n) + c * Int.fract (y * b ^ n))
@@ -1216,7 +1217,7 @@ theorem measurePreserving_shiftK (P : Measure α) [IsProbabilityMeasure P] (k : 
       (Measure.infinitePi fun _ : ℕ => P) := by
   classical
   have hm : Measurable (shiftK (α := α) k) :=
-    measurable_pi_lambda _ fun j => measurable_pi_apply (k + j)
+    Measurable.of_eval fun j => measurable_pi_apply (k + j)
   refine ⟨hm, ?_⟩
   refine Measure.eq_infinitePi _ fun s t ht => ?_
   rw [Measure.map_apply hm (MeasurableSet.pi s.countable_toSet fun i _ => ht i)]
@@ -1307,15 +1308,15 @@ theorem second_moment_le_of_indep {Ω : Type*} [MeasurableSpace Ω] (μ : Measur
       = ∑ k ∈ Finset.range N, ∑ l ∈ Finset.range N, w k ω * (starRingEnd ℂ) (w l ω) := fun _ => rfl
   have hI : Integrable (fun ω => ∑ k ∈ Finset.range N, ∑ l ∈ Finset.range N,
       w k ω * (starRingEnd ℂ) (w l ω)) μ :=
-    integrable_finset_sum _ fun k _ => integrable_finset_sum _ fun l _ => hint k l
+    integrable_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ => hint k l
   calc ∫ ω, ‖∑ k ∈ Finset.range N, (z k ω - c)‖ ^ 2 ∂μ
       = ∫ ω, RCLike.re (∑ k ∈ Finset.range N, ∑ l ∈ Finset.range N,
           w k ω * (starRingEnd ℂ) (w l ω)) ∂μ := integral_congr_ae (Eventually.of_forall fun ω => hsq ω)
     _ = RCLike.re (∑ k ∈ Finset.range N, ∑ l ∈ Finset.range N,
           ∫ ω, w k ω * (starRingEnd ℂ) (w l ω) ∂μ) := by
-        rw [integral_re hI, integral_finset_sum _ fun k _ => integrable_finset_sum _ fun l _ => hint k l]
+        rw [integral_re hI, integral_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ => hint k l]
         congr 1
-        exact Finset.sum_congr rfl fun k _ => integral_finset_sum _ fun l _ => hint k l
+        exact Finset.sum_congr rfl fun k _ => integral_finsetSum _ fun l _ => hint k l
     _ ≤ ∑ k ∈ Finset.range N, ∑ l ∈ Finset.range N, ‖∫ ω, w k ω * (starRingEnd ℂ) (w l ω) ∂μ‖ := by
         refine (RCLike.re_le_norm _).trans ?_
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => norm_sum_le _ _)
@@ -1503,9 +1504,9 @@ theorem integral_ee_digSK_indep (P : Measure α) [IsProbabilityMeasure P] (b : �
     exact this.symm
   simp_rw [winF_repr]
   have e := hind.integral_fun_mul_eq_mul_integral
-    ((measurable_of_countable (winF b T h k K)).comp (measurable_pi_lambda _ fun i => measurable_pi_apply _)).aestronglyMeasurable
+    ((measurable_of_countable (winF b T h k K)).comp (Measurable.of_eval fun i => measurable_pi_apply _)).aestronglyMeasurable
     ((Complex.continuous_conj.measurable.comp (measurable_of_countable (winF b T h l K))).comp
-      (measurable_pi_lambda _ fun i => measurable_pi_apply _)).aestronglyMeasurable
+      (Measurable.of_eval fun i => measurable_pi_apply _)).aestronglyMeasurable
   simp only [Function.comp_def] at e
   rw [e]
   rw [integral_conj]
@@ -1536,7 +1537,7 @@ theorem ae_tendsto_digS (P : Measure α) [IsProbabilityMeasure P] (b : ℕ) (hb 
   have hmK : ∀ K, Measurable fun ω => ee (h * digSK b T K ω) := fun K =>
     measurable_ee.comp ((measurable_digSK b T K).const_mul _)
   have hshm : ∀ k, Measurable (shiftK (α := α) k) := fun k =>
-    measurable_pi_lambda _ fun j => measurable_pi_apply (k + j)
+    Measurable.of_eval fun j => measurable_pi_apply (k + j)
   have hzm : ∀ K k, Measurable (z K k) := fun K k => (hmK K).comp (hshm k)
   have hz1 : ∀ K k ω, ‖z K k ω‖ ≤ 1 := fun K k ω => (norm_ee _).le
   have hzc : ∀ K k, ∫ ω, z K k ω ∂μ = c K := by
@@ -1581,7 +1582,7 @@ theorem ae_tendsto_digS (P : Measure α) [IsProbabilityMeasure P] (b : ℕ) (hb 
   have hw : weylAvg b (digS b T ω) h N - (∑ k ∈ Finset.range N, z K k ω) / N
       = (∑ k ∈ Finset.range N, (ee (h * digS b T (shiftK k ω)) - z K k ω)) / N := by
     rw [weylAvg, Finset.sum_sub_distrib, sub_div]
-    congr 2
+    refine congrArg (fun s => s / (N : ℂ) - _) ?_
     exact Finset.sum_congr rfl fun k _ => ee_pow_mul_digS b hb T h k ω
   have hwb : ‖weylAvg b (digS b T ω) h N - (∑ k ∈ Finset.range N, z K k ω) / N‖ ≤ δ K := by
     rw [hw, norm_div, Complex.norm_natCast, div_le_iff₀ hNpos]
@@ -1772,10 +1773,10 @@ open DecayAeNormal in
 /-- One factor of the product: the digit polynomials. -/
 theorem integral_ee_pair_factor {m : ℕ} [NeZero m] (b : ℕ) (dX dY : Fin m → ℕ) (a c h : ℤ) (j : ℕ) :
     ∫ p, ee (h * ((((fun p : Fin m × Fin m => a * dX p.1 + c * dY p.2) p : ℤ) : ℝ) / (b : ℝ) ^ (j + 1)))
-        ∂(PMF.uniformOfFintype (Fin m × Fin m)).toMeasure =
+        ∂(uniformPMF (Fin m × Fin m)).toMeasure =
       digitPoly dX (a * h / (b : ℝ) ^ (j + 1)) * digitPoly dY (c * h / (b : ℝ) ^ (j + 1)) := by
   rw [PMF.integral_eq_sum]
-  simp only [PMF.uniformOfFintype_apply, Fintype.card_prod, Fintype.card_fin]
+  simp only [uniformPMF_apply, Fintype.card_prod, Fintype.card_fin]
   unfold digitPoly
   rw [div_mul_div_comm, Finset.sum_mul_sum, Fintype.sum_prod_type, Finset.sum_div]
   refine Finset.sum_congr rfl fun x _ => ?_
@@ -1819,7 +1820,7 @@ theorem ae_tendsto_nuHat (b m : ℕ) [NeZero m] (hb : 2 ≤ b) (dX dY : Fin m �
     (hX : ∀ j, dX j < b) (hY : ∀ j, dY j < b) (a c : ℤ) (h : ℤ) :
     ∀ᵐ ω ∂pairs m, Tendsto (weylAvg b (combo b dX dY a c ω) h) atTop
       (nhds (nuHat b dX dY a c h)) := by
-  have := ae_tendsto_digS (PMF.uniformOfFintype (Fin m × Fin m)).toMeasure b hb
+  have := ae_tendsto_digS (uniformPMF (Fin m × Fin m)).toMeasure b hb
     (fun p => a * dX p.1 + c * dY p.2) h
   simp only [nuHat, combo_eq_digS b hb]
   exact this
@@ -1832,12 +1833,12 @@ theorem nuHat_eq_zero_iff (b m : ℕ) [NeZero m] (hb : 2 ≤ b) (dX dY : Fin m �
     (hX : ∀ j, dX j < b) (hY : ∀ j, dY j < b) (a c : ℤ) (h : ℤ) :
     nuHat b dX dY a c h = 0 ↔ ∃ i : ℕ, 1 ≤ i ∧
       digitPoly dX (a * h / (b : ℝ) ^ i) * digitPoly dY (c * h / (b : ℝ) ^ i) = 0 := by
-  have key := integral_ee_digS_eq_zero_iff (PMF.uniformOfFintype (Fin m × Fin m)).toMeasure b hb
+  have key := integral_ee_digS_eq_zero_iff (uniformPMF (Fin m × Fin m)).toMeasure b hb
     (fun p => a * dX p.1 + c * dY p.2) h
   simp only [integral_ee_pair_factor] at key
   have hn : nuHat b dX dY a c h = ∫ ω, DecayAeNormal.ee (h * digS b (fun p : Fin m × Fin m =>
       a * dX p.1 + c * dY p.2) ω) ∂Measure.infinitePi
-        (fun _ : ℕ => (PMF.uniformOfFintype (Fin m × Fin m)).toMeasure) := by
+        (fun _ : ℕ => (uniformPMF (Fin m × Fin m)).toMeasure) := by
     simp only [nuHat, combo_eq_digS b hb]; rfl
   rw [hn, key]
   constructor
@@ -2064,14 +2065,14 @@ theorem pairs_prefix_le (n : ℕ) (w : List (Fin (10 * 10))) :
   let t : ℕ → Set (Fin 5 × Fin 5) := fun i => emb5 ⁻¹' {w.getD i 0}
   have hsub : {ω | pre (fun i => emb5 (ω i)) n = w} ⊆ Set.pi (Finset.range n : Set ℕ) t := by
     intro ω hω i hi
-    simp only [Set.mem_setOf_eq] at hω
+    simp only [Set.mem_ofPred_eq] at hω
     simp only [Finset.coe_range, Set.mem_Iio] at hi
     subst hω
     simp [t, pre, hi]
   refine (measure_mono hsub).trans ?_
-  rw [pairs, Measure.infinitePi_pi (μ := fun _ : ℕ => (PMF.uniformOfFintype (Fin 5 × Fin 5)).toMeasure)
+  rw [pairs, Measure.infinitePi_pi (μ := fun _ : ℕ => (uniformPMF (Fin 5 × Fin 5)).toMeasure)
     (fun i _ => MeasurableSet.of_discrete)]
-  refine (Finset.prod_le_prod' (s := Finset.range n) (g := fun _ => (25 : ℝ≥0∞)⁻¹)
+  refine (Finset.prod_le_prod (s := Finset.range n) (g := fun _ => (25 : ℝ≥0∞)⁻¹)
     fun i _ => ?_).trans (by simp)
   by_cases h : ∃ p, emb5 p = w.getD i 0
   · obtain ⟨p, hp⟩ := h
@@ -2079,7 +2080,7 @@ theorem pairs_prefix_le (n : ℕ) (w : List (Fin (10 * 10))) :
       ext q; simp only [t, Set.mem_preimage, Set.mem_singleton_iff]
       exact ⟨fun hq => emb5_injective (hq.trans hp.symm), fun hq => hq ▸ hp⟩
     rw [this, PMF.toMeasure_apply_singleton _ _ MeasurableSet.of_discrete,
-      PMF.uniformOfFintype_apply]
+      uniformPMF_apply]
     simp
   · have : t i = ∅ := by
       ext q; simp only [t, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_empty_iff_false,
@@ -2137,7 +2138,7 @@ theorem shortEv_le (T : FST (10 * 10)) (n : ℕ) :
     rintro ω ⟨π, hπ, hrun⟩
     simp only [Set.mem_iUnion, Finset.mem_filter, Finset.mem_range]
     refine ⟨π.length, ⟨by omega, hπ⟩, fun i => π.get i, ?_⟩
-    simp only [Set.mem_setOf_eq, List.ofFn_get]; exact hrun.symm
+    simp only [Set.mem_ofPred_eq, List.ofFn_get]; exact hrun.symm
   refine (measure_mono hsub).trans ((measure_biUnion_finset_le _ _).trans ?_)
   calc ∑ l ∈ (Finset.range n).filter (fun l => 5 * l < 3 * n), pairs 5 (⋃ v : Fin l → Fin (10 * 10),
         {ω | pre (fun i => emb5 (ω i)) n = T.run (List.ofFn v)})

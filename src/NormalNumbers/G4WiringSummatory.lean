@@ -555,15 +555,15 @@ lemma card_parity_Ico (t : ℕ) (ht : t < 2) (a b : ℕ) (hab : a ≤ b) :
   | succ b hb ih =>
       rw [show b + 1 = b.succ from rfl, Nat.Ico_succ_right_eq_insert_Ico hb, Finset.filter_insert]
       by_cases hbt : b % 2 = t
-      · rw [if_pos hbt, Finset.card_insert_of_notMem (by simp)]
+      · rw [ite_eq_left hbt, Finset.card_insert_of_notMem (by simp)]
         have h2 : ¬ (b.succ % 2 = t) := by omega
-        rw [if_pos hbt] at ih
-        rw [if_neg h2]
+        rw [ite_eq_left hbt] at ih
+        rw [ite_eq_right h2]
         omega
-      · rw [if_neg hbt]
+      · rw [ite_eq_right hbt]
         have h2 : b.succ % 2 = t := by omega
-        rw [if_neg hbt] at ih
-        rw [if_pos h2]
+        rw [ite_eq_right hbt] at ih
+        rw [ite_eq_left h2]
         omega
 
 /-- Evens and odds in `[a,b)` differ in count by at most one. -/
@@ -572,7 +572,7 @@ lemma card_parity_Ico_le (t : ℕ) (ht : t < 2) (a b : ℕ) (hab : a ≤ b) :
     ∧ (b - a) ≤ 2 * ((Finset.Ico a b).filter (fun n => n % 2 = t)).card + 1 := by
   have h := card_parity_Ico t ht a b hab
   by_cases h1 : b % 2 = t <;> by_cases h2 : a % 2 = t <;>
-    simp only [h1, h2, if_pos, if_neg, if_true, if_false] at h <;> omega
+    simp only [h1, h2, ite_eq_left, ite_eq_right, if_true, if_false] at h <;> omega
 
 /-- `parityDisc` in terms of the class difference. -/
 lemma norm_parityDisc_le (N j : ℕ) (r : ℕ → ℂ) (hr : ∀ n, ‖r n‖ ≤ 1) (D : ℝ)
@@ -645,11 +645,11 @@ lemma fullSiteMean_sub_halfAvg_mul (N : ℕ) (h : ℤ) (j : ℕ) (hj : 1 ≤ j) 
   have hNc : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
   have hfull : ∑ n ∈ S, ePhase ((h:ℝ) * omegaR (n + j) / (4:ℝ)^j) = α * Se + So := by
     rw [← Finset.sum_filter_add_sum_filter_not S (fun n => 2 ∣ n + j), hSe, hSo, Finset.mul_sum]
-    congr 1
+    refine congrArg₂ (· + ·) ?_ ?_
     · refine Finset.sum_congr rfl (fun n hn => ?_)
-      rw [fullPhase_eq h j n hj, if_pos (Finset.mem_filter.mp hn).2]
+      rw [fullPhase_eq h j n hj, ite_eq_left (Finset.mem_filter.mp hn).2]
     · refine Finset.sum_congr rfl (fun n hn => ?_)
-      rw [fullPhase_eq h j n hj, if_neg (Finset.mem_filter.mp hn).2, one_mul]
+      rw [fullPhase_eq h j n hj, ite_eq_right (Finset.mem_filter.mp hn).2, one_mul]
   have hrough : roughSiteMean N h j 2 = (Se + So) / N := by
     rw [roughSiteMean_eq_winMean, winMean, hSe, hSo, Finset.sum_filter_add_sum_filter_not]
   have hfs : fullSiteMean N h j = (α * Se + So) / N := by
@@ -960,7 +960,7 @@ lemma prod_ge_one_sub_sum {ι : Type*} [DecidableEq ι] (s : Finset ι) (g ε : 
   have hmin := one_sub_sum_le_prod s (fun i => min (g i) 1) ε hε
     (fun i hi => le_min (hg i hi) zero_le_one) (fun _ _ => min_le_right _ _)
     (fun i hi => le_min (hlb i hi) (by linarith [hε i hi]))
-  refine hmin.trans (Finset.prod_le_prod (fun i hi => le_min (hg i hi) zero_le_one)
+  refine hmin.trans (Finset.prod_le_prod₀ (fun i hi => le_min (hg i hi) zero_le_one)
     (fun i _ => min_le_left _ _))
 
 /-- Split a partial product at a cut `j₀`: a crude positive bound below the cut, a Weierstrass
@@ -975,7 +975,7 @@ lemma prod_Icc_split_lower (J j₀ : ℕ) (hj₀1 : 1 ≤ j₀) (g ε : ℕ → 
   have hgnn : ∀ j, 1 ≤ j → 0 ≤ g j := fun j hj => le_trans hp0.le (hlow j hj)
   by_cases hcase : J < j₀
   · have hp : ∏ j ∈ Finset.Icc 1 J, p ≤ ∏ j ∈ Finset.Icc 1 J, g j :=
-      Finset.prod_le_prod (fun i _ => hp0.le) (fun i hi => hlow i (Finset.mem_Icc.mp hi).1)
+      Finset.prod_le_prod₀ (fun i _ => hp0.le) (fun i hi => hlow i (Finset.mem_Icc.mp hi).1)
     have hcard : (Finset.Icc 1 J).card = J := by simp
     rw [Finset.prod_const, hcard] at hp
     have hmono : p ^ j₀ ≤ p ^ J := pow_le_pow_of_le_one hp0.le hp1 (by omega)
@@ -990,7 +990,7 @@ lemma prod_Icc_split_lower (J j₀ : ℕ) (hj₀1 : 1 ≤ j₀) (g ε : ℕ → 
     rw [hIcc, ← hsplit]
     have hhead : p ^ j₀ ≤ ∏ j ∈ Finset.Ico 1 j₀, g j := by
       have hp : ∏ j ∈ Finset.Ico 1 j₀, p ≤ ∏ j ∈ Finset.Ico 1 j₀, g j :=
-        Finset.prod_le_prod (fun i _ => hp0.le) (fun i hi => hlow i (Finset.mem_Ico.mp hi).1)
+        Finset.prod_le_prod₀ (fun i _ => hp0.le) (fun i hi => hlow i (Finset.mem_Ico.mp hi).1)
       have hcard : (Finset.Ico 1 j₀).card = j₀ - 1 := by simp
       rw [Finset.prod_const, hcard] at hp
       have hmono : p ^ j₀ ≤ p ^ (j₀ - 1) := pow_le_pow_of_le_one hp0.le hp1 (by omega)
@@ -1170,15 +1170,15 @@ theorem roughIndependenceAt_two_of_summatory {h : ℤ} (hS : RoughSummatory h) :
       have hsplit := prod_Icc_split_lower J j₀ hj₀1 (fun j => if j ≤ J then g j else 1)
         (fun j => (B+1) * q j) p hp0 hp1 ?_ (fun j => by rw [hq]; positivity) ?_ hj₀
       · refine hsplit.trans_eq (Finset.prod_congr rfl (fun j hj => ?_))
-        rw [if_pos (Finset.mem_Icc.mp hj).2]
+        rw [ite_eq_left (Finset.mem_Icc.mp hj).2]
       · intro j hj1
         by_cases hjJ : j ≤ J
-        · rw [if_pos hjJ]; exact hgp j hj1 hjJ
-        · rw [if_neg hjJ]; exact hp1
+        · rw [ite_eq_left hjJ]; exact hgp j hj1 hjJ
+        · rw [ite_eq_right hjJ]; exact hp1
       · intro j hjj
         by_cases hjJ : j ≤ J
-        · rw [if_pos hjJ]; exact hgeps j (by omega) hjJ
-        · rw [if_neg hjJ]
+        · rw [ite_eq_left hjJ]; exact hgeps j (by omega) hjJ
+        · rw [ite_eq_right hjJ]
           have : (0:ℝ) ≤ (B+1) * q j := by rw [hq]; positivity
           linarith
     have hprodS : δ' * L ^ κ.re ≤ ∏ j ∈ Finset.Icc 1 J, ‖S j‖ := by
@@ -1551,7 +1551,7 @@ theorem parityDiscrepancy_of_summatory {h : ℤ} (hh : h ≠ 0) (hc : ¬ ChowlaS
         rw [← Finset.prod_mul_distrib]
         refine Finset.prod_congr rfl (fun j hj => ?_)
         show ‖fullSiteMean N h j‖ = (if j ≤ J then ‖fullSiteMean N h j‖ / r j else 1) * r j
-        rw [if_pos (Finset.mem_Icc.mp hj).2]
+        rw [ite_eq_left (Finset.mem_Icc.mp hj).2]
         field_simp [(hrpos j).ne']
       have hrprod : ∏ j ∈ Finset.Icc 1 J, r j = L ^ κ.re := by
         rw [hrdef, hκdef]; exact prod_rpow_sdExponent L hL0 h J
@@ -1560,18 +1560,18 @@ theorem parityDiscrepancy_of_summatory {h : ℤ} (hh : h ≠ 0) (hc : ¬ ChowlaS
     · intro j hj1
       by_cases hjJ : j ≤ J
       · simp only [hGdef]
-        rw [if_pos hjJ, le_div_iff₀ (hrpos j)]
+        rw [ite_eq_left hjJ, le_div_iff₀ (hrpos j)]
         exact (hsite j hj1 hjJ).2.1
       · simp only [hGdef]
-        rw [if_neg hjJ]
+        rw [ite_eq_right hjJ]
         exact hp21
     · intro j hjj
       by_cases hjJ : j ≤ J
       · simp only [hGdef]
-        rw [if_pos hjJ, le_div_iff₀ (hrpos j)]
+        rw [ite_eq_left hjJ, le_div_iff₀ (hrpos j)]
         exact (hsite j (by omega) hjJ).2.2
       · simp only [hGdef]
-        rw [if_neg hjJ]
+        rw [ite_eq_right hjJ]
         have : (0:ℝ) ≤ (2*Real.pi*|(h:ℝ)| + B + 1 + K*A) * q j := by positivity
         linarith
   have hminpow : L ^ ((m:ℝ)+1) ≤ min p₂ δ₂ * (N:ℝ) := hNpow

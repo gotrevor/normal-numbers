@@ -222,18 +222,18 @@ lemma card_fibres (K s K' : ℕ) (hK : K' ≤ K) :
   · intro β _
     refine Finset.mem_filter.2 ⟨Finset.mem_univ _, fun i hi => ?_⟩
     simp only
-    rw [dif_neg (by omega)]
+    rw [dite_eq_right (by omega)]
   · intro α hα
     have hα' := (Finset.mem_filter.1 hα).2
     funext i
     simp only
     by_cases h : K' ≤ (i : ℕ)
-    · rw [dif_pos h]; congr 1; ext; simp; omega
-    · rw [dif_neg h]; exact (hα' i (by omega)).symm
+    · rw [dite_eq_left h]; congr 1; ext; simp; omega
+    · rw [dite_eq_right h]; exact (hα' i (by omega)).symm
   · intro β _
     funext j
     simp only
-    rw [dif_pos (by omega)]
+    rw [dite_eq_left (by omega)]
     congr 1; ext; simp
 
 /-- The parameters of a member: fibre values of `d`, `t`, and the increments. -/
@@ -250,7 +250,7 @@ theorem params_injective {K s K' : ℕ} {d t d' t' : (Fin K → Fin (s + 1)) →
     intro α
     refine Finset.mem_filter.2 ⟨Finset.mem_univ _, fun i hi => ?_⟩
     show (if (i : ℕ) < K' then (0 : Fin (s + 1)) else α i) = 0
-    rw [if_pos hi]
+    rw [ite_eq_left hi]
   have hd0 : ∀ α, d (zeroLow K' α) = d' (zeroLow K' α) := fun α =>
     (Prod.ext_iff.1 (hp _ (hfib α))).1
   have ht0 : ∀ α, t (zeroLow K' α) = t' (zeroLow K' α) := fun α =>
@@ -262,7 +262,7 @@ theorem params_injective {K s K' : ℕ} {d t d' t' : (Fin K → Fin (s + 1)) →
     have this' : (if (i : ℕ) < K' then d (update (zeroLow K' α) i (α i)) - d (zeroLow K' α) else 0)
         = (if (i : ℕ) < K' then d' (update (zeroLow K' α) i (α i)) - d' (zeroLow K' α) else 0) :=
       congrFun (congrFun (Prod.ext_iff.1 (Prod.ext_iff.1 (hp _ (hfib α))).2).2 i) (α i)
-    rwa [if_pos hi', if_pos hi'] at this'
+    rwa [ite_eq_left hi', ite_eq_left hi'] at this'
   constructor
   · funext α
     rw [(additive_form h α).1, (additive_form h' α).1]
@@ -321,7 +321,7 @@ theorem card_family_le {K s K' M : ℕ} (hK : K' ≤ K)
             = (if (i : ℕ) < K' then p'.1 (update β i x) - p'.1 β else 0) := by
         intro i x
         by_cases hi : (i : ℕ) < K'
-        · rw [if_pos hi, if_pos hi]
+        · rw [ite_eq_left hi, ite_eq_left hi]
           have := congrFun (congrFun h3 ⟨i, hi⟩) x
           have hcast : Fin.castLE hK (⟨(i : ℕ), hi⟩ : Fin K') = i := Fin.ext rfl
           rw [hcast] at this
@@ -330,7 +330,7 @@ theorem card_family_le {K s K' M : ℕ} (hK : K' ≤ K)
             rw [abs_le] at a b ⊢; omega
           · have a := (hMp' (update β i x)).1; have b := (hMp' β).1
             rw [abs_le] at a b ⊢; omega
-        · rw [if_neg hi, if_neg hi]
+        · rw [ite_eq_right hi, ite_eq_right hi]
       exact Prod.ext e1 (Prod.ext e2 (funext fun i => funext fun x => e3 i x))
     obtain ⟨hd, ht⟩ := params_injective hcp hcp' hpar
     exact Prod.ext hd ht

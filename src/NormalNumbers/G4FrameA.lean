@@ -82,8 +82,19 @@ definitionally `gridFrameW`'s. -/
 theorem gridFrameWA_propA (W : TWeight) (a : ℕ → ℕ) (bb : ℕ) (hbb : 2 ≤ bb) (G : GridParams)
     (X : ℕ) (hne : (apSample X G.P₀ G.b₀).Nonempty) (sm : Finset ℕ) (γ : Torus G.rDim)
     {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) (D : ℕ) :
-    (gridFrameWA W a bb hbb G X hne sm γ hη hε D).PropA :=
-  gridFrameW_propA W bb hbb G X hne sm γ hη hε D
+    (gridFrameWA W a bb hbb G X hne sm γ hη hε D).PropA := by
+  -- v4.36 port: `gridFrameW_propA`'s proof, replayed for `gridFrameWA`.  Checking the old term
+  -- `gridFrameW_propA …` made the kernel compare the two frames (whose `S` fields differ)
+  -- through the now-unfoldable real arithmetic (13 GB, killed).
+  set fr := gridFrameWA W a bb hbb G X hne sm γ hη hε D with hfr
+  refine fr.propA_of_progressionW W rfl rfl 0 (fun α => (G.d_pos _).ne') rfl ?_
+  intro n hn
+  choose k hk1 hk2 using fun α : Fin fr.H => G.exists_mult_mul hn (G.atomEquiv.symm α)
+  refine ⟨k, hk1, ?_⟩
+  intro α p hp
+  have hpd : p ∣ G.d (G.atomEquiv.symm α) := (Nat.mem_primeFactors.1 hp).2.1
+  have : p ∣ k α := hpd.trans (hk2 α)
+  simpa [Nat.ModEq] using (Nat.mod_eq_zero_of_dvd this)
 
 /-- The frame character at the `a`-weighted vector, reindexed by the row equivalence. -/
 lemma torusChar_gridFrameWA_S (W : TWeight) (a : ℕ → ℕ) (bb : ℕ) (hbb : 2 ≤ bb)
@@ -133,7 +144,7 @@ theorem gridFrameWA_propC (W : TWeight) (a : ℕ → ℕ) (bb : ℕ) (hbb : 2 �
     hsP' hR1 hR ρ hk hθ0 (fun p hp _ => hsep q' hq'0 hq'D p hp) hM hlam' hlam
   -- every prime of `sm` is good and active, so the per-prime seed is the constant `θ₀`
   have hif : ∀ p ∈ sm, 4 * (if GoodPrime ρ p ∧ 1 ≤ a p then θ₀ else 0) / (p : ℝ)
-      = 4 * θ₀ / (p : ℝ) := fun p hp => by rw [if_pos ⟨hgood p hp, hact p hp⟩]
+      = 4 * θ₀ / (p : ℝ) := fun p hp => by rw [ite_eq_left ⟨hgood p hp, hact p hp⟩]
   rw [Finset.sum_congr rfl hif] at key
   have hsame : sampleAvg (gridFrameWA W a bb hbb G X hne sm γ hη hε D).P
       (gridFrameWA W a bb hbb G X hne sm γ hη hε D).S (torusChar q)
@@ -150,7 +161,7 @@ theorem gridFrameWA_propC (W : TWeight) (a : ℕ → ℕ) (bb : ℕ) (hbb : 2 �
   have hp0 : ∀ p ∈ sm, (0 : ℝ) < p := fun p hp => by exact_mod_cast (hs p hp).pos
   have hprod1 : (∏ p ∈ sm, (1 + lam' * (2 * ((shiftPhase ρ (coeffAL bb q') p).roots.card : ℝ) / p)))
       ≤ ∏ p ∈ sm, (1 + lam' * (2 * (Fintype.card G.Idx : ℝ) / p)) := by
-    refine Finset.prod_le_prod (fun p hp => ?_) (fun p hp => ?_)
+    refine Finset.prod_le_prod₀ (fun p hp => ?_) (fun p hp => ?_)
     · have := hp0 p hp
       positivity
     · have hpp := hp0 p hp
@@ -160,7 +171,7 @@ theorem gridFrameWA_propC (W : TWeight) (a : ℕ → ℕ) (bb : ℕ) (hbb : 2 �
   have hprod2 :
       (∏ p ∈ sm, (1 + Real.exp lam * (((shiftPhase ρ (coeffAL bb q') p).roots.card : ℝ) / p)))
       ≤ ∏ p ∈ sm, (1 + Real.exp lam * ((Fintype.card G.Idx : ℝ) / p)) := by
-    refine Finset.prod_le_prod (fun p hp => ?_) (fun p hp => ?_)
+    refine Finset.prod_le_prod₀ (fun p hp => ?_) (fun p hp => ?_)
     · have := hp0 p hp
       positivity
     · have hpp := hp0 p hp

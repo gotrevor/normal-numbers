@@ -118,7 +118,7 @@ noncomputable def shiftPhase (ρ : ι → ℕ) (x : ι → ℝ) (p : ℕ) : Loca
 
 lemma shiftPhase_eq {ρ : ι → ℕ} {x : ι → ℝ} {p : ℕ} (hp : 0 < p) (hk : 2 * Fintype.card ι ≤ p) :
     shiftPhase ρ x p = LocalPhase.ofShifts p ρ x hp hk := by
-  unfold shiftPhase; rw [dif_pos ⟨hp, hk⟩]
+  unfold shiftPhase; rw [dite_eq_left ⟨hp, hk⟩]
 
 /-- `θ` of the induced data is the local phase. -/
 lemma theta_ofShifts {p : ℕ} (ρ : ι → ℕ) (x : ι → ℝ) (hp : 0 < p) (hk : 2 * Fintype.card ι ≤ p)
@@ -126,18 +126,18 @@ lemma theta_ofShifts {p : ℕ} (ρ : ι → ℕ) (x : ι → ℝ) (hp : 0 < p) (
   unfold LocalPhase.θ localPhase LocalPhase.ofShifts
   simp only
   by_cases h : n % p ∈ Finset.univ.image (root p ρ)
-  · rw [if_pos h, Finset.sum_filter]
+  · rw [ite_eq_left h, Finset.sum_filter]
     refine Finset.sum_congr rfl fun i _ => ?_
     have hd : (p ∣ n + ρ i) ↔ (root p ρ i = n % p) := by
       rw [dvd_add_iff_mod_eq_root hp]; exact eq_comm
     simp only [hd]
     split_ifs <;> simp
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     symm
     refine Finset.sum_eq_zero fun i _ => ?_
     have : ¬ p ∣ n + ρ i := fun hd =>
       h (Finset.mem_image.2 ⟨i, Finset.mem_univ _, ((dvd_add_iff_mod_eq_root hp ρ i n).1 hd).symm⟩)
-    rw [if_neg this, mul_zero]
+    rw [ite_eq_right this, mul_zero]
 
 /-- **Good primes see every coefficient separately.**  When the roots are distinct mod `p`, the
 summed squared distances of the local phases equal `∑_i dist(x_i, ℤ)²`. -/

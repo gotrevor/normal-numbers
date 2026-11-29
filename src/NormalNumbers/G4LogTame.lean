@@ -32,12 +32,12 @@ theorem sum_natLog_primesBelow_le (M : ℕ) :
   have hpow : (2 : ℕ) ^ (∑ p ∈ M.primesBelow, Nat.log 2 p)
       = ∏ p ∈ M.primesBelow, 2 ^ Nat.log 2 p := (Finset.prod_pow_eq_pow_sum _ _ _).symm
   have hle : ∏ p ∈ M.primesBelow, 2 ^ Nat.log 2 p ≤ ∏ p ∈ M.primesBelow, p := by
-    refine Finset.prod_le_prod' fun p hp => ?_
+    refine Finset.prod_le_prod fun p hp => ?_
     have hp1 : 0 < p := (Nat.mem_primesBelow.1 hp).2.pos
     exact Nat.pow_log_le_self 2 hp1.ne'
   have hsub : ∏ p ∈ M.primesBelow, p ≤ primorial M := by
     rw [primorial]
-    refine Finset.prod_le_prod_of_subset_of_one_le' ?_ ?_
+    refine Finset.prod_le_prod_of_subset_of_one_le ?_ ?_
     · intro p hp
       have h1 := Nat.mem_primesBelow.1 hp
       simp only [Finset.mem_filter, Finset.mem_range]

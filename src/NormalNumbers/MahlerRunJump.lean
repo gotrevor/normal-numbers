@@ -417,41 +417,41 @@ theorem En_pos (s : Fin (S p b L)) : 0 < En s := by
 
 omit hb hp in
 theorem En_far {s : Fin (S p b L)} (hs : ix s ≤ L) : En s = Dh b (ix s) := by
-  unfold En; rw [if_pos hs]
+  unfold En; rw [ite_eq_left hs]
 
 omit hb hp in
 theorem Nn_far {D : Data p b L} {s : Fin (S p b L)} (hs : ix s ≤ L) :
     Nn D s = rs s % Dh b (ix s) := by
-  unfold Nn; rw [if_pos hs]
+  unfold Nn; rw [ite_eq_left hs]
 
 omit hb hp in
 theorem wd_far {s : Fin (S p b L)} (hs : ix s ≤ L) : wd s = wid p b L (ix s) := by
-  unfold wd; rw [if_pos hs]
+  unfold wd; rw [ite_eq_left hs]
 
 omit hb hp in
 theorem dig_far {D : Data p b L} {s : Fin (S p b L)} (hs : ix s ≤ L) :
     dig D s = rs s % Dh b (ix s) * p / Dh b (ix s) := by
-  unfold dig; rw [if_pos hs]
+  unfold dig; rw [ite_eq_left hs]
 
 omit hb hp in
 theorem En_jn {s : Fin (S p b L)} (hs : ix s = L + 1) :
     En s = p * Dh b (rs s) * Dn b L (rs s) := by
-  unfold En; rw [if_neg (by omega)]
+  unfold En; rw [ite_eq_right (by omega)]
 
 omit hb hp in
 theorem Nn_jn {D : Data p b L} {s : Fin (S p b L)} (hs : ix s = L + 1) :
     Nn D s = D.al (rs s) * p * Dn b L (rs s) + 1 := by
-  unfold Nn; rw [if_neg (by omega)]
+  unfold Nn; rw [ite_eq_right (by omega)]
 
 omit hb hp in
 theorem wd_jn {s : Fin (S p b L)} (hs : ix s = L + 1) :
     wd s = wid p b L (nx L (rs s)) / (p : ℚ) := by
-  unfold wd; rw [if_neg (by omega)]
+  unfold wd; rw [ite_eq_right (by omega)]
 
 omit hb hp in
 theorem dig_jn {D : Data p b L} {s : Fin (S p b L)} (hs : ix s = L + 1) :
     dig D s = D.dj (rs s) := by
-  unfold dig; rw [if_neg (by omega)]
+  unfold dig; rw [ite_eq_right (by omega)]
 
 /-- The three edge types. -/
 theorem nxt_cases {D : Data p b L} {s s' : Fin (S p b L)} (hs' : s' ∈ nxt D s) :
@@ -460,7 +460,7 @@ theorem nxt_cases {D : Data p b L} {s s' : Fin (S p b L)} (hs' : s' ∈ nxt D s)
     (ix s = L + 1 ∧ rs s ≤ L ∧ s' = far p b L (nx L (rs s)) (D.ap (rs s))) := by
   unfold nxt at hs'
   rcases state_cases hb hp s with hs | ⟨hs, hr⟩
-  · rw [if_pos hs] at hs'
+  · rw [ite_eq_left hs] at hs'
     simp only [List.singleton_append, List.mem_cons] at hs'
     rcases hs' with h1 | h1
     · exact Or.inl ⟨hs, h1⟩
@@ -468,7 +468,7 @@ theorem nxt_cases {D : Data p b L} {s s' : Fin (S p b L)} (hs' : s' ∈ nxt D s)
       · simp only [List.mem_singleton] at h1
         exact Or.inr (Or.inl ⟨hs, hc, h1⟩)
       · simp at h1
-  · rw [if_neg (by omega)] at hs'
+  · rw [ite_eq_right (by omega)] at hs'
     simp only [List.mem_singleton] at hs'
     exact Or.inr (Or.inr ⟨hs, hr, hs'⟩)
 
@@ -498,14 +498,14 @@ theorem dig_lt (s : Fin (S p b L)) : dig D s < p := by
   have hpe : p = 2 * b + L := h.hp
   unfold dig
   rcases state_cases h.hb h.hp s with hs | ⟨hs, hr⟩
-  · rw [if_pos hs]
+  · rw [ite_eq_left hs]
     have hD := Dh_pos (show 0 < b by omega) (ix s)
     have := rsr_lt h s hs
     rw [Nat.div_lt_iff_lt_mul hD]
     calc rs s % Dh b (ix s) * p < Dh b (ix s) * p :=
           Nat.mul_lt_mul_of_lt_of_le this (le_refl p) (by omega)
       _ = p * Dh b (ix s) := by ring
-  · rw [if_neg (by omega)]
+  · rw [ite_eq_right (by omega)]
     exact h.dj_lt _ hr
 
 omit h in
@@ -534,9 +534,9 @@ theorem intervals (s : Fin (S p b L)) :
     have hdnQ : (0 : ℚ) < (Dn b L (ix s) : ℚ) := by exact_mod_cast hdn0
     have hr1 : rs s % Dh b (ix s) < Dh b (ix s) := Nat.mod_lt _ hd0
     have hlo : lop D s = ((rs s % Dh b (ix s) : ℕ) : ℚ) / (Dh b (ix s) : ℚ) := by
-      unfold lop; rw [if_pos hs]
+      unfold lop; rw [ite_eq_left hs]
     have hwi : hip D s = lop D s + 1 / ((p : ℚ) * Dh b (ix s) * Dn b L (ix s)) := by
-      unfold hip wid; rw [if_pos hs]
+      unfold hip wid; rw [ite_eq_left hs]
     have hpos : (0 : ℚ) < 1 / ((p : ℚ) * Dh b (ix s) * Dn b L (ix s)) := by positivity
     refine ⟨by rw [hlo]; positivity, by rw [hwi]; linarith, ?_⟩
     rw [hwi, hlo]
@@ -575,10 +575,10 @@ theorem intervals (s : Fin (S p b L)) :
     have hlo : lop D s
         = ((D.al (rs s) : ℚ) * p * Dn b L (rs s) + 1)
           / ((p : ℚ) * Dh b (rs s) * Dn b L (rs s)) := by
-      unfold lop; rw [if_neg (by omega)]
+      unfold lop; rw [ite_eq_right (by omega)]
     have hwi : hip D s = lop D s
         + 1 / ((p : ℚ) * Dh b (nx L (rs s)) * Dn b L (nx L (rs s))) / (p : ℚ) := by
-      unfold hip wid; rw [if_neg (by omega)]
+      unfold hip wid; rw [ite_eq_right (by omega)]
     have hpos : (0 : ℚ)
         < 1 / ((p : ℚ) * Dh b (nx L (rs s)) * Dn b L (nx L (rs s))) / (p : ℚ) := by positivity
     refine ⟨by rw [hlo]; positivity, by rw [hwi]; linarith, ?_⟩

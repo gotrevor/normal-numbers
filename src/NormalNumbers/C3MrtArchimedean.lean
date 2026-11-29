@@ -452,7 +452,7 @@ theorem windowIndex_spec {z : ℂ} (hz : ‖z‖ = 1) {p : ℕ} (hp : 2 ≤ p) {
     |z.arg - 2 * π * windowIndex z t p| - resEps z < |t| * Real.log p ∧
       |t| * Real.log p < |z.arg - 2 * π * windowIndex z t p| + resEps z := by
   have hex := exists_window_of_resonant hz hp hres
-  rw [windowIndex, dif_pos hex]
+  rw [windowIndex, dite_eq_left hex]
   exact hex.choose_spec
 
 /-- The window count: with `|t| log p ≤ T` only the indices `|m| ≤ windowCount T z` occur. -/

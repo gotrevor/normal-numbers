@@ -30,7 +30,7 @@ namespace NormalNumbers
 open MeasureTheory
 
 /-- `B_k = (0,1) ∩ T^{-k}(A)`: the horizon set. -/
-def horizonSet (A : Set ℝ) (k : ℕ) : Set ℝ :=
+noncomputable def horizonSet (A : Set ℝ) (k : ℕ) : Set ℝ :=
   Set.Ioo 0 1 ∩ (gaussMap^[k]) ⁻¹' A
 
 lemma measurableSet_horizonSet {A : Set ℝ} (hA : MeasurableSet A) (k : ℕ) :
@@ -49,7 +49,8 @@ noncomputable def horizonIntegral (A : Set ℝ) (k : ℕ) (t : ℝ) : ℝ :=
 lemma integrableOn_tailDensity {t : ℝ} (ht : 0 ≤ t) :
     IntegrableOn (tailDensity t) (Set.Ioo (0 : ℝ) 1) volume := by
   have hcont : ContinuousOn (tailDensity t) (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.div continuousOn_const
+    apply ContinuousOn.div (f := fun _ : ℝ => 1 + t) (g := fun y : ℝ => (1 + t * y) ^ 2)
+      continuousOn_const
     · exact ((continuous_const.add
         (continuous_const.mul continuous_id)).pow 2).continuousOn
     · intro y hy

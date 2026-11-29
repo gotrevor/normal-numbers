@@ -153,7 +153,7 @@ lemma Mprod_le : (gridOf K N hK).Mprod ≤ gridDm K N ^ (2 * gridH K) := by
   unfold GridParams.Mprod
   calc ∏ α : (gridOf K N hK).Atom, (gridOf K N hK).d α ^ 2
       ≤ ∏ _α : (gridOf K N hK).Atom, gridDm K N ^ 2 :=
-        Finset.prod_le_prod' fun α _ => Nat.pow_le_pow_left (d_le hK α) 2
+        Finset.prod_le_prod fun α _ => Nat.pow_le_pow_left (d_le hK α) 2
     _ = (gridDm K N ^ 2) ^ Fintype.card (gridOf K N hK).Atom := by
         rw [Finset.prod_const, Finset.card_univ]
     _ = gridDm K N ^ (2 * gridH K) := by
@@ -168,7 +168,7 @@ lemma primorial_le :
   rw [hT]
   calc (∏ p ∈ (2 * T + 1).primesBelow, p)
       ≤ ∏ _p ∈ (2 * T + 1).primesBelow, (2 * T + 1) :=
-        Finset.prod_le_prod' fun p hp => (Nat.mem_primesBelow.1 hp).1.le
+        Finset.prod_le_prod fun p hp => (Nat.mem_primesBelow.1 hp).1.le
     _ = (2 * T + 1) ^ (2 * T + 1).primesBelow.card := Finset.prod_const _
     _ ≤ (2 * T + 1) ^ (2 * T + 1) := by
         apply Nat.pow_le_pow_right (by omega)
@@ -198,7 +198,7 @@ lemma distProd_le :
   calc (∏ i : (gridOf K N hK).Idx, ∏ i' : (gridOf K N hK).Idx,
         (if i = i' then 1 else Nat.dist ((gridOf K N hK).ρ i) ((gridOf K N hK).ρ i')))
       ≤ ∏ _i : (gridOf K N hK).Idx, ∏ _i' : (gridOf K N hK).Idx, (K + N) * gridDm K N :=
-        Finset.prod_le_prod' fun i _ => Finset.prod_le_prod' fun i' _ => hle i i'
+        Finset.prod_le_prod fun i _ => Finset.prod_le_prod fun i' _ => hle i i'
     _ = ((K + N) * gridDm K N) ^ (gridT K N ^ 2) := by
         simp only [Finset.prod_const, Finset.card_univ, card_Idx, ← pow_mul]
         congr 1

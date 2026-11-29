@@ -129,11 +129,11 @@ theorem prod_le_lcm_mul_pow {K : ℕ} (d : ℕ → ℕ) (hd : ∀ i, i < K → 0
       intro i hi
       rw [Finset.mem_range] at hi
       calc (∏ j ∈ range i, gcd (d i) (d j)) ≤ ∏ j ∈ range i, K :=
-            Finset.prod_le_prod' (fun j hj => hgcd i (Finset.mem_range.2 hi) j hj)
+            Finset.prod_le_prod (fun j hj => hgcd i (Finset.mem_range.2 hi) j hj)
         _ = K ^ i := by rw [Finset.prod_const, Finset.card_range]
         _ ≤ K ^ K := Nat.pow_le_pow_right (by omega) (le_of_lt hi)
     calc (∏ i ∈ range K, ∏ j ∈ range i, gcd (d i) (d j)) ≤ ∏ _i ∈ range K, K ^ K :=
-          Finset.prod_le_prod' hrow
+          Finset.prod_le_prod hrow
       _ = (K ^ K) ^ K := by rw [Finset.prod_const, Finset.card_range]
       _ = K ^ (K * K) := by rw [← pow_mul]
   -- and the divisibility turns into the inequality

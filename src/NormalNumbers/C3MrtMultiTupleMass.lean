@@ -35,13 +35,13 @@ def extendFin {K : ℕ} (d : Fin K → ℕ) : ℕ → ℕ := fun i => if h : i <
 
 lemma extendFin_apply {K : ℕ} (d : Fin K → ℕ) (i : Fin K) : extendFin d (i : ℕ) = d i := by
   rw [extendFin]
-  simp only [i.isLt, dif_pos]
+  simp only [i.isLt, dite_eq_left]
 
 lemma extendFin_pos {K : ℕ} {d : Fin K → ℕ} (hd : ∀ i, 0 < d i) :
     ∀ i, i < K → 0 < extendFin d i := by
   intro i hi
   rw [extendFin]
-  simp only [hi, dif_pos]
+  simp only [hi, dite_eq_left]
   exact hd _
 
 /-- The two joint moduli agree. -/
@@ -50,7 +50,7 @@ theorem range_lcm_extendFin {K : ℕ} (d : Fin K → ℕ) :
   refine Nat.dvd_antisymm ?_ ?_
   · refine Finset.lcm_dvd fun i hi => ?_
     have hiK : i < K := Finset.mem_range.1 hi
-    have : extendFin d i = d ⟨i, hiK⟩ := by rw [extendFin]; simp only [hiK, dif_pos]
+    have : extendFin d i = d ⟨i, hiK⟩ := by rw [extendFin]; simp only [hiK, dite_eq_left]
     rw [this]
     exact Finset.dvd_lcm (Finset.mem_univ _)
   · refine Finset.lcm_dvd fun i _ => ?_
@@ -65,7 +65,7 @@ theorem prod_div_univLcm_le {K : ℕ} (w : Fin K → ℝ) (hw : ∀ i, 0 ≤ w i
   classical
   set w' : ℕ → ℝ := fun i => if h : i < K then w ⟨i, h⟩ else 1 with hw'
   have hw'apply : ∀ i : Fin K, w' (i : ℕ) = w i := by
-    intro i; rw [hw']; simp only [i.isLt, dif_pos]
+    intro i; rw [hw']; simp only [i.isLt, dite_eq_left]
   have hprodw : ∏ i ∈ range K, w' i = ∏ i : Fin K, w i := by
     rw [← Fin.prod_univ_eq_prod_range (fun i => w' i) K]
     exact Finset.prod_congr rfl fun i _ => hw'apply i
@@ -73,11 +73,11 @@ theorem prod_div_univLcm_le {K : ℕ} (w : Fin K → ℝ) (hw : ∀ i, 0 ≤ w i
     rw [← Fin.prod_univ_eq_prod_range (fun i => w' i / (extendFin d i : ℝ)) K]
     exact Finset.prod_congr rfl fun i _ => by rw [hw'apply i, extendFin_apply]
   have h := prod_div_lcm_le (K := K) w'
-    (fun i hi => by rw [hw']; simp only [hi, dif_pos]; exact hw _)
+    (fun i hi => by rw [hw']; simp only [hi, dite_eq_left]; exact hw _)
     (extendFin d) (extendFin_pos hd) (n := n)
     (fun i hi => by
       have := hn ⟨i, hi⟩
-      have he : extendFin d i = d ⟨i, hi⟩ := by rw [extendFin]; simp only [hi, dif_pos]
+      have he : extendFin d i = d ⟨i, hi⟩ := by rw [extendFin]; simp only [hi, dite_eq_left]
       rw [he]
       simpa using this)
   rw [hprodw, hprodd, range_lcm_extendFin] at h

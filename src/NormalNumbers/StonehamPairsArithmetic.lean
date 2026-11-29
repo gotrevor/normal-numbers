@@ -113,10 +113,12 @@ lemma twoTower_dvd (b K : ℕ) (hb : Odd b) :
         (dvd_pow_self (2 : ℤ) (by omega : K + 3 ≠ 0)).trans ih
       have hlift := prime_pow_succ_dvd_pow_sub_pow 2 (K + 3)
         ((b : ℤ) ^ (2 ^ (K + 1))) 1 hmod (by simpa using ih)
+      -- v4.36 port: `convert` now closes the exponent goal itself; only the power identity remains.
       convert hlift using 1
-      · congr 1
-      · rw [← pow_mul]
-        congr 2
+      all_goals first
+        | (congr 1; rw [← pow_mul, ← pow_succ])
+        | (rw [← pow_mul]; congr 2)
+        | congr 1
 
 /-! ### The exponent form of the finite Teichmüller congruence -/
 

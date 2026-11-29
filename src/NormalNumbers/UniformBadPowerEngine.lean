@@ -126,11 +126,11 @@ theorem powPot_step (c r : ι → ℝ) (st : ι → ℕ) {K K' : ℕ} (hK : 0 < 
     refine ENNReal.tsum_le_tsum fun i => ?_
     simp only [Set.indicator_apply, potSetP, hS, Set.mem_ofPred_eq]
     by_cases h1 : st i ≤ k + 1 ∧ (obstacle c r i ∩ window ℓ₀ K (k + 1) (x + j * ℓ')).Nonempty
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       rcases Nat.lt_or_ge (st i) (k + 1) with h | h
-      · rw [if_pos ⟨by omega, h1.2⟩]; exact le_self_add
-      · rw [if_neg (fun h' => by omega), if_pos ⟨by omega, h1.2⟩, zero_add]
-    · rw [if_neg h1]; exact zero_le
+      · rw [ite_eq_left ⟨by omega, h1.2⟩]; exact le_self_add
+      · rw [ite_eq_right (fun h' => by omega), ite_eq_left ⟨by omega, h1.2⟩, zero_add]
+    · rw [ite_eq_right h1]; exact zero_le
   set a : ℝ := (2 * K * ρ + 2) * (K : ℝ) ^ α with ha
   have ha0 : 0 < a := by positivity
   have hpt : ∀ i, ∑ j ∈ Finset.range K, (S j).indicator f' i ≤

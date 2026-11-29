@@ -181,8 +181,8 @@ lemma mod_shift_iff {k c t r : ℕ} (hk : 0 < k) (hc : c < k) (ht : t < k) (hr :
   have key : ∀ y, y < 2 * k → y % k = if y < k then y else y - k := by
     intro y hy
     rcases lt_or_ge y k with h | h
-    · rw [if_pos h, Nat.mod_eq_of_lt h]
-    · rw [if_neg (by omega), Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]
+    · rw [ite_eq_left h, Nat.mod_eq_of_lt h]
+    · rw [ite_eq_right (by omega), Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]
   rw [key (t + r) (by omega), key (c + k - t) (by omega)]
   split_ifs <;> omega
 

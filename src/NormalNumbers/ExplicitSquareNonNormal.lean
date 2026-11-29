@@ -11,6 +11,7 @@ import NormalNumbers.SqrtFloor
 import Mathlib.Computability.Partrec
 import Mathlib.Probability.ProductMeasure
 import Mathlib.Probability.Distributions.Uniform
+import NormalNumbers.UniformPMF
 
 /-!
 # An explicit normal `x` with `x²` not normal; deterministic `y` with `1/y` normal
@@ -138,7 +139,7 @@ theorem not_isNormal_rat_affine_cantorReal (e : ℕ → Bool) (q r : ℚ) (hq : 
 
 /-- Fair coins on the free digits. -/
 noncomputable def coinMeasure : Measure (ℕ → Bool) :=
-  Measure.infinitePi (fun _ : ℕ => (PMF.uniformOfFintype Bool).toMeasure)
+  Measure.infinitePi (fun _ : ℕ => (uniformPMF Bool).toMeasure)
 
 instance : IsProbabilityMeasure coinMeasure := by
   unfold coinMeasure; infer_instance
@@ -180,7 +181,8 @@ Confidence 99%.  Proof: `U = Set.Ioi 0`; `Real.contDiffOn_sqrt`-style smoothness
 theorem sqrt_bakerBanaji_hyp :
     ∃ U : Set ℝ, IsOpen U ∧ Set.Icc (1 / 2 : ℝ) 1 ⊆ U ∧ ContDiffOn ℝ 2 Real.sqrt U ∧
       ∀ t ∈ Set.Icc (1 / 2 : ℝ) 1, deriv (deriv Real.sqrt) t ≠ 0 := by
-  refine ⟨Set.Ioi 0, isOpen_Ioi, fun t ht => lt_of_lt_of_le (by norm_num) ht.1, ?_, ?_⟩
+  refine ⟨Set.Ioi 0, isOpen_Ioi,
+    fun t ht => show t ∈ Set.Ioi 0 from lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1 / 2) ht.1, ?_, ?_⟩
   · intro x hx
     exact (Real.contDiffAt_sqrt (ne_of_gt hx)).contDiffWithinAt
   · intro t ht

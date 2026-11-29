@@ -226,8 +226,8 @@ theorem isRich_of_rotationRouteC {b : ℕ} (hb : 2 ≤ b) (H : RotationRouteC b)
             (1 : ℝ) else 0) := by
         intro n _
         by_cases h : Int.fract (θ k + tailLarge P b n) ∈ Set.Ico α (α + len)
-        · rw [if_pos h]; exact hG1 k n
-        · rw [if_neg h, hGzero k n h]
+        · rw [ite_eq_left h]; exact hG1 k n
+        · rw [ite_eq_right h, hGzero k n h]
       refine (Finset.sum_le_sum hstep).trans (le_of_eq ?_)
       rw [← Finset.sum_filter, Finset.filter_filter]
       simp

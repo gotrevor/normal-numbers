@@ -23,7 +23,7 @@ noncomputable section
 
 private def rpowAF (x : ℝ) : ArithmeticFunction ℝ where
   toFun n := if n = 0 then 0 else (n : ℝ) ^ x
-  map_zero' := if_pos rfl
+  map_zero' := ite_eq_left rfl
 
 private lemma rpowAF_apply {x : ℝ} {n : ℕ} (hn : n ≠ 0) :
     rpowAF x n = (n : ℝ) ^ x := by
@@ -121,14 +121,14 @@ theorem sum_divisors_rpow_neg_le_cP (P : Finset ℕ)
     (∏ p ∈ n.primeFactors,
         ∑ j ∈ range (n.factorization p + 1), ((p : ℝ) ^ (-x)) ^ j) ≤
         ∏ p ∈ n.primeFactors, (p : ℝ) ^ x / ((p : ℝ) ^ x - 1) := by
-      apply Finset.prod_le_prod
+      apply Finset.prod_le_prod₀
       · intro p hp
         positivity
       · intro p hp
         exact sum_prime_rpow_neg_le_factor
           (Nat.prime_of_mem_primeFactors hp).two_le hx
     _ ≤ ∏ p ∈ P, (p : ℝ) ^ x / ((p : ℝ) ^ x - 1) := by
-      apply Finset.prod_le_prod_of_subset_of_one_le hsupp
+      apply Finset.prod_le_prod_of_subset_of_one_le₀ hsupp
       · intro p hp
         exact (show (0 : ℝ) ≤ 1 by norm_num).trans
           (one_le_prime_factor (Nat.prime_of_mem_primeFactors hp).two_le hx)

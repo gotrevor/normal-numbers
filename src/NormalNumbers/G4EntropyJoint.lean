@@ -168,18 +168,18 @@ theorem H₂_map_leftCoord_le {m ℓ t : ℕ} (blk : B → Fin t → A)
       ≤ (if (∃ p : B × Fin t, blk p.1 p.2 = α) then (0 : ℝ) else (m : ℝ)) := by
   classical
   by_cases hcov : ∃ p : B × Fin t, blk p.1 p.2 = α
-  · rw [if_pos hcov]
+  · rw [ite_eq_left hcov]
     have hfun : leftCoord m ℓ t blk α
         = fun _ : A → Fin (2 ^ m) => (⟨0, Nat.pow_pos (by norm_num)⟩ :
             Fin (2 ^ (ℓ * t + m))) := by
-      funext z; simp only [leftCoord]; rw [if_pos hcov]
+      funext z; simp only [leftCoord]; rw [ite_eq_left hcov]
     rw [hfun]
     exact FinLaw.H₂_map_const_le L _
-  · rw [if_neg hcov]
+  · rw [ite_eq_right hcov]
     have heq : (L.map (leftCoord m ℓ t blk α)).H₂
         = (L.map (fun z : A → Fin (2 ^ m) => z α)).H₂ := by
       refine FinLaw.H₂_map_congr_comp L _ (upLeft_injective m ℓ t) _ (fun z => ?_)
-      simp only [leftCoord]; rw [if_neg hcov]
+      simp only [leftCoord]; rw [ite_eq_right hcov]
     rw [heq]
     exact H₂_le_of_block _
 
@@ -203,7 +203,7 @@ theorem jointFam_injective {m ℓ t : ℕ} (hℓ : 0 < ℓ)
       exact congrFun ((packFin t ℓ).injective (upPat_injective m ℓ t hc)) p.2
   · have hc := congrFun h (Sum.inr (Sum.inr α))
     simp only [jointFam, Sum.elim_inr, leftCoord] at hc
-    simp only [if_neg hcov] at hc
+    simp only [ite_eq_right hcov] at hc
     exact upLeft_injective m ℓ t hc
 
 /-- **The `t`-wise deficit budget, with zero slack.**  A total deficit of `Δ` bits on the joint

@@ -93,7 +93,10 @@ lemma two_mul_sub_div_le_log_sub {t t' : ℝ} (ht' : 0 ≤ t') (htt' : t' ≤ t)
   rw [hlog]
   refine le_trans ?_ (Real.le_log_one_add_of_nonneg hx0)
   have hxv : 2 * x / (x + 2) = 2 * (t - t') / (2 + t + t') := by
-    rw [hx]; field_simp; ring
+    -- v4.36 port: `field_simp` needs the denominators' nonvanishing stated.
+    have h2 : (2 : ℝ) + t + t' ≠ 0 := by linarith
+    have h3 : x + 2 ≠ 0 := by linarith
+    rw [div_eq_div_iff h3 h2, hx]; field_simp; ring
   exact hxv.ge
 
 /-- `|Δ₀| ≤ ¼ · d(t,t')`:  `w_·(0) = 1/(2+·)`, and `2(a+b) ≤ (1+a)(1+b)` on `a,b ≥ 1`. -/

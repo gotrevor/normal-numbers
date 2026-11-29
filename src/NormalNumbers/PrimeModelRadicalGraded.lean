@@ -236,10 +236,10 @@ theorem radical_site_momentG (k : ℕ) (dp : ι → ℕ) (hd : ∀ i, dp i ≤ k
     intro j; by_cases h : j = j₀ <;> simp [h]
   simp only [hj]
   by_cases hlive : (j₀ : ℕ) < dp i
-  · rw [if_pos hlive, Finset.sum_ite_eq' (liveSites k (dp i)) j₀ (fun _ => t i - 1),
-      if_pos (mem_liveSites.mpr hlive)]
-  · rw [if_neg hlive, Finset.sum_ite_eq' (liveSites k (dp i)) j₀ (fun _ => t i - 1),
-      if_neg (fun hmem => hlive (mem_liveSites.mp hmem))]
+  · rw [ite_eq_left hlive, Finset.sum_ite_eq' (liveSites k (dp i)) j₀ (fun _ => t i - 1),
+      ite_eq_left (mem_liveSites.mpr hlive)]
+  · rw [ite_eq_right hlive, Finset.sum_ite_eq' (liveSites k (dp i)) j₀ (fun _ => t i - 1),
+      ite_eq_right (fun hmem => hlive (mem_liveSites.mp hmem))]
     ring
 
 /-! ## Prime specialisation -/

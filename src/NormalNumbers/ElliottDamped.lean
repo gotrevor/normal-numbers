@@ -550,7 +550,7 @@ def logWeightedSlice (v : ℝ) (X Y : ℕ) (w : ℝ) : ℂ :=
 /-- **THE INTERCHANGE.**  `dampedPrefix v X Y = ∫_0^∞ logWeightedSlice v X Y w dw`.
 
 This is the structural step of the `ζ'/ζ` route, and because `dampedPrefix` is a *finite* sum the
-interchange is `integral_finset_sum`, with no Fubini and no dominated convergence: the only
+interchange is `integral_finsetSum`, with no Fubini and no dominated convergence: the only
 analytic input is `∫_0^∞ p^{-w} dw = 1/log p`.  Extending `logWeightedSlice` to all primes and
 prime powers — an `O(1)` change after integration, by `dampedTail_le` — turns the right-hand side
 into `∫_0^∞ (−ζ'/ζ)(1+δ+w+iv) dw`, which
@@ -721,19 +721,20 @@ theorem norm_logWeightedSlice_le_decay {X : ℕ} (hX : 2 ≤ X) (v : ℝ) (Y : �
 theorem continuous_logWeightedSlice (v : ℝ) (X Y : ℕ) :
     Continuous (fun w : ℝ => logWeightedSlice v X Y w) := by
   classical
-  refine continuous_finset_sum _ (fun p hp => ?_)
+  refine continuous_finsetSum _ (fun p hp => ?_)
   have hpp := (mem_primesUpTo.mp hp).1
   have hp0 : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hpp.pos
-  refine continuous_const.mul ?_
-  refine Complex.continuous_ofReal.comp ?_
-  refine continuous_const.mul ?_
+  -- v4.36 port: build the real factor first, so `Continuous.mul` sees fully determined functions
+  -- (with `?_` holes the unifier unfolded the complex multiplication).
   have hfun : (fun w : ℝ => (p : ℝ) ^ (-(1 : ℝ) - (Real.log (X : ℝ))⁻¹ - w))
       = fun w : ℝ => Real.exp ((-(1 : ℝ) - (Real.log (X : ℝ))⁻¹ - w) * Real.log (p : ℝ)) := by
     funext w
     rw [Real.rpow_def_of_pos hp0]
     ring_nf
-  rw [hfun]
-  fun_prop
+  have hr : Continuous fun w : ℝ => (p : ℝ) ^ (-(1 : ℝ) - (Real.log (X : ℝ))⁻¹ - w) := by
+    rw [hfun]
+    fun_prop
+  exact continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul hr))
 
 theorem integrableOn_norm_slice_Ioc (v : ℝ) (X Y : ℕ) :
     MeasureTheory.IntegrableOn
@@ -1608,7 +1609,7 @@ theorem sum_log_rpow_le {Y : ℕ} {a : ℝ} (ha : 0 < a) :
   -- assemble
   have hintsum : MeasureTheory.IntegrableOn (fun s => ∑ p ∈ primesUpTo Y, g p s)
       (Set.Ioi (0 : ℝ)) := by
-    refine MeasureTheory.integrable_finset_sum _ hint
+    refine MeasureTheory.integrable_finsetSum _ hint
   have hle : (∫ s in Set.Ioi (0 : ℝ), ∑ p ∈ primesUpTo Y, g p s)
       ≤ ∫ s in Set.Ioi (0 : ℝ), Real.exp (-a * s) * (s + C) := by
     refine MeasureTheory.setIntegral_mono_on hintsum (integrableOn_exp_neg_mul_linear ha)

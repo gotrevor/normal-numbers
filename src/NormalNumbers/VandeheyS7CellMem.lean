@@ -96,7 +96,7 @@ theorem selIndic_mul_blockIndic_le {net : StateNet Φ x η ρ M} {L : ℕ}
       congr 1
       omega
     have hsel1 : selIndic net i m = 1 := by
-      rw [hsel, if_pos hex]
+      rw [hsel, ite_eq_left hex]
     rw [hsel1, one_mul]
     by_cases hA : gaussMap^[m + 2] x ∈ A
     · -- the cover supplies a cell
@@ -117,7 +117,7 @@ theorem selIndic_mul_blockIndic_le {net : StateNet Φ x η ρ M} {L : ℕ}
             Finset.single_le_sum (fun u' _ => Finset.sum_nonneg fun c' _ => hznn u' c') huU
     · rw [blockIndic, Set.indicator_of_notMem hA]
       exact hsum_nonneg
-  · rw [hsel, if_neg hex, zero_mul]
+  · rw [hsel, ite_eq_right hex, zero_mul]
     exact hsum_nonneg
 
 
@@ -133,8 +133,8 @@ lemma cellHitCount_eq_sum (net : StateNet Φ x η ρ M) (w : List ℕ) (i : Fin 
   unfold cellHitCount selIndic
   refine Finset.sum_congr rfl fun m _ => ?_
   by_cases h : net.idx m = i ∧ η ≤ (runState Φ x (m + 2)).width
-  · rw [if_pos h, if_pos h]
-  · rw [if_neg h, if_neg h, zero_mul]
+  · rw [ite_eq_left h, ite_eq_left h]
+  · rw [ite_eq_right h, ite_eq_right h, zero_mul]
 
 open Classical in
 /-- **The count form of the bridge.**  Summing `selIndic_mul_blockIndic_le` over `m < q`: the
@@ -266,18 +266,18 @@ theorem selIndic_eq_sum {net : StateNet Φ x η ρ M} {L : ℕ}
   rw [hUsel i m hm]
   by_cases hex : ∃ u ∈ U i, z ∈ cfCylinder u
   · obtain ⟨u, huU, huz⟩ := hex
-    rw [if_pos ⟨u, huU, huz⟩]
+    rw [ite_eq_left ⟨u, huU, huz⟩]
     have hone : ∀ v ∈ U i, blockIndic (cfCylinder v) z = if v = u then 1 else 0 := by
       intro v hvU
       by_cases hv : z ∈ cfCylinder v
       · have : v = u := cfCylinder_eq_of_mem_of_length
           (by rw [(hUlen i v hvU).1, (hUlen i u huU).1]) hv huz
-        rw [if_pos this, blockIndic, Set.indicator_of_mem hv]; rfl
+        rw [ite_eq_left this, blockIndic, Set.indicator_of_mem hv]; rfl
       · have hvu : v ≠ u := by
           intro h; rw [h] at hv; exact hv huz
-        rw [if_neg hvu, blockIndic, Set.indicator_of_notMem hv]
-    rw [Finset.sum_congr rfl hone, Finset.sum_ite_eq' (U i) u (fun _ => (1:ℝ)), if_pos huU]
-  · rw [if_neg hex]
+        rw [ite_eq_right hvu, blockIndic, Set.indicator_of_notMem hv]
+    rw [Finset.sum_congr rfl hone, Finset.sum_ite_eq' (U i) u (fun _ => (1:ℝ)), ite_eq_left huU]
+  · rw [ite_eq_right hex]
     refine (Finset.sum_eq_zero fun v hvU => ?_).symm
     have hv : z ∉ cfCylinder v := fun h => hex ⟨v, hvU, h⟩
     rw [blockIndic, Set.indicator_of_notMem hv]

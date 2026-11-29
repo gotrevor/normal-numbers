@@ -54,9 +54,9 @@ theorem prod_le_of_block_bounds (s : Finset ι) (B : ι → Finset ℕ) (w m : �
     exact Finset.prod_biUnion (f := fun p : ℕ => p) hdisj'
   calc ∏ p ∈ E, p = ∏ i ∈ s, ∏ p ∈ E ∩ B i, p := hprod
     _ ≤ ∏ i ∈ s, (w i) ^ (m i) := by
-        refine Finset.prod_le_prod' fun i hi => ?_
+        refine Finset.prod_le_prod fun i hi => ?_
         calc ∏ p ∈ E ∩ B i, p ≤ ∏ p ∈ E ∩ B i, w i :=
-              Finset.prod_le_prod' fun p hp => hw i hi p (Finset.mem_inter.1 hp).2
+              Finset.prod_le_prod fun p hp => hw i hi p (Finset.mem_inter.1 hp).2
           _ = (w i) ^ (E ∩ B i).card := by rw [Finset.prod_const]
           _ ≤ (w i) ^ (m i) := Nat.pow_le_pow_right (hw1 i hi) (hm i hi)
 

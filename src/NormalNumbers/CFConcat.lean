@@ -39,9 +39,8 @@ open Finset
 /-- `countOccurrences` on `[]` counts only the empty pattern. -/
 theorem countOccurrences_nil (w : List ℕ) :
     countOccurrences w [] = if w = [] then 1 else 0 := by
-  rw [countOccurrences]
-  by_cases h : w = [] <;>
-    simp [h, List.isPrefixOf_iff_prefix, List.prefix_nil]
+  -- v4.36 port: by computation; the old `simp` closing step now pulls in `Classical.choice`.
+  cases w <;> rfl
 
 /-- Cons recursion for the window count. -/
 theorem countOccurrences_cons (w : List ℕ) (a : ℕ) (l : List ℕ) :
@@ -59,6 +58,9 @@ theorem countOccurrences_le_length {w : List ℕ} (hw : w ≠ []) (l : List ℕ)
     rw [countOccurrences_cons]
     by_cases h : w.isPrefixOf (a :: l) <;> simp [h] <;> omega
 
+-- v4.36 port: `LawfulBEq ℕ` now resolves through `Std.LawfulBEqOrd`, which uses `Classical.choice`;
+-- prefer the `DecidableEq` instance, as before the bump.
+attribute [local instance high] instLawfulBEq in
 /-- Superadditivity: windows fully inside either factor survive
 concatenation. -/
 theorem add_countOccurrences_le_append {w : List ℕ} (hw : w ≠ [])

@@ -31,9 +31,9 @@ noncomputable def residuePhaseM (k m : ℕ) (h : ℤ) (r : ℕ) : ℂ :=
 
 theorem norm_residuePhaseM_le (k m : ℕ) (h : ℤ) (r : ℕ) : ‖residuePhaseM S k m h r‖ ≤ 1 := by
   rw [residuePhaseM, norm_prod]
-  refine Finset.prod_le_one (fun i _ => norm_nonneg _) fun p _ => ?_
+  refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) fun p _ => ?_
   rw [norm_prod]
-  refine Finset.prod_le_one (fun i _ => norm_nonneg _) fun j _ => ?_
+  refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) fun j _ => ?_
   split
   · exact le_of_eq (norm_zPhase h k j)
   · norm_num
@@ -46,7 +46,7 @@ noncomputable def statePhaseGM (k m : ℕ) (y : Fin k → ℕ) (Y : ℕ) (h : �
 theorem norm_statePhaseGM_le (k m : ℕ) (y : Fin k → ℕ) (Y : ℕ) (h : ℤ)
     (s : {q // q ∈ midPrimes S m Y} → Option (Fin k)) : ‖statePhaseGM S k m y Y h s‖ ≤ 1 := by
   rw [statePhaseGM, norm_prod]
-  refine Finset.prod_le_one (fun i _ => norm_nonneg _) fun i _ => ?_
+  refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) fun i _ => ?_
   cases hsi : s i with
   | none => simp
   | some t => rw [localPhase_some, norm_zSee]
@@ -70,16 +70,16 @@ private lemma prod_ite_eq_localPhase'' {k p n : ℕ} (hp : k < p) (z : Fin k →
   | none =>
       have hnone := hitShift_eq_none_iff.mp hs
       simp only [localPhase]
-      exact Finset.prod_eq_one fun j _ => if_neg (hnone j)
+      exact Finset.prod_eq_one fun j _ => ite_eq_right (hnone j)
   | some t =>
       have ht := (hitShift_eq_some_iff hp t).mp hs
       have hsingle : ∏ j : Fin k, (if p ∣ n + j.val + 1 then z j else 1)
           = if p ∣ n + t.val + 1 then z t else 1 :=
         Finset.prod_eq_single t
-          (fun j _ hjt => if_neg (fun hd => hjt (hit_unique hp hd ht)))
+          (fun j _ hjt => ite_eq_right (fun hd => hjt (hit_unique hp hd ht)))
           (fun hmem => absurd (Finset.mem_univ t) hmem)
       simp only [localPhase]
-      rw [hsingle, if_pos ht]
+      rw [hsingle, ite_eq_left ht]
 
 /-- **The graded phase factorisation with the split at `m ≥ k`.** -/
 theorem phase_factorisationGM (k m : ℕ) (y : Fin k → ℕ) (Y : ℕ) (hk : 1 ≤ k) (hkm : k ≤ m)

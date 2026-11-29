@@ -5,6 +5,7 @@ Authors: Trevor Morris
 -/
 import NormalNumbers.StonehamPairsAnalytic
 import NormalNumbers.StonehamPairsClasses
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Distinct multiplicative classes of Stoneham pairs
@@ -307,10 +308,10 @@ theorem prime_pow_dvd_rat_den_of_eq_div
     rw [hq, padicValRat.div hAZ hDZ, padicValRat.of_int,
       padicValRat.of_nat, hvA, hvD]
     omega
-  rw [padicValRat_def] at hval
+  rw [padicValRat_def, ← Nat.padicValNat_def] at hval
   have he : e ≤ padicValNat p q.den := by omega
   exact (hp.pow_dvd_iff_le_factorization q.den_nz).2 (by
-    rw [Nat.factorization_def _ hp]
+    rw [factorization_def_padic _ hp]
     exact he)
 
 /-- At an unequal-depth prime, the entire deeper Stoneham depth survives in the reduced
@@ -356,7 +357,7 @@ theorem prime_pow_dvd_pairFamilies_den_of_depth_lt
     dsimp only [D]
     rw [padicValNat.mul (pow_ne_zero _ hc₁0) (pow_ne_zero _ hc₂0),
       padicValNat.pow, padicValNat.pow,
-      ← Nat.factorization_def c₁ hp, ← Nat.factorization_def c₂ hp]
+      ← factorization_def_padic c₁ hp, ← factorization_def_padic c₂ hp]
     ac_rfl
   have hdiv := prime_pow_dvd_rat_den_of_eq_div p
     (c₁.factorization p * K₁) (c₂.factorization p * K₂) A D q
@@ -472,11 +473,12 @@ theorem prime_pow_sub_padicValInt_dvd_mul_den
           padicValNat p (((h : ℚ) * q).den) =
         (padicValInt p h : ℤ) - padicValNat p q.den := by
     calc
-      _ = padicValRat p ((h : ℚ) * q) := rfl
+      -- v4.36 port: `padicValRat` is now `multiplicity`-valued; no longer `rfl`.
+      _ = padicValRat p ((h : ℚ) * q) := by rw [padicValRat_def, ← Nat.padicValNat_def]
       _ = padicValRat p (h : ℚ) + padicValRat p q :=
         padicValRat.mul (by exact_mod_cast hh) hq
       _ = (padicValInt p h : ℤ) - padicValNat p q.den := by
-        rw [padicValRat.of_int, padicValRat_def, hnum]
+        rw [padicValRat.of_int, padicValRat_def, ← Nat.padicValNat_def, hnum]
         omega
   apply (padicValNat_dvd_iff_le (((h : ℚ) * q).den_nz)).mpr
   omega
@@ -585,7 +587,7 @@ theorem eventually_pair_add_state_den_power_lower_of_prime_dvd_left
             ![c₁, c₂] ![1, 1] ![h, h] n).den := by
   have ha : 1 ≤ c₁.factorization p := by
     apply Nat.one_le_iff_ne_zero.mpr
-    simpa [Nat.factorization_eq_zero_iff, hp, hpc₁] using (show c₁ ≠ 0 by omega)
+    simpa [Nat.factorization_eq_zero_iff, hp, hpc₁, hp.ne_one] using (show c₁ ≠ 0 by omega)
   filter_upwards [Filter.eventually_ge_atTop (max c₁ c₂),
     eventually_natLog_depth_ne c₁ c₂ (c₁.factorization p) (c₂.factorization p)
       hc₁ hc₂ hslope] with n hn hne
@@ -707,7 +709,7 @@ theorem eventually_pair_sub_state_den_power_lower_of_prime_dvd_left
             ![c₁, c₂] ![1, 1] ![h, -h] n).den := by
   have ha : 1 ≤ c₁.factorization p := by
     apply Nat.one_le_iff_ne_zero.mpr
-    simpa [Nat.factorization_eq_zero_iff, hp, hpc₁] using (show c₁ ≠ 0 by omega)
+    simpa [Nat.factorization_eq_zero_iff, hp, hpc₁, hp.ne_one] using (show c₁ ≠ 0 by omega)
   filter_upwards [Filter.eventually_ge_atTop (max c₁ c₂),
     eventually_natLog_depth_ne c₁ c₂ (c₁.factorization p) (c₂.factorization p)
       hc₁ hc₂ hslope] with n hn hne

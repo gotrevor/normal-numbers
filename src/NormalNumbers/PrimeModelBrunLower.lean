@@ -65,9 +65,9 @@ lemma lam_abs_le_one (Y : ℕ → ℕ) (E : Finset ℕ) : |lam Y E| ≤ 1 := by
   · norm_num
 
 lemma lam_eq_of_adm {Y : ℕ → ℕ} {E : Finset ℕ} (h : Adm Y E) :
-    lam Y E = (-1) ^ E.card := if_pos h
+    lam Y E = (-1) ^ E.card := ite_eq_left h
 
-lemma lam_eq_zero_of_not_adm {Y : ℕ → ℕ} {E : Finset ℕ} (h : ¬ Adm Y E) : lam Y E = 0 := if_neg h
+lemma lam_eq_zero_of_not_adm {Y : ℕ → ℕ} {E : Finset ℕ} (h : ¬ Adm Y E) : lam Y E = 0 := ite_eq_right h
 
 /-! ### Elementary properties of `ab` -/
 
@@ -488,11 +488,11 @@ theorem prod_le_of_adm {Y : ℕ → ℕ} {E : Finset ℕ} (hA : Adm Y E) {y : �
     (hy : ∀ p ∈ E, p ≤ y) :
     ∏ p ∈ E, p ≤ ∏ i ∈ Finset.range E.card, (if i = 0 then y else Y ((i + 1) / 2)) := by
   rw [← prod_comp_ab E (fun i => if i = 0 then y else Y ((i + 1) / 2))]
-  refine Finset.prod_le_prod' ?_
+  refine Finset.prod_le_prod ?_
   intro q hq
   by_cases h : ab E q = 0
   · simp [h, hy q hq]
-  · simp only [h, if_neg]
+  · simp only [h, ite_eq_right]
     exact le_cutoff_of_adm hA hq h
 
 /-! ### Property (1): the explicit shrinking cutoffs and the level `y ^ s`
@@ -579,12 +579,12 @@ lemma sum_expoI_odd (k : ℕ) (s : ℝ) (M : ℕ) :
       Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1)]
     have e1 : expoI k s (2 * m + 1) = expo k s (m + 1) := by
       unfold expoI
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       congr 1
       omega
     have e2 : expoI k s (2 * m + 1 + 1) = expo k s (m + 1) := by
       unfold expoI
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       congr 1
       omega
     rw [e1, e2]
@@ -633,7 +633,7 @@ lemma sum_expo_le {k : ℕ} (hk : 1 ≤ k) (s : ℝ) (M : ℕ) :
       intro j hj
       rw [Finset.mem_Ico] at hj
       unfold expo
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
     rw [Finset.sum_congr rfl this]
     simp
   have hsecond : ∑ j ∈ Finset.Ico (J + 1) (N + 1), expo k s j ≤ a / (1 - a) := by
@@ -641,7 +641,7 @@ lemma sum_expo_le {k : ℕ} (hk : 1 ≤ k) (s : ℝ) (M : ℕ) :
     have hterm : ∀ i ∈ Finset.range (N + 1 - (J + 1)), expo k s (J + 1 + i) = a * a ^ i := by
       intro i _
       unfold expo
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       have : J + 1 + i - J = i + 1 := by omega
       rw [this, ← ha, pow_succ]
       ring
@@ -674,7 +674,7 @@ theorem prod_le_rpow_of_adm {k : ℕ} (hk : 1 ≤ k) {s : ℝ} (hs : 80 * k ≤ 
     unfold expoI
     by_cases h : i = 0
     · simp [h, Real.rpow_one]
-    · rw [if_neg h, if_neg h]
+    · rw [ite_eq_right h, ite_eq_right h]
       exact brunCut_le_rpow hk s hy _
   have hprod := prod_le_rpow_sum hy _ (expoI k s) hW r
   -- the exponent sum
@@ -755,7 +755,7 @@ lemma esymm_le_exp_div (W : Finset ℕ) (g : ℕ → ℝ) (hg : ∀ p ∈ W, 0 �
     exact Finset.sum_congr rfl fun E _ => by simp
   rw [hadd]
   calc ∏ p ∈ W, (x * g p + 1) ≤ ∏ p ∈ W, Real.exp (x * g p) := by
-        refine Finset.prod_le_prod (fun p hp => by have := hg p hp; positivity) ?_
+        refine Finset.prod_le_prod₀ (fun p hp => by have := hg p hp; positivity) ?_
         intro p _
         exact Real.add_one_le_exp _
     _ = Real.exp (x * ∑ p ∈ W, g p) := by
@@ -904,7 +904,7 @@ lemma dim_sum_le {U : Finset ℕ} {g : ℕ → ℝ} {y : ℕ} {K : ℝ} {k : ℕ
   have h1 : Real.exp (∑ p ∈ U.filter (fun p : ℕ => tcut k y l < (p : ℝ)), g p)
       ≤ ∏ p ∈ U.filter (fun p : ℕ => tcut k y l < (p : ℝ)), (1 - g p)⁻¹ := by
     rw [Real.exp_sum]
-    refine Finset.prod_le_prod (fun p _ => (Real.exp_pos _).le) ?_
+    refine Finset.prod_le_prod₀ (fun p _ => (Real.exp_pos _).le) ?_
     intro p hp
     have hp' : p ∈ U := (Finset.mem_filter.1 hp).1
     have hpos : 0 < 1 - g p := by have := hg1 p hp'; linarith
@@ -979,14 +979,14 @@ lemma firstFail_struct {k : ℕ} {s : ℝ} {y : ℕ} {U F : Finset ℕ}
   refine ⟨m, hcard, ?_, ?_⟩
   · by_contra hc
     push_neg at hc
-    rw [brunCut, if_pos hc] at hfail
+    rw [brunCut, ite_eq_left hc] at hfail
     exact hfail (hU q0 (hFU hq0))
   · intro p hp
     have hmJ : ¬ m ≤ Jidx s := by
       intro hc
-      rw [brunCut, if_pos hc] at hfail
+      rw [brunCut, ite_eq_left hc] at hfail
       exact hfail (hU q0 (hFU hq0))
-    rw [brunCut, if_neg hmJ] at hfail
+    rw [brunCut, ite_eq_right hmJ] at hfail
     have ht0 : (0 : ℝ) ≤ tcut k y (m - Jidx s) :=
       Real.rpow_nonneg (Nat.cast_nonneg y) _
     have hfail2 : ⌊tcut k y (m - Jidx s)⌋₊ < q0 := by
@@ -998,7 +998,7 @@ lemma firstFail_struct {k : ℕ} {s : ℝ} {y : ℕ} {U F : Finset ℕ}
 private lemma one_le_prod_of {s : Finset ℕ} {f : ℕ → ℝ} (h : ∀ i ∈ s, 1 ≤ f i) :
     1 ≤ ∏ i ∈ s, f i := by
   calc (1 : ℝ) = ∏ _i ∈ s, (1 : ℝ) := Finset.prod_const_one.symm
-    _ ≤ ∏ i ∈ s, f i := Finset.prod_le_prod (fun i _ => zero_le_one) h
+    _ ≤ ∏ i ∈ s, f i := Finset.prod_le_prod₀ (fun i _ => zero_le_one) h
 
 private lemma prod_le_prod_subset {s t : Finset ℕ} {f : ℕ → ℝ} (hst : s ⊆ t)
     (h1 : ∀ i ∈ t, 1 ≤ f i) (h0 : ∀ i ∈ s, 0 ≤ f i) : ∏ i ∈ s, f i ≤ ∏ i ∈ t, f i := by
@@ -1031,7 +1031,7 @@ lemma block_le {k : ℕ} (hk : 1 ≤ k) {K : ℝ} (hK : 1 ≤ K) {s : ℝ} {y : 
     have hn : n = 2 * m := by omega
     have hl1 : 1 ≤ m - Jidx s := by omega
     have hif : 2 * Jidx s + 2 ≤ n := by omega
-    rw [if_pos hif]
+    rw [ite_eq_left hif]
     set l := m - Jidx s with hldef
     set A := Aconst K with hAdef
     set B := Bconst k with hBdef

@@ -209,7 +209,7 @@ theorem multi_truncation_telescope (z : ℕ → ℂ) (hz : ∀ i, ‖z i‖ = 1)
           have h := hmass (r + 1) (by omega) (by omega) g' hg'pos
           have hbase : K + 1 - (r + 1) = K - r := by omega
           have hg0 : g' 0 = g 0 := by
-            rw [hg']; simp only [if_pos (show 0 < r by omega)]
+            rw [hg']; simp only [ite_eq_left (show 0 < r by omega)]
           have hprod : ∏ s ∈ range (r + 1), ((g' s : ℕ) : ℝ)
               = (∏ s ∈ range r, ((g s : ℕ) : ℝ)) * (dK : ℝ) := by
             rw [Finset.prod_range_succ]

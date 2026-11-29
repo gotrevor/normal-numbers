@@ -73,20 +73,20 @@ theorem prod_one_add_eq (s : ℕ → ℕ) (w : List ℕ) (n : ℕ)
     ∏ i ∈ range w.length, (1 + (-1 : ℝ) ^ w.getD i 0 * (-1) ^ s (n + i))
       = if MatchesAt s w n then 2 ^ w.length else 0 := by
   by_cases hm : MatchesAt s w n
-  · rw [if_pos hm]
+  · rw [ite_eq_left hm]
     rw [Finset.prod_congr rfl (fun i hi => ?_), Finset.prod_const, card_range]
     have hi' : i < w.length := mem_range.mp hi
     have hwi : w.getD i 0 < 2 := hw _ (getD_mem_of_lt hi')
-    rw [hm i hi', neg_one_pow_mul_self hwi hwi, if_pos rfl]
+    rw [hm i hi', neg_one_pow_mul_self hwi hwi, ite_eq_left rfl]
     norm_num
-  · rw [if_neg hm]
+  · rw [ite_eq_right hm]
     simp only [MatchesAt, not_forall] at hm
     obtain ⟨j, hj, hne⟩ := hm
     have hj' : j < w.length := by simpa using hj
     refine Finset.prod_eq_zero (mem_range.mpr hj') ?_
     have hwj : w.getD j 0 < 2 := hw _ (getD_mem_of_lt hj')
     have hne' : s (n + j) ≠ w.getD j 0 := by simpa using hne
-    rw [mul_comm, neg_one_pow_mul_self (hs _) hwj, if_neg hne']
+    rw [mul_comm, neg_one_pow_mul_self (hs _) hwj, ite_eq_right hne']
     norm_num
 
 /-- **The Hadamard expansion of a block indicator.**  The indicator of `w` occurring at `n`
@@ -116,9 +116,9 @@ theorem matchesAt_indicator_eq (s : ℕ → ℕ) (w : List ℕ) (n : ℕ)
   simp only [this]
   rw [prod_one_add_eq s w n hs hw]
   by_cases hm : MatchesAt s w n
-  · rw [if_pos hm, if_pos hm]
+  · rw [ite_eq_left hm, ite_eq_left hm]
     field_simp
-  · rw [if_neg hm, if_neg hm, mul_zero]
+  · rw [ite_eq_right hm, ite_eq_right hm, mul_zero]
 
 /-! ## The summed transform and the two finite inequalities -/
 
@@ -180,7 +180,7 @@ theorem abs_blockMean_sub_le (s : ℕ → ℕ) (w : List ℕ) {N : ℕ} (hN : 0 
   rw [abs_mul]
   refine mul_le_of_le_one_left (abs_nonneg _) ?_
   rw [blockSign, abs_prod]
-  refine Finset.prod_le_one (fun i _ => abs_nonneg _) (fun i _ => ?_)
+  refine Finset.prod_le_one₀ (fun i _ => abs_nonneg _) (fun i _ => ?_)
   rw [abs_pow, abs_neg, abs_one, one_pow]
 
 /-! ## The criterion: vanishing parity correlations force normality -/
@@ -194,7 +194,7 @@ theorem tendsto_sum_abs_parityMean (s : ℕ → ℕ) (L : ℕ)
       atTop (𝓝 0) := by
   have : Tendsto (fun N => ∑ S ∈ (range L).powerset.erase ∅, |parityMean s S N|)
       atTop (𝓝 (∑ S ∈ (range L).powerset.erase ∅, (0 : ℝ))) := by
-    refine tendsto_finset_sum _ (fun S hS => ?_)
+    refine tendsto_finsetSum _ (fun S hS => ?_)
     have hne : S.Nonempty := by
       rcases Finset.eq_empty_or_nonempty S with rfl | hne
       · exact absurd rfl (Finset.ne_of_mem_erase hS)
@@ -258,8 +258,7 @@ theorem isNormalSequence_two_of_parityMean_tendsto (s : ℕ → ℕ) (hs : ∀ m
   have := hmain.add hdiff
   simp only [add_zero] at this
   convert this using 2 with N
-  · ring
-  · norm_num
+  all_goals first | ring | norm_num
 
 /-! ## The inverse transform: normality forces the parity correlations to vanish
 
@@ -310,7 +309,7 @@ theorem eq_windowSet_of_matchesAt (s : ℕ → ℕ) {L n : ℕ} {T : Finset ℕ}
   · intro hi
     have hiL : i < L := Finset.mem_range.mp (hT hi)
     have := h i (by simpa using hiL)
-    rw [getD_wordOf _ hiL, if_pos hi] at this
+    rw [getD_wordOf _ hiL, ite_eq_left hi] at this
     simp [windowSet, Finset.mem_filter, Finset.mem_range, hiL, this]
   · intro hi
     rw [windowSet, Finset.mem_filter] at hi
@@ -318,7 +317,7 @@ theorem eq_windowSet_of_matchesAt (s : ℕ → ℕ) {L n : ℕ} {T : Finset ℕ}
     have := h i (by simpa using hiL)
     rw [getD_wordOf _ hiL] at this
     by_contra hnot
-    rw [if_neg hnot] at this
+    rw [ite_eq_right hnot] at this
     omega
 
 /-- **Orthogonality of the block signs.**  Summed over all binary words of length `L`, the
@@ -338,7 +337,7 @@ theorem sum_neg_one_pow_inter_eq_zero {L : ℕ} {S : Finset ℕ} (hS : S.Nonempt
   rw [hprod]
   obtain ⟨j, hj⟩ := hS
   refine Finset.prod_eq_zero (hSL hj) ?_
-  rw [if_pos hj]
+  rw [ite_eq_left hj]
   norm_num
 
 /-- The parity character at `n` is the sign of its own window's one-set. -/
@@ -363,9 +362,9 @@ theorem parityChar_eq_sum {L : ℕ} (s : ℕ → ℕ) (hs : ∀ m, s m < 2) {S :
       = ∑ T ∈ (range L).powerset,
           (if MatchesAt s (wordOf L T) n then (-1 : ℝ) ^ (S ∩ T).card else 0) := by
   rw [Finset.sum_eq_single (windowSet s L n)]
-  · rw [if_pos (matchesAt_wordOf_windowSet s hs L n), parityChar_eq_pow s hs hSL n]
+  · rw [ite_eq_left (matchesAt_wordOf_windowSet s hs L n), parityChar_eq_pow s hs hSL n]
   · intro T hT hne
-    refine if_neg (fun hm => hne ?_)
+    refine ite_eq_right (fun hm => hne ?_)
     exact eq_windowSet_of_matchesAt s (Finset.mem_powerset.mp hT) hm
   · intro h
     exact absurd (Finset.mem_powerset.mpr (windowSet_subset s L n)) h

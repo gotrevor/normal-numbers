@@ -125,8 +125,15 @@ theorem gridFrameWA_propB_of_bound (W : TWeight) (a : ℕ → ℕ) (bb : ℕ) (h
       (((bb ^ ℓ - 1) ^ M : ℕ) : ℝ) ^ G.hDim * η ^ g * Real.exp (Lg / 2)
         * (Real.sqrt (2 * Real.pi * Real.exp 1 / g) * Real.sqrt (G.hDim + g)) ^ g
         ≤ δ₁ / 2 ^ G.rDim) :
-    (gridFrameWA W a bb hbb G X hne sm γ hη hε D).PropB δ₁ :=
-  gridFrameW_propB_of_bound W bb hbb G X hne sm γ hη hε D hw homit M hM hε1 hr hlog hδ hbound
+    (gridFrameWA W a bb hbb G X hne sm γ hη hε D).PropB δ₁ := by
+  -- v4.36 port: transport along `PropB` unfolded to the shared fields; checking the old term
+  -- directly made the kernel compare the two frames through the real arithmetic (timeout).
+  have e : (gridFrameWA W a bb hbb G X hne sm γ hη hε D).PropB δ₁
+      = (gridFrameW W bb hbb G X hne sm γ hη hε D).PropB δ₁ := by
+    unfold Frame.PropB Frame.image Frame.res
+    rfl
+  exact e.mpr
+    (gridFrameW_propB_of_bound W bb hbb G X hne sm γ hη hε D hw homit M hM hε1 hr hlog hδ hbound)
 
 /-- **The residual obligation for `∑_n w_{a,c}(n)/bbⁿ`.** -/
 theorem separatingFrameExistsW_weightA_of_witness (h1 : 1 ≤ Ca) (bb : ℕ) (hbb : 3 ≤ bb)

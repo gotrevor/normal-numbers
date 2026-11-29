@@ -40,7 +40,7 @@ theorem rationalExit_six_eq_one (t : ℕ) (hp : Nat.Prime (120*t+1)) :
     · exact h
   unfold rationalExit
   rw [Finset.sum_eq_single (15*t)]
-  · rw [if_pos ⟨by convert hp using 1; ring, by omega, by omega⟩, if_neg]
+  · rw [ite_eq_left ⟨by convert hp using 1; ring, by omega, by omega⟩, ite_eq_right]
     · rw [show 20*t+1-(15*t) = 5*t+1 by omega]
       push_cast
       rw [show (8*((15*t:ℚ))+1) = 120*t+1 by ring,
@@ -52,7 +52,7 @@ theorem rationalExit_six_eq_one (t : ℕ) (hp : Nat.Prime (120*t+1)) :
       rw [show 8*(15*t)+5 = 5*(24*t+1) by ring] at hpr
       exact Nat.not_prime_mul (by norm_num) (by omega) hpr
   · intro j _ hj
-    rw [if_neg (by omega), if_neg]
+    rw [ite_eq_right (by omega), ite_eq_right]
     · simp
     rintro ⟨hpr, h1, h2⟩
     have : 8*j+5 = 5*(24*t+1) := by omega
@@ -67,7 +67,7 @@ theorem dvd_quadratic (t : ℕ) (hp : Nat.Prime (120*t+1))
   have := Fact.mk hp
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
   have he := two_pow_half_eq (p := 120*t+1) (by omega)
-  rw [if_pos (by omega), show (120*t+1)/2 = 60*t by omega] at he
+  rw [ite_eq_left (by omega), show (120*t+1)/2 = 60*t by omega] at he
   set z : ZMod (120*t+1) := 2^(20*t)
   have h3 : z^3 = 1 := by
     simp only [z]; rw [← pow_mul, show 20*t*3 = 60*t by ring, he]

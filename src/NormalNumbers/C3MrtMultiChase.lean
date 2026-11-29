@@ -46,7 +46,7 @@ theorem univLcm_le_prod {K : ℕ} (d : Fin K → ℕ) (hd : ∀ i, 0 < d i) :
 theorem univLcm_le_pow {K Y : ℕ} (d : Fin K → ℕ) (hd : ∀ i, 0 < d i) (hdY : ∀ i, d i ≤ Y) :
     (Finset.univ : Finset (Fin K)).lcm d ≤ Y ^ K := by
   refine le_trans (univLcm_le_prod d hd) ?_
-  calc ∏ i : Fin K, d i ≤ ∏ _i : Fin K, Y := Finset.prod_le_prod' fun i _ => hdY i
+  calc ∏ i : Fin K, d i ≤ ∏ _i : Fin K, Y := Finset.prod_le_prod fun i _ => hdY i
     _ = Y ^ K := by simp
 
 open scoped Classical in

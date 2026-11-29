@@ -188,7 +188,7 @@ theorem TBrick.volume_aggregate_bad_le {t : ℕ} (B : TBrick t)
 points of `I_w` whose orbit block-count of `v` over the next `n` steps
 deviates from `γ(I_v)` by at least `δ`.  This is exactly the set controlled
 by `chebyshev_blockCount_brick`. -/
-def cfBadZone (w v : List ℕ) (n : ℕ) (δ : ℝ) : Set ℝ :=
+noncomputable def cfBadZone (w v : List ℕ) (n : ℕ) (δ : ℝ) : Set ℝ :=
   cfCylinder w ∩ (gaussMap^[w.length]) ⁻¹'
     {x ∈ Set.Ioo (0 : ℝ) 1 | δ ≤ |blockCount (cfCylinder v) n x / n -
       (gaussMeasure (cfCylinder v)).toReal|}
@@ -333,7 +333,7 @@ lemma measurableSet_cfBadZone (w v : List ℕ) (n : ℕ) (δ : ℝ) :
   have hset : MeasurableSet {x : ℝ | x ∈ Set.Ioo (0 : ℝ) 1 ∧
       δ ≤ |blockCount (cfCylinder v) n x / n
         - (gaussMeasure (cfCylinder v)).toReal|} := by
-    rw [Set.setOf_and]
+    rw [Set.ofPred_and]
     exact measurableSet_Ioo.inter (measurableSet_le measurable_const hg)
   exact (measurableSet_cfCylinder w).inter
     ((measurable_gaussMap.iterate w.length) hset)

@@ -80,7 +80,7 @@ theorem isNormal_xS (hV : VandeheyThm51) {S : ℕ → Prop} {Z : ℕ → ℕ} (h
       fun N => (∑ n ∈ range N, ePhase ((h : ℝ) * orbit 2 (xS S) n)) / N := by
     funext N
     rw [fourierMean]
-    congr 1
+    refine congrArg (· / _) ?_
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [ePhase]; congr 1; push_cast; ring
   rw [heq, Metric.tendsto_atTop]

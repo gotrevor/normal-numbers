@@ -219,11 +219,11 @@ theorem exists_prime_allocation (c k r : ℕ) (S Dset : Finset ℕ)
   set g : ℕ → ℕ := fun i => if h : i < n then T.orderEmbOfFin hT ⟨i, h⟩ else 0 with hg
   have hgT : ∀ i, (h : i < n) → g i ∈ T := by
     intro i h
-    simp only [hg, dif_pos h]
+    simp only [hg, dite_eq_left h]
     exact T.orderEmbOfFin_mem hT _
   have hginj : ∀ i i', i < n → i' < n → g i = g i' → i = i' := by
     intro i i' hi hi' h
-    simp only [hg, dif_pos hi, dif_pos hi'] at h
+    simp only [hg, dite_eq_left hi, dite_eq_left hi'] at h
     have := (T.orderEmbOfFin hT).injective h
     simpa using congrArg Fin.val this
   have hn0 : 0 < n := by omega
@@ -267,7 +267,7 @@ theorem exists_prime_allocation (c k r : ℕ) (S Dset : Finset ℕ)
       ⟨D.minFac, Finset.mem_inter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hmf, Nat.minFac_dvd D, by omega⟩,
         hmfS⟩⟩
     have hfmem : f D ∈ D.primeFactors ∩ S := by
-      simp only [hf, dif_pos hne]
+      simp only [hf, dite_eq_left hne]
       exact Finset.min'_mem _ hne
     obtain ⟨hfpf, -⟩ := Finset.mem_inter.mp hfmem
     obtain ⟨hfp, hfd, -⟩ := Nat.mem_primeFactors.mp hfpf
@@ -389,7 +389,7 @@ lemma jointB_le {c k r q L : ℕ} {p : ℕ → ℕ → ℕ} (hq : q < 2 * L)
     intro j hj
     simp only [slotProd]
     calc ∏ t ∈ range (j + 1), p j t ≤ ∏ _t ∈ range (j + 1), (2 * L) := by
-          refine Finset.prod_le_prod' ?_
+          refine Finset.prod_le_prod ?_
           intro t ht
           exact le_of_lt (hp j t hj (Finset.mem_range.mp ht))
       _ = (2 * L) ^ (j + 1) := by rw [Finset.prod_const, Finset.card_range]
@@ -397,7 +397,7 @@ lemma jointB_le {c k r q L : ℕ} {p : ℕ → ℕ → ℕ} (hq : q < 2 * L)
     simp only [killCore]
     calc ∏ j ∈ killedIdx k r, slotProd p j ^ c
         ≤ ∏ j ∈ killedIdx k r, ((2 * L) ^ (j + 1)) ^ c := by
-          refine Finset.prod_le_prod' ?_
+          refine Finset.prod_le_prod ?_
           intro j hj
           exact Nat.pow_le_pow_left (hslot j hj) c
       _ = ∏ j ∈ killedIdx k r, (2 * L) ^ (c * (j + 1)) := by
@@ -726,9 +726,9 @@ theorem exists_joint_prime_candidates (hagp : AGP) (hpis : PrimeIntervalSupply)
   have hcount := hAGPcount (jointB c k r q p) u hB1 hBrpow hcopuB hnoD
   have hinj := card_agp_le_card_candidates (B := jointB c k r q p) (u := u)
     (X := 2 ^ (4 * k ^ 4)) hB1 huB
+  -- v4.36 port: `N` is read off `hcount` rather than restated, so its `DecidablePred` instance
+  -- is the one `AGP` elaborated (restating it under `classical` made unification unfold both).
   have hfinal := count_lower_bound (B := jointB c k r q p) (X := 2 ^ (4 * k ^ 4)) (k := k)
-    (N := ((range (2 ^ (4 * k ^ 4) + 1)).filter
-      (fun z => z.Prime ∧ z % jointB c k r q p = u % jointB c k r q p)).card)
     hk1 hB1 hBX rfl hcount
   refine ⟨k, q, p, R, u, hkK, hkr, hqdata.2.1, hqdata.2.2, hqdata.1, ?_, hR0, hRA, hu1, huB,
     hRr, hAQB, humod, hcopuB, hres_r, hres_j, hkill, hsurv, htail, hQle, hBle, hBU, hQU, hRL,

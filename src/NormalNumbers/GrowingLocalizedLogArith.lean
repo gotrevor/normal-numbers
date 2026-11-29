@@ -172,7 +172,7 @@ theorem three_not_dvd_Tnum {S : ℕ → Prop} {Z n : ℕ} (h : CleanAt S Z n) (h
     simp only [g]
     by_cases e1 : m = 3 ^ K
     · subst e1
-      rw [if_pos hS1, if_pos rfl, hDeq]
+      rw [ite_eq_left hS1, ite_eq_left rfl, hDeq]
       rw [show 2 ^ (n - 3 ^ K) * (3 ^ K * D') = 3 ^ K * (2 ^ (n - 3 ^ K) * D') by ring,
         Nat.mul_div_cancel_left _ (by positivity)]
       push_cast; ring
@@ -182,14 +182,14 @@ theorem three_not_dvd_Tnum {S : ℕ → Prop} {Z n : ℕ} (h : CleanAt S Z n) (h
       have h1 : 1 ≤ n - 2 * 3 ^ K := by
         by_contra hc; push Not at hc
         rw [show n - 2 * 3 ^ K = 0 by omega] at hgap; omega
-      rw [if_pos hS2, if_neg e1, if_pos rfl, hDeq]
+      rw [ite_eq_left hS2, ite_eq_right e1, ite_eq_left rfl, hDeq]
       have : 2 ^ (n - 2 * 3 ^ K) = 2 * 2 ^ (n - 2 * 3 ^ K - 1) := by
         rw [← pow_succ']; congr 1; omega
       rw [this, show 2 * 2 ^ (n - 2 * 3 ^ K - 1) * (3 ^ K * D') =
         (2 * 3 ^ K) * (2 ^ (n - 2 * 3 ^ K - 1) * D') by ring,
         Nat.mul_div_cancel_left _ (by positivity)]
       push_cast; ring
-    rw [if_neg e1, if_neg e2]
+    rw [ite_eq_right e1, ite_eq_right e2]
     split_ifs with hS
     · have hnd : ¬ 3 ^ K ∣ m := by
         rintro ⟨c, rfl⟩
@@ -214,18 +214,18 @@ theorem three_not_dvd_Tnum {S : ℕ → Prop} {Z n : ℕ} (h : CleanAt S Z n) (h
     intro m; simp only [g]
     by_cases e1 : m = 3 ^ K
     · subst e1; simp [hne, A]
-    · rw [if_neg e1, if_neg (Ne.symm e1), zero_add]
+    · rw [ite_eq_right e1, ite_eq_right (Ne.symm e1), zero_add]
       by_cases e2 : m = 2 * 3 ^ K
       · subst e2; simp [B]
-      · rw [if_neg e2, if_neg (Ne.symm e2)]
+      · rw [ite_eq_right e2, ite_eq_right (Ne.symm e2)]
   rw [Finset.sum_congr rfl (fun m _ => hg m), Finset.sum_add_distrib, Finset.sum_ite_eq,
     Finset.sum_ite_eq]
   have hmem1 : 3 ^ K ∈ Icc 1 n := Finset.mem_Icc.2 ⟨hK1, hKn⟩
-  rw [if_pos hmem1]
+  rw [ite_eq_left hmem1]
   have hodd : Odd (3 ^ K) := Odd.pow (by decide)
   obtain ⟨j, hj⟩ := hodd
   by_cases h2n : 2 * 3 ^ K ≤ n
-  · rw [if_pos (Finset.mem_Icc.2 ⟨by omega, h2n⟩)]
+  · rw [ite_eq_left (Finset.mem_Icc.2 ⟨by omega, h2n⟩)]
     have hgap := h.gap _ hS2 (by omega) h2n
     have h1 : 1 ≤ n - 2 * 3 ^ K := by
       by_contra hc; push Not at hc
@@ -235,7 +235,7 @@ theorem three_not_dvd_Tnum {S : ℕ → Prop} {Z n : ℕ} (h : CleanAt S Z n) (h
     rw [hexp, pow_add, two_pow_even_zmod3]
     have : ∀ x y : ZMod 3, x ≠ 0 → y ≠ 0 → y * 1 * x + y * x ≠ 0 := by decide
     exact this _ _ hD'3 (pow_ne_zero _ (by decide))
-  · rw [if_neg (fun hm => h2n (Finset.mem_Icc.1 hm).2), add_zero]
+  · rw [ite_eq_right (fun hm => h2n (Finset.mem_Icc.1 hm).2), add_zero]
     exact mul_ne_zero (pow_ne_zero _ (by decide)) hD'3
 
 /-- **N5 (denominator bounds).**  At a clean time, `den(h R_n)` divides the odd number
@@ -279,7 +279,7 @@ theorem den_bounds {S : ℕ → Prop} {Z n : ℕ} (h : CleanAt S Z n) (h3 : 3 �
     have hd : q.den ∣ ((a : ℚ) * q).den * (a : ℚ)⁻¹.den := by
       conv_lhs => rw [hmul]
       exact Rat.mul_den_dvd _ _
-    rw [Rat.inv_intCast_den, if_neg ha] at hd
+    rw [Rat.inv_intCast_den, ite_eq_right ha] at hd
     exact Nat.le_of_dvd (Nat.mul_pos (Rat.den_pos _) (Int.natAbs_pos.2 ha)) (hK.trans hd)
 
 end NormalNumbers.GrowingLocalizedLog

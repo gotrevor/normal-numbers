@@ -252,7 +252,7 @@ theorem sum_Icc_le_exp_prime_sum {f : ArithmeticFunction ℝ} (hf : f.IsMultipli
   calc ∏ p ∈ Nat.primesBelow (Y + 1), ∑ k ∈ Finset.range (Nat.log 2 Y + 1), f (p ^ k)
       ≤ ∏ p ∈ Nat.primesBelow (Y + 1),
           Real.exp (f p + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
-        Finset.prod_le_prod hnn' hloc
+        Finset.prod_le_prod₀ hnn' hloc
     _ = Real.exp (∑ p ∈ Nat.primesBelow (Y + 1),
           (f p + 1 / ((p : ℝ) * ((p : ℝ) - 1)))) := (Real.exp_sum _ _).symm
     _ ≤ Real.exp (1 + ∑ p ∈ Nat.primesBelow (Y + 1), f p) := by
@@ -331,7 +331,7 @@ theorem prod_le_exp_prime_sum {F w : ℕ → ℝ} {Y : ℕ}
     linarith
   calc ∏ p ∈ Nat.primesBelow (Y + 1), F p
       ≤ ∏ p ∈ Nat.primesBelow (Y + 1), Real.exp (w p + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
-        Finset.prod_le_prod hF0 hstep
+        Finset.prod_le_prod₀ hF0 hstep
     _ = Real.exp (∑ p ∈ Nat.primesBelow (Y + 1),
           (w p + 1 / ((p : ℝ) * ((p : ℝ) - 1)))) := (Real.exp_sum _ _).symm
     _ ≤ Real.exp (1 + ∑ p ∈ Nat.primesBelow (Y + 1), w p) := by

@@ -29,7 +29,7 @@ theorem spigotStep_two_alternating (s : SpigotState) (hp : 0 < s.p)
     rintro ⟨-, -, -, h⟩; simp [emit] at h; linarith
   have h2 : CanEmit (emit ⟨n, p, r, 3 * r, o⟩ 0) 1 := by
     refine ⟨?_, by norm_num, ?_, ?_⟩ <;> simp [emit] <;> linarith
-  simp only [spigotStep, if_pos h0, if_neg h1, if_pos h2]
+  simp only [spigotStep, ite_eq_left h0, ite_eq_right h1, ite_eq_left h2]
   simp [emit]; constructor <;> ring
 
 /-- Closed form of the alternating run for `k ≤ L`. -/
@@ -101,7 +101,7 @@ theorem zeroWidth_twoCycle (r : ℤ) (hr : 0 < r) :
     rintro ⟨-, -, -, h⟩; simp [emit] at h; linarith
   have h2 : CanEmit (emit ⟨0, 0, r, 3 * r, []⟩ 0) 1 := by
     refine ⟨?_, by norm_num, ?_, ?_⟩ <;> simp [emit] <;> linarith
-  simp only [spigotStep, if_pos h0, if_neg h1, if_pos h2]
+  simp only [spigotStep, ite_eq_left h0, ite_eq_right h1, ite_eq_left h2]
   simp [emit]; ring
 
 /-- No waiting bound depending only on the input index holds uniformly over

@@ -182,7 +182,7 @@ lemma prod_one_sub_le_exp_neg_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ)
     ∏ i ∈ s, (1 - f i) ≤ Real.exp (-∑ i ∈ s, f i) := by
   have hsum : -∑ i ∈ s, f i = ∑ i ∈ s, -(f i) := by rw [Finset.sum_neg_distrib]
   rw [hsum, Real.exp_sum]
-  refine Finset.prod_le_prod (fun i hi => by linarith [hf1 i hi]) (fun i hi => ?_)
+  refine Finset.prod_le_prod₀ (fun i hi => by linarith [hf1 i hi]) (fun i hi => ?_)
   have := Real.add_one_le_exp (-(f i))
   linarith
 

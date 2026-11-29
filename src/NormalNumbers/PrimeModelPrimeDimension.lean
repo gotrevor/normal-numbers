@@ -314,7 +314,7 @@ theorem prime_density_dimension {h y : ℕ} (hh : 1 ≤ h) (hy : 2 ≤ y) {U : F
       simpa using div_nonneg (Nat.cast_nonneg h) hm0.le
     calc ∏ p ∈ F.filter (fun p : ℕ => p ≤ 2 * h), (1 - (h : ℝ) / p)⁻¹
         ≤ ∏ m ∈ Finset.Ioc h (2 * h), (1 - (h : ℝ) / m)⁻¹ :=
-          Finset.prod_le_prod_of_subset_of_one_le hsubset
+          Finset.prod_le_prod_of_subset_of_one_le₀ hsubset
             (fun p hp => hfac0 p (Finset.mem_filter.1 (Finset.mem_filter.1 hp).1).1)
             (fun m hm _ => hone m hm)
       _ = ((2 * h).choose h : ℝ) := prod_Ioc_inv_eq_centralBinom h
@@ -356,7 +356,7 @@ theorem prime_density_dimension {h y : ℕ} (hh : 1 ≤ h) (hy : 2 ≤ y) {U : F
       exact ⟨hpy, hpp, hvp⟩
     calc ∏ p ∈ F.filter (fun p : ℕ => ¬ p ≤ 2 * h), (1 - (h : ℝ) / p)⁻¹
         ≤ ∏ p ∈ F.filter (fun p : ℕ => ¬ p ≤ 2 * h), Real.exp (2 * ((h : ℝ) / p)) :=
-          Finset.prod_le_prod (fun p hp => hfac0 p (Finset.mem_filter.1
+          Finset.prod_le_prod₀ (fun p hp => hfac0 p (Finset.mem_filter.1
             (Finset.mem_filter.1 hp).1).1) hstep
       _ = Real.exp (∑ p ∈ F.filter (fun p : ℕ => ¬ p ≤ 2 * h), 2 * ((h : ℝ) / p)) :=
           (Real.exp_sum _ _).symm

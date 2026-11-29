@@ -318,7 +318,7 @@ theorem radical_site_moment_le_exp (k : ℕ) (q : ι → ℝ) (j₀ : Fin k) (t 
         weight k q s * ∏ i, (if s i = some j₀ then t i else 1)
       ≤ Real.exp (∑ i, q i * (t i - 1)) := by
   rw [radical_site_moment k q j₀ t, Real.exp_sum]
-  refine Finset.prod_le_prod (fun i _ => ?_) (fun i _ => ?_)
+  refine Finset.prod_le_prod₀ (fun i _ => ?_) (fun i _ => ?_)
   · have : 0 ≤ q i * (t i - 1) :=
       mul_nonneg (hq i) (sub_nonneg.mpr (ht i))
     linarith

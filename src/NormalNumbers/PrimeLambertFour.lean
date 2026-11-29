@@ -122,7 +122,7 @@ lemma tsum_primePowTerm_fiber {b : ℕ} (hb : 2 ≤ b) (n : ℕ) :
     intro hxn
     simp only [Set.mem_preimage, Set.mem_singleton_iff, primePowIndex] at hxn
     unfold primePowTerm
-    rw [if_neg]
+    rw [ite_eq_right]
     intro hp
     apply hx
     rw [hs, Finset.mem_product, Finset.mem_range, Finset.mem_range]
@@ -136,13 +136,13 @@ lemma tsum_primePowTerm_fiber {b : ℕ} (hb : 2 ≤ b) (n : ℕ) :
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
     unfold primePowTerm
     by_cases hxn : primePowIndex x = n
-    · rw [if_pos hxn]
+    · rw [ite_eq_left hxn]
       by_cases hp : x.1.Prime
-      · rw [if_pos hp, if_pos ⟨hxn, hp⟩]
+      · rw [ite_eq_left hp, ite_eq_left ⟨hxn, hp⟩]
         unfold primePowIndex at hxn
         rw [hxn]
-      · rw [if_neg hp, if_neg (fun h => hp h.2)]
-    · rw [if_neg hxn, if_neg (fun h => hxn h.1)]
+      · rw [ite_eq_right hp, ite_eq_right (fun h => hp h.2)]
+    · rw [ite_eq_right hxn, ite_eq_right (fun h => hxn h.1)]
   rw [Finset.sum_congr rfl hfilter, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul,
     omegaR_eq, div_eq_mul_one_div (n.primeFactors.card : ℝ)]
   congr 1
@@ -189,12 +189,12 @@ theorem primeSumAtBase_eq_primeLambertAtBase {b : ℕ} (hb : 2 ≤ b) :
     rw [← tsum_subtype_eq_of_support_subset (s := {p : ℕ | p.Prime})]
     · have hst : ∑' p : {p : ℕ | p.Prime}, (if (p : ℕ).Prime then 1 / ((b : ℝ) ^ (p : ℕ) - 1) else 0)
           = ∑' p : Nat.Primes, 1 / ((b : ℝ) ^ (p : ℕ) - 1) :=
-        tsum_congr fun p => if_pos p.2
+        tsum_congr fun p => ite_eq_left p.2
       exact hst.symm
     · intro p hp
       simp only [Function.mem_support] at hp
       by_contra h
-      exact hp (if_neg h)
+      exact hp (ite_eq_right h)
   -- omega side
   have h2 : ∑' x : ℕ × ℕ, primePowTerm b x = primeLambertAtBase b := by
     have := (hsum.hasSum.tsum_fiberwise primePowIndex).tsum_eq

@@ -425,7 +425,7 @@ lemma cfDigit_zero_eq_iff {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1)
 
 lemma gaussMap_eq_inv_sub {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
     gaussMap x = x⁻¹ - (cfDigit x 0 : ℝ) := by
-  rw [gaussMap, if_neg hx.1.ne', Int.fract, cfDigit_zero]
+  rw [gaussMap, ite_eq_right hx.1.ne', Int.fract, cfDigit_zero]
   congr 1
   exact (natCast_floor_eq_intCast_floor (inv_nonneg.2 hx.1.le)).symm
 
@@ -451,7 +451,7 @@ lemma irrational_gaussMap {x : ℝ} (hirr : Irrational x)
     Irrational (gaussMap x) ∧ gaussMap x ∈ Set.Ioo (0 : ℝ) 1 := by
   have hinv : Irrational x⁻¹ := hirr.inv
   have heq : gaussMap x = Int.fract x⁻¹ := by
-    rw [gaussMap, if_neg hx.1.ne']
+    rw [gaussMap, ite_eq_right hx.1.ne']
   have hfrac : Irrational (Int.fract x⁻¹) := by
     rw [Int.fract]
     exact hinv.sub_intCast _
@@ -496,9 +496,9 @@ lemma cfCylinder_subset_uIcc (w : List ℕ) (hw : w ≠ [])
         -- gaussMap x lies in the cylinder of m
         have hy01 : gaussMap x ∈ Set.Ioo (0 : ℝ) 1 := by
           have hynn : 0 ≤ gaussMap x := by
-            rw [gaussMap, if_neg hx.1.ne']; exact Int.fract_nonneg _
+            rw [gaussMap, ite_eq_right hx.1.ne']; exact Int.fract_nonneg _
           have hylt : gaussMap x < 1 := by
-            rw [gaussMap, if_neg hx.1.ne']; exact Int.fract_lt_one _
+            rw [gaussMap, ite_eq_right hx.1.ne']; exact Int.fract_lt_one _
           refine ⟨?_, hylt⟩
           rcases lt_or_eq_of_le hynn with h | h
           · exact h

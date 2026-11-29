@@ -162,9 +162,9 @@ theorem exists_digitTail_freq_le {y : ℝ} (hy : IsCFNormal y)
     push_cast
     refine Finset.sum_congr rfl fun m _ => ?_
     by_cases hm : cfDigit y m ≤ B
-    · rw [blockIndic_eq_one' ((mem_smallDigits_union_iff horb m B).2 hm), if_pos hm]
+    · rw [blockIndic_eq_one' ((mem_smallDigits_union_iff horb m B).2 hm), ite_eq_left hm]
     · rw [blockIndic_eq_zero' (fun hc => hm ((mem_smallDigits_union_iff horb m B).1 hc)),
-        if_neg hm]
+        ite_eq_right hm]
   rw [hcount] at hp
   -- the two filters partition `range p`
   have hsplit : (((range p).filter fun m => cfDigit y m ≤ B).card : ℝ)

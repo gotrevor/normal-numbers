@@ -268,7 +268,7 @@ theorem crt_input {ι : Type*} [DecidableEq ι] (X P₀ a : ℕ) (hP₀ : 0 < P�
   rw [← resMean_prod T h p hp hcop hper]
   have hbound : ∀ n, ‖∏ i ∈ T, h i n‖ ≤ 1 := fun n => by
     rw [norm_prod]
-    exact Finset.prod_le_one (fun i _ => norm_nonneg _) fun i hi => hb i hi n
+    exact Finset.prod_le_one₀ (fun i _ => norm_nonneg _) fun i hi => hb i hi n
   have := norm_sampleAvg_sub_resMean_le (apSample X P₀ a) hne hQ _ (periodicMod_prod T h p hper)
     hbound (δ := 2) (fun c hc => abs_card_filter_apSample_sub_le X P₀ a _ hP₀ hQ hcopQ ha c hc)
   calc _ ≤ ((∏ i ∈ T, p i : ℕ) : ℝ) * 2 / (apSample X P₀ a).card := this

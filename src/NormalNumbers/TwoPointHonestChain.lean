@@ -49,7 +49,7 @@ lemma twoPointPairSum_eq (b : ℕ) (hb : 2 ≤ b) (t : ℝ) (w N : ℕ) :
   refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
   by_cases hpq : p = q
   · simp [hpq]
-  · simp only [if_neg hpq, heq p q]
+  · simp only [ite_eq_right hpq, heq p q]
 
 /-- **THE HONEST LEAF.**  The pair sum is `o(L(w)²)` along a slowly growing cutoff.  This is what
 the Kátai/BSZ Cauchy–Schwarz actually needs; `TwoPointWeightedAvg` asks only for

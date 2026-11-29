@@ -1421,10 +1421,10 @@ theorem exists_kill_progression' (b L j₀ : ℕ) (hb : 2 ≤ b) (hL : 1 ≤ L) 
   · intro n hn j hj hjne
     obtain ⟨s, hsL, hslj⟩ : ∃ s, s < L - 1 ∧ sl s = j := by
       by_cases h : j < j₀
-      · exact ⟨j, by omega, by simp only [hsl, if_pos h]⟩
+      · exact ⟨j, by omega, by simp only [hsl, ite_eq_left h]⟩
       · refine ⟨j - 1, by omega, ?_⟩
         have h1 : ¬ (j - 1 < j₀) := by omega
-        simp only [hsl, if_neg h1]
+        simp only [hsl, ite_eq_right h1]
         omega
     set S : Finset ℕ := (range L).image (fun i => killPrime L (s * L + i)) with hS
     have hcard : S.card = L := by
@@ -1664,7 +1664,7 @@ theorem card_divisors_le_two_pow {G : ℕ} (hG : G ≠ 0)
   rw [Nat.card_divisors hG]
   calc ∏ q ∈ G.primeFactors, (G.factorization q + 1)
       ≤ ∏ _q ∈ G.primeFactors, 2 :=
-        Finset.prod_le_prod' (fun q hq => by have := h q hq; omega)
+        Finset.prod_le_prod (fun q hq => by have := h q hq; omega)
     _ = 2 ^ G.primeFactors.card := by rw [Finset.prod_const]
 
 /-- **The gcd loss of one shift, evaluated for the kill modulus.**  Combining the third and
@@ -1768,7 +1768,7 @@ theorem card_divisors_gcd_shift_le_two_pow (b L j₀ n e : ℕ) (hb : 2 ≤ b) (
     -- `P ≤ m ^ L`
     have hPle : P ≤ m ^ L := by
       calc P ≤ ∏ _c ∈ Finset.Icc 1 L, m := by
-            refine Finset.prod_le_prod' fun c hc => ?_
+            refine Finset.prod_le_prod fun c hc => ?_
             have := (Finset.mem_Icc.1 hc).1
             omega
         _ = m ^ L := by rw [Finset.prod_const, Nat.card_Icc]; simp
@@ -1817,7 +1817,7 @@ theorem killModulus_le (b L : ℕ) : killModulus b L ≤ 2 ^ (b * (L + 5) ^ 4) :
   have hstep : killModulus b L ≤ 2 ^ (∑ k ∈ range N, (k + L + 5) * b) := by
     calc killModulus b L = ∏ k ∈ range N, killPrime L k ^ b := rfl
       _ ≤ ∏ k ∈ range N, (2 ^ (k + L + 5)) ^ b :=
-          Finset.prod_le_prod' fun k _ => Nat.pow_le_pow_left (hkp k) b
+          Finset.prod_le_prod fun k _ => Nat.pow_le_pow_left (hkp k) b
       _ = ∏ k ∈ range N, 2 ^ ((k + L + 5) * b) := by
           exact Finset.prod_congr rfl fun k _ => by rw [← pow_mul]
       _ = 2 ^ (∑ k ∈ range N, (k + L + 5) * b) := Finset.prod_pow_eq_pow_sum _ _ _

@@ -63,7 +63,7 @@ theorem initial_segment_bound_of_kElliott_gen {K : ℕ} (hK : 0 < K)
       ‖∏ i : Fin K, g i (Erdos67b.integerAffine (c i) ((b i : ℕ) : ℤ) j)‖ ≤ 1 := by
     intro j
     rw [norm_prod]
-    exact Finset.prod_le_one (fun i _ => norm_nonneg _) (fun i _ => hgn i _)
+    exact Finset.prod_le_one₀ (fun i _ => norm_nonneg _) (fun i _ => hgn i _)
   have hwin : ∀ i ∈ Icc (i₀ + 1) m, ‖∑ j ∈ Ioc (A ^ (i - 1)) (A ^ i), f j‖ ≤ ε * Real.log A := by
     intro i hi
     rw [Finset.mem_Icc] at hi
@@ -127,7 +127,7 @@ theorem initial_segment_bound_of_kElliott {K : ℕ} (hK : 0 < K)
       ‖∏ i : Fin K, zOmInt (z i) (Erdos67b.integerAffine (c i) ((b i : ℕ) : ℤ) j)‖ ≤ 1 := by
     intro j
     rw [norm_prod]
-    refine Finset.prod_le_one (fun i _ => norm_nonneg _) (fun i _ => norm_zOmInt_le_one (hz i) _)
+    refine Finset.prod_le_one₀ (fun i _ => norm_nonneg _) (fun i _ => norm_zOmInt_le_one (hz i) _)
   have hwin : ∀ i ∈ Icc (i₀ + 1) m, ‖∑ j ∈ Ioc (A ^ (i - 1)) (A ^ i), f j‖ ≤ ε * Real.log A := by
     intro i hi
     rw [Finset.mem_Icc] at hi

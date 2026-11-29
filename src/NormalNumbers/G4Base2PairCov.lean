@@ -283,7 +283,7 @@ theorem binPair_cov_core {c Cst : ℝ} (hc : 0 < c) (hCst : 0 < Cst)
             push_cast at h
             rw [← h, Real.exp_log (by positivity)]
     unfold binInd
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro ⟨q, hq, hqp⟩
     have hq' := hbinsR ℓ q hq
     have : q = p := (Nat.prime_dvd_prime_iff_eq hq'.1 hp).1 hqp

@@ -443,15 +443,15 @@ theorem logTail_list_eq (K : ℕ) (w : List ℕ) (hpos : ∀ a ∈ w, 1 ≤ a) :
         simp only [beq_iff_eq]
         by_cases h : a = b
         · subst h; simp only [if_true]; push_cast; ring
-        · rw [if_neg (fun hh => h hh.symm), if_neg h]; push_cast; ring
+        · rw [ite_eq_right (fun hh => h hh.symm), ite_eq_right h]; push_cast; ring
       rw [List.map_cons, List.sum_cons, hcount, List.map_cons, List.sum_cons]
       have hmem : (b ∈ Finset.Icc 1 K) ↔ ¬ (K < b) := by
         rw [Finset.mem_Icc]
         omega
       by_cases h : K < b
-      · rw [if_pos h, if_neg (by rw [hmem]; simpa using h)]
+      · rw [ite_eq_left h, ite_eq_right (by rw [hmem]; simpa using h)]
         linarith [ih hpos']
-      · rw [if_neg h, if_pos (by rw [hmem]; simpa using h)]
+      · rw [ite_eq_right h, ite_eq_left (by rw [hmem]; simpa using h)]
         linarith [ih hpos']
 
 /-- **The tail bridge for `xstar`**: the difference inside `xstar_log_tail_uniform`

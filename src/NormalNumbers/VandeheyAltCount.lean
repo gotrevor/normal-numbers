@@ -141,7 +141,7 @@ lemma numAlt_eq_zero_of_const : ∀ (w : List α) (b : α), (∀ x ∈ w, x = b)
   | (u :: v :: w), b, h => by
       have hu : u = b := h u (by simp)
       have hv : v = b := h v (by simp)
-      rw [numAlt, if_pos (hu.trans hv.symm),
+      rw [numAlt, ite_eq_left (hu.trans hv.symm),
         numAlt_eq_zero_of_const (v :: w) b (fun x hx => h x (by simp [hx]))]
 
 /-! ### `altCount` arithmetic -/
@@ -213,7 +213,7 @@ lemma altCount_getD_le (d : α) : ∀ (L : List α) (m : ℕ),
       have hone : altCount (fun p => (x :: L).getD p d) 0 1
           ≤ (if x = L.getD 0 d then 0 else 1) := by
         by_cases h : x = L.getD 0 d
-        · rw [if_pos h, Nat.le_zero, altCount, Finset.card_eq_zero,
+        · rw [ite_eq_left h, Nat.le_zero, altCount, Finset.card_eq_zero,
             Finset.filter_eq_empty_iff]
           intro p hp
           simp only [Finset.mem_Ico] at hp
@@ -222,7 +222,7 @@ lemma altCount_getD_le (d : α) : ∀ (L : List α) (m : ℕ),
           simp only [not_not, List.getD_eq_getElem?_getD, List.getElem?_cons_zero,
             Option.getD_some, Nat.zero_add, List.getElem?_cons_succ]
           exact h
-        · rw [if_neg h]
+        · rw [ite_eq_right h]
           exact le_trans (altCount_le_sub _ 0 1) (by omega)
       have hsplit := altCount_split (fun p => (x :: L).getD p d) 0 1 (m + 1) (by omega) (by omega)
       rw [hshift] at hsplit

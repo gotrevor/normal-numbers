@@ -46,14 +46,14 @@ lemma runClock_eq_card (Φ : MapState) (x : ℝ) (q : ℕ) :
   | succ q ih =>
     rw [runClock_succ, ih, Finset.range_add_one, Finset.filter_insert]
     by_cases h : runWord Φ x q ≠ []
-    · rw [if_pos h, Finset.card_insert_of_notMem (by simp)]
+    · rw [ite_eq_left h, Finset.card_insert_of_notMem (by simp)]
       have hlen : (runWord Φ x q).length = 1 := by
         have h1 := runWord_length_le_one Φ x q
         have h2 : (runWord Φ x q).length ≠ 0 := by
           simpa [List.length_eq_zero_iff] using h
         omega
       omega
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       have : (runWord Φ x q).length = 0 := by
         simp [List.length_eq_zero_iff, not_not.mp h]
       omega
@@ -63,7 +63,7 @@ lemma stallAge_eq_zero_succ {Φ : MapState} {x : ℝ} {m : ℕ} (h : stallAge Φ
     runWord Φ x m ≠ [] := by
   rw [stallAge_succ] at h
   by_cases hw : runWord Φ x m = []
-  · rw [if_pos hw] at h; omega
+  · rw [ite_eq_left hw] at h; omega
   · exact hw
 
 /-- **The reset time has zero age.** -/
@@ -75,11 +75,11 @@ theorem stallAge_sub_self (Φ : MapState) (x : ℝ) :
   | succ n ih =>
     by_cases hw : runWord Φ x n = []
     · have hage : stallAge Φ x (n + 1) = stallAge Φ x n + 1 := by
-        rw [stallAge_succ, if_pos hw]
+        rw [stallAge_succ, ite_eq_left hw]
       have hle : stallAge Φ x n ≤ n := stallAge_le_self Φ x n
       have : n + 1 - stallAge Φ x (n + 1) = n - stallAge Φ x n := by omega
       rw [this]; exact ih
-    · have hage : stallAge Φ x (n + 1) = 0 := by rw [stallAge_succ, if_neg hw]
+    · have hage : stallAge Φ x (n + 1) = 0 := by rw [stallAge_succ, ite_eq_right hw]
       rw [hage]; simpa using hage
 
 /-! ## The counting -/

@@ -581,8 +581,7 @@ theorem norm_power_sum_Icc_le_sqrt_mul_log_order
             phase m (a'.val : ℤ) ((g ^ j.val).val : ℤ) := by
       apply Finset.sum_congr rfl
       intro j _
-      congr 1
-      exact phase_power_succ a g j.val
+      rw [show B j = phase m (a'.val : ℤ) ((g ^ j.val).val : ℤ) from phase_power_succ a g j.val]
     rw [heq]
     exact norm_completed_power_sum_le_sqrt hbm a' ha' h
   have hbound := norm_interval_sum_le_of_completed N hNτ B (Real.sqrt m)
@@ -627,7 +626,7 @@ theorem norm_power_sum_Icc_le_sqrt_mul_log
     ⟨Nat.ne_of_gt hbunit.isOfFinOrder.orderOf_pos⟩
   let az : ZMod m := a
   have haz : IsUnit az := by
-    exact (ZMod.coe_int_isUnit_iff_isCoprime a m).2 ha.symm
+    exact (ZMod.isUnit_intCast_iff_isCoprime a m).2 ha.symm
   have hbase := norm_power_sum_Icc_le_sqrt_mul_log_order hbm az haz N hNτ
   have hsum :
       (∑ n ∈ Icc 1 N, ePhase ((a : ℝ) * (b : ℝ) ^ n / m)) =

@@ -179,7 +179,7 @@ theorem exists_norm_twistCorr_sub_primeMass_le :
     have hnormp : ‖((p : ℂ))‖ = (p : ℝ) := Complex.norm_natCast p
     rw [norm_div, hnormp]
     by_cases hdvd : p ∣ q
-    · rw [if_pos hdvd]
+    · rw [ite_eq_left hdvd]
       gcongr
       have h1 : ‖(starRingEnd ℂ) (dirichletArchimedeanTwist χ t p)‖ ≤ 1 := by
         rw [RCLike.norm_conj]
@@ -188,7 +188,7 @@ theorem exists_norm_twistCorr_sub_primeMass_le :
           ≤ ‖(starRingEnd ℂ) (dirichletArchimedeanTwist χ t p)‖ + ‖(1 : ℂ)‖ :=
             norm_sub_le _ _
         _ ≤ 2 := by simp at *; linarith
-    · rw [if_neg hdvd]
+    · rw [ite_eq_right hdvd]
       have hχ : χ p = 1 := hprin p hp' hdvd
       have hlogp : Real.log (p : ℝ) ≤ Real.log (X : ℝ) :=
         Real.log_le_log hpR (by exact_mod_cast hpX)

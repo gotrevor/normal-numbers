@@ -545,10 +545,10 @@ theorem wstep_sound {cxlo cxhi crlo crhi Ac : ℤ} {z z' : ℤ × ℤ}
       linarith
     · have : ((Ac : ℝ) + dhi) < cxlo := by exact_mod_cast h1
       linarith
-  rw [if_neg h1] at h
+  rw [ite_eq_right h1] at h
   by_cases h2 : max cxlo (Ac - dhi) ≤ min cxhi (Ac + dhi - crlo)
-  · rw [if_pos h2] at h; cases h
-  rw [if_neg h2] at h
+  · rw [ite_eq_left h2] at h; cases h
+  rw [ite_eq_right h2] at h
   simp only [Option.some.injEq] at h
   subst h
   push Not at h1 h2
@@ -559,7 +559,7 @@ theorem wstep_sound {cxlo cxhi crlo crhi Ac : ℤ} {z z' : ℤ × ℤ}
     have e2 : (Ac : ℝ) - dhi ≤ cxhi + crhi := by linarith
     have e1' : cxlo + crlo ≤ Ac + dhi := by exact_mod_cast e1
     have e2' : Ac - dhi ≤ cxhi + crhi := by exact_mod_cast e2
-    dsimp only; simp only [if_pos (And.intro e1' e2')]
+    dsimp only; simp only [ite_eq_left (And.intro e1' e2')]
     have hb : c + hh - y ≤ ((cxhi + crhi - (Ac - dhi) : ℤ) : ℝ) := by push_cast; linarith
     have hm : ((cxhi + crhi - (Ac - dhi) : ℤ) : ℝ) ≤ ((max z.2 (cxhi + crhi - (Ac - dhi)) : ℤ) : ℝ) := by
       exact_mod_cast le_max_right _ _
@@ -569,7 +569,7 @@ theorem wstep_sound {cxlo cxhi crlo crhi Ac : ℤ} {z z' : ℤ × ℤ}
     have e2 : (Ac : ℝ) - dhi ≤ cxhi := by linarith
     have e1' : cxlo ≤ Ac + dhi := by exact_mod_cast e1
     have e2' : Ac - dhi ≤ cxhi := by exact_mod_cast e2
-    dsimp only; simp only [if_pos (And.intro e1' e2')]
+    dsimp only; simp only [ite_eq_left (And.intro e1' e2')]
     have hb : y - c ≤ ((Ac + dhi - cxlo : ℤ) : ℝ) := by push_cast; linarith
     have hm : ((Ac + dhi - cxlo : ℤ) : ℝ) ≤ ((max z.1 (Ac + dhi - cxlo) : ℤ) : ℝ) := by
       exact_mod_cast le_max_right _ _
@@ -746,6 +746,8 @@ theorem fold2_min_le (f : ℕ → ℕ → ℤ) (nj : ℕ) : ∀ (nx : ℕ) (init
     · exact g1.trans (h2 t ht u hu)
     · exact g2 u hu
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem rbin_le_jbin {r : ℤ} {k : ℕ} (h : (r : ℝ) ≤ (3 : ℝ) ^ pend k / 2 ^ k * 2 ^ 90) :
     rbin r ≤ jbin k := by
   unfold rbin jbin
@@ -765,9 +767,9 @@ theorem rbin_le_jbin {r : ℤ} {k : ℕ} (h : (r : ℝ) ≤ (3 : ℝ) ^ pend k /
           push_cast; have : (e : ℝ) < r := by exact_mod_cast he
           linarith
         exact_mod_cast h'
-      rw [if_pos he, if_pos (by simpa using this)]
+      rw [ite_eq_left he, ite_eq_left (by simpa using this)]
       simp only [List.length_cons]; have := ih (c + 1); omega
-    · rw [if_neg he]
+    · rw [ite_eq_right he]
       split_ifs <;> (try simp only [List.length_cons]) <;> have := ih c <;> omega
 
 theorem jbin_le_rbin {r : ℤ} {k : ℕ} (h : (3 : ℝ) ^ pend k / 2 ^ k * 2 ^ 90 ≤ r) :
@@ -789,9 +791,9 @@ theorem jbin_le_rbin {r : ℤ} {k : ℕ} (h : (3 : ℝ) ^ pend k / 2 ^ k * 2 ^ 9
           have : ((e : ℚ) : ℝ) < (((3 : ℚ) ^ pend k / 2 ^ k * 2 ^ 90 : ℚ) : ℝ) := by exact_mod_cast he
           push_cast at this; linarith
         exact_mod_cast h'
-      rw [if_pos this, if_pos (by simpa using he)]
+      rw [ite_eq_left this, ite_eq_left (by simpa using he)]
       simp only [List.length_cons]; have := ih (c + 1); omega
-    · rw [if_neg (by simpa using he)]
+    · rw [ite_eq_right (by simpa using he)]
       split_ifs <;> have := ih c <;> have := ih (c + 1) <;> omega
 
 theorem ibin_eq (k a : ℕ) (I : ℤ) (m : ℤ)
@@ -815,6 +817,8 @@ theorem ibin_eq (k a : ℕ) (I : ℤ) (m : ℤ)
   unfold ibin; rw [← hP]
   exact (Int.floor_toNat _).symm
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem leafmin_le {k a s : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (h : Inv k a s xlo xhi rlo rhi zl zr) :
     leafmin s xlo xhi rlo rhi ≤ Wc k a := by
   obtain ⟨m, hm1, hm2⟩ := h.hx
@@ -888,6 +892,8 @@ theorem half_bounds {rlo rhi : ℤ} {r : ℝ} (h1 : (rlo : ℝ) ≤ r) (h2 : r �
     have : (rhi : ℝ) ≤ (((rhi + 1) / 2 : ℤ) : ℝ) * 2 := by exact_mod_cast this
     linarith
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 /-- **Zone transfer to the left child** (same stage coordinates). -/
 theorem child_zone0 {k a s : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (h : Inv k a s xlo xhi rlo rhi zl zr)
     {n' : ℕ} (hn' : n' < pend k) {A : ℕ} {t : ℝ}
@@ -920,9 +926,11 @@ theorem child_zone0 {k a s : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (h : Inv k a s x
     have : rlo / 2 ≤ zr := by
       have : ((rlo / 2 : ℤ) : ℝ) ≤ zr := by nlinarith
       exact_mod_cast this
-    rw [if_pos this]; push_cast
+    rw [ite_eq_left this]; push_cast
     constructor <;> nlinarith
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 /-- **Zone transfer to the right child** (same stage coordinates). -/
 theorem child_zone1 {k a s : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (h : Inv k a s xlo xhi rlo rhi zl zr)
     {n' : ℕ} (hn' : n' < pend k) {A : ℕ} {t : ℝ}
@@ -954,7 +962,7 @@ theorem child_zone1 {k a s : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (h : Inv k a s x
     have : rlo / 2 ≤ zl := by
       have : ((rlo / 2 : ℤ) : ℝ) ≤ zl := by nlinarith
       exact_mod_cast this
-    rw [if_pos this]; push_cast
+    rw [ite_eq_left this]; push_cast
     constructor <;> nlinarith
   · right; refine ⟨z1, ?_⟩; nlinarith
 
@@ -977,9 +985,13 @@ theorem δ3_bounds : (8921239036815585702838272 / 2 ^ 90 : ℝ) < δ3 ∧
 
 theorem δ3_pos : 0 < δ3 := by unfold δ3; positivity
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem dlo_lt : ((dlo : ℤ) : ℝ) < δ3 * 2 ^ 90 := by
   have := δ3_bounds.1; unfold dlo; push_cast
   rw [div_lt_iff₀ (by positivity)] at this; linarith
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem lt_dhi : δ3 * 2 ^ 90 < ((dhi : ℤ) : ℝ) := by
   have := δ3_bounds.2; unfold dhi; push_cast
   rw [lt_div_iff₀ (by positivity)] at this; linarith
@@ -1021,7 +1033,7 @@ theorem child_common {k a s d : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (h : Inv k a 
     5 ≤ k + 1 ∧ 0 ≤ rlo / 2 ∧ 2 * a + d < 2 ^ (k + 1) ∧ sftRun (k + 1) (2 * a + d) = step s d := by
   refine ⟨by have := h.hk; omega, Int.ediv_nonneg h.hrlo (by norm_num), ?_, ?_⟩
   · have := h.ha; rw [pow_succ]; omega
-  · rw [sftRun_succ k a d hd, h.hs, if_neg h.hs99, step_eq]
+  · rw [sftRun_succ k a d hd, h.hs, ite_eq_right h.hs99, step_eq]
 
 /-- The unresolved left/right child keeps the stage. -/
 theorem kid_unres {r k a s d : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (IH : GoSound r)
@@ -1079,6 +1091,8 @@ theorem Sum_nonneg (r k a : ℕ) : 0 ≤ Sum r k a := by
   · exact le_rfl
 
 set_option maxHeartbeats 2000000 in
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 /-- The resolved child: window pass at stage `pend k`, then stage `pend k + 1`. -/
 theorem kid_res {r k a s d : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (IH : GoSound r)
     (h : Inv k a s xlo xhi rlo rhi zl zr) (hd : d < 2) (ht : step s d ≠ 99)
@@ -1180,12 +1194,14 @@ theorem kid_res {r k a s d : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (IH : GoSound r)
     rcases hzone with ⟨z1, z2⟩ | ⟨z1, z2⟩
     · left
       have : 0 ≤ z.1 := by exact_mod_cast z1
-      rw [if_pos this]; push_cast; constructor <;> linarith
+      rw [ite_eq_left this]; push_cast; constructor <;> linarith
     · right
       have : 0 ≤ z.2 := by exact_mod_cast z1
-      rw [if_pos this]; push_cast; constructor <;> linarith
+      rw [ite_eq_left this]; push_cast; constructor <;> linarith
 
 set_option maxHeartbeats 2000000 in
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem chF_sound {r k a s d : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (IH : GoSound r)
     (h : Inv k a s xlo xhi rlo rhi zl zr) (hd : d < 2) :
     (chF (go r) s xlo xhi rlo rhi zl zr d : ℝ) ≤ Sum r (k + 1) (2 * a + d) := by
@@ -1202,8 +1218,8 @@ theorem chF_sound {r k a s d : ℕ} {xlo xhi rlo rhi zl zr : ℤ} (IH : GoSound 
   unfold chF
   dsimp only
   by_cases h99 : step s d = 99
-  · rw [if_pos h99]; exact_mod_cast h0
-  rw [if_neg h99]
+  · rw [ite_eq_left h99]; exact_mod_cast h0
+  rw [ite_eq_right h99]
   have K1 := fun hr => kid_res (r := r) IH h hd h99 hr
   have K2 := fun hu => kid_unres (r := r) IH h hd h99 hu
   generalize (if d = 0 then xlo else xlo + rlo / 2) = cxlo at K1 K2 ⊢
@@ -1246,7 +1262,7 @@ theorem go_sound : ∀ r, GoSound r
       have hg := good_of_inv h hz.1 hz.2
       unfold Sum
       simp only [pow_zero, Finset.range_one, Finset.sum_singleton, one_mul, add_zero]
-      rw [if_pos (by simpa using hg)]
+      rw [ite_eq_left (by simpa using hg)]
       exact_mod_cast leafmin_le h
   | r + 1 => by
     intro k a s xlo xhi rlo rhi zl zr h
@@ -1350,6 +1366,8 @@ theorem redge_nonneg (j : ℕ) : 0 ≤ redge j := by
       have := Array.all_eq_true.1 edges_pos (j - 1) hj; simpa using this
     · rw [getElem!_neg edges _ hj]; rfl
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem len_le_six {k : ℕ} (hk : 5 ≤ k) : (3 : ℝ) ^ pend k ≤ 6 * δ3 * 2 ^ k := by
   rcases Nat.eq_zero_or_pos (pend k) with h0 | hpos
   · rw [h0, pow_zero]
@@ -1365,6 +1383,8 @@ theorem len_le_six {k : ℕ} (hk : 5 ≤ k) : (3 : ℝ) ^ pend k ≤ 6 * δ3 * 2
 theorem jbin_lt (k : ℕ) : jbin k ≤ M - 1 := by
   unfold jbin; rw [← edges_size]; simpa using List.length_filter_le _ edges.toList
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem jbin_box {k : ℕ} (hk : 5 ≤ k) :
     (redge (jbin k) : ℝ) ≤ (3 : ℝ) ^ pend k / 2 ^ k * 2 ^ 90 ∧
       (3 : ℝ) ^ pend k / 2 ^ k * 2 ^ 90 ≤ redge (jbin k + 1) := by
@@ -1383,9 +1403,9 @@ theorem jbin_box {k : ℕ} (hk : 5 ≤ k) :
   constructor
   · unfold redge
     by_cases h0 : jbin k = 0
-    · rw [if_pos h0]; push_cast; linarith [dlo_lt]
+    · rw [ite_eq_left h0]; push_cast; linarith [dlo_lt]
     · have hjM : jbin k ≠ M := by have := jbin_lt k; unfold M at *; omega
-      rw [if_neg h0, if_neg hjM]
+      rw [ite_eq_right h0, ite_eq_right hjM]
       have hlt : jbin k - 1 < edges.size := by have := jbin_lt k; rw [edges_size]; omega
       rw [getElem!_pos edges _ hlt]
       have := h1 (jbin k - 1) (by rw [← hj]; omega)
@@ -1394,10 +1414,10 @@ theorem jbin_box {k : ℕ} (hk : 5 ≤ k) :
         exact_mod_cast this
       simpa using this.le
   · unfold redge
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     by_cases hM : jbin k + 1 = M
-    · rw [if_pos hM]; push_cast; linarith [lt_dhi]
-    · rw [if_neg hM]
+    · rw [ite_eq_left hM]; push_cast; linarith [lt_dhi]
+    · rw [ite_eq_right hM]
       have hlt : jbin k + 1 - 1 < edges.size := by have := jbin_lt k; rw [edges_size]; unfold M at *; omega
       rw [getElem!_pos edges _ hlt]
       have h2' := h2 (by rw [← hj, hMs]; have := jbin_lt k; unfold M at *; omega)
@@ -1414,6 +1434,8 @@ theorem ibin_lt (k a : ℕ) : ibin k a < N := by
   have hN : (N : ℚ) = 128 := by norm_num [N]
   push_cast; rw [hN]; nlinarith
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem inv_of_good {k a : ℕ} (hk : 5 ≤ k) (hg : Good449 k a) (hs : sftRun k a ≠ 99) :
     Inv k a (sftRun k a) (Int.ofNat (ibin k a) * one / Int.ofNat N)
       ((Int.ofNat (ibin k a) + 1) * one / Int.ofNat N) (redge (jbin k)) (redge (jbin k + 1)) (-1) (-1) := by
@@ -1518,12 +1540,16 @@ def J0 : ℕ := (edges.toList.filter (fun (e : ℤ) => decide ((e : ℚ) < 2 ^ 8
 /-- Weighted count of the SFT-alive level-6 cells (the root block). -/
 def rootSum : ℤ := ∑ j ∈ (Finset.range 64).filter (fun j => sftRun 6 j ≠ 99), wt (sftRun 6 j) (2 * j) J0
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem pend6 : pend 6 = 0 := by
   unfold pend
   rw [Nat.find_eq_zero]
   have := δ3_bounds.2
   norm_num at this ⊢; linarith
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem good6 {j : ℕ} (hj : j < 64) (h : sftRun 6 j ≠ 99) : Good449 6 j := by
   refine ⟨by norm_num; exact hj, (acc2_of_sftRun 6 j h).2, fun n A hn => ?_⟩
   exfalso
@@ -1553,8 +1579,8 @@ theorem rootSum_le : (rootSum : ℝ) ≤ Sum D 0 0 := by
   have hj' : j < 64 := by simpa [D] using hj
   rw [show (0 : ℕ) + D = 6 from rfl, show 2 ^ D * 0 + j = j by simp]
   by_cases h1 : sftRun 6 j ≠ 99
-  · rw [if_pos h1, if_pos (good6 hj' h1), Wc6 hj']
-  · rw [if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left (good6 hj' h1), Wc6 hj']
+  · rw [ite_eq_right h1]
     split_ifs
     · exact_mod_cast (show (0 : ℤ) ≤ Wc 6 j from wt_nonneg _ _ _)
     · exact le_rfl
@@ -1582,14 +1608,14 @@ theorem wq_nonneg (q : Fin 76802) : 0 ≤ wq q := by
 theorem w_cls (hWsize : W.size = 76800) {k a : ℕ} (hk : 5 ≤ k) (hg : Good449 k a) :
     ((wq (classify k a) : ℚ) : ℝ) = (Wc k a : ℝ) / maxW := by
   unfold classify
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   by_cases hs : sftRun k a ≠ 99
-  · rw [dif_pos ⟨hk, hg, hs⟩]
+  · rw [dite_eq_left ⟨hk, hg, hs⟩]
     unfold wq
-    simp only [if_pos (binIdx_lt hs)]
+    simp only [ite_eq_left (binIdx_lt hs)]
     push_cast
     unfold Wc wt binIdx; rfl
-  · rw [dif_neg (by tauto)]
+  · rw [dite_eq_right (by tauto)]
     push Not at hs
     have : Wc k a = 0 := by
       unfold Wc wt
@@ -1598,6 +1624,8 @@ theorem w_cls (hWsize : W.size = 76800) {k a : ℕ} (hk : 5 ≤ k) (hg : Good449
     rw [this]; unfold wq; norm_num
 
 open Classical in
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; the `2 ^ 90` casts recurse deeper.
+set_option maxRecDepth 4000 in
 theorem cleanCertificate449_of_data (hAll : ∀ q < 76800, checkBin q = true)
     (hWsize : W.size = 76800) (hWmax : W.all (fun x => decide (x ≤ maxW)) = true)
     (hRoot : 531441 * maxW ≤ 15625 * rootSum) : CleanCertificate449 := by
@@ -1613,13 +1641,13 @@ theorem cleanCertificate449_of_data (hAll : ∀ q < 76800, checkBin q = true)
   · unfold classify wq; simp
   · intro k a hng
     unfold classify
-    rw [if_neg (fun h => hng (by
+    rw [ite_eq_right (fun h => hng (by
       obtain ⟨rfl, rfl⟩ := h
       exact ⟨by norm_num, fun n m h1 h2 => by omega, fun n A hn => absurd hn (by
         have := δ3_bounds.2
         have h1 : (1 : ℝ) ≤ 3 ^ n := one_le_pow₀ (by norm_num)
         norm_num at this ⊢; linarith)⟩))]
-    rw [dif_neg (fun h => hng h.2.1)]
+    rw [dite_eq_right (fun h => hng h.2.1)]
     unfold wq; norm_num
   · intro k a hg
     -- the right side in ℝ
@@ -1632,8 +1660,8 @@ theorem cleanCertificate449_of_data (hAll : ∀ q < 76800, checkBin q = true)
       rw [show D = 6 from rfl]
       rw [show (2 : ℕ) ^ 6 = 64 by norm_num]
       by_cases h : Good449 (k + 6) (64 * a + j)
-      · rw [if_pos h, if_pos h]; exact w_cls hWsize (by omega) h
-      · rw [if_neg h, if_neg h]; simp
+      · rw [ite_eq_left h, ite_eq_left h]; exact w_cls hWsize (by omega) h
+      · rw [ite_eq_right h, ite_eq_right h]; simp
     have hRn : (0 : ℝ) ≤ Sum D k a / maxW := div_nonneg (Sum_nonneg _ _ _) hmax.le
     rw [← Rat.cast_le (K := ℝ), hR]
     push_cast
@@ -1661,7 +1689,7 @@ theorem cleanCertificate449_of_data (hAll : ∀ q < 76800, checkBin q = true)
             rw [hs, hWsize]; unfold N M; omega
           rw [this]; simpa using hRn
       · have hc : classify k a = ⟨76800, by norm_num⟩ := by
-          unfold classify; rw [if_neg (by omega), dif_neg (by omega)]
+          unfold classify; rw [ite_eq_right (by omega), dite_eq_right (by omega)]
         rw [hc]; unfold wq; simpa using hRn
 
 open Classical in
@@ -1683,8 +1711,8 @@ theorem wq_grow_of_data (hAll : ∀ q < 76800, checkBin q = true)
     rw [show D = 6 from rfl]
     rw [show (2 : ℕ) ^ 6 = 64 by norm_num]
     by_cases h : Good449 (k + 6) (64 * a + j)
-    · rw [if_pos h, if_pos h]; exact w_cls hWsize (by omega) h
-    · rw [if_neg h, if_neg h]; simp
+    · rw [ite_eq_left h, ite_eq_left h]; exact w_cls hWsize (by omega) h
+    · rw [ite_eq_right h, ite_eq_right h]; simp
   have hRn : (0 : ℝ) ≤ Sum D k a / maxW := div_nonneg (Sum_nonneg _ _ _) hmax.le
   rw [← Rat.cast_le (K := ℝ), hR]
   push_cast
@@ -1712,7 +1740,7 @@ theorem wq_grow_of_data (hAll : ∀ q < 76800, checkBin q = true)
           rw [hs, hWsize]; unfold N M; omega
         rw [this]; simpa using hRn
     · have hc : classify k a = ⟨76800, by norm_num⟩ := by
-        unfold classify; rw [if_neg (by omega), dif_neg (by omega)]
+        unfold classify; rw [ite_eq_right (by omega), dite_eq_right (by omega)]
       rw [hc]; unfold wq; simpa using hRn
 
 end Certificate

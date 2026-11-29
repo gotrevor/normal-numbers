@@ -149,7 +149,7 @@ lemma tsum_majorant (A : ℝ) (J : ℕ) :
   have : ∀ i : ℕ, (if J ≤ i + J then (A + ((i + J : ℕ) : ℝ)) / 2 ^ (i + J + 1) else 0)
       = (A + J) * (1 / 2 ^ (i + J + 1)) + (1 / 2 ^ J) * ((i : ℝ) / 2 ^ (i + 1)) := by
     intro i
-    rw [if_pos (by omega), show i + J + 1 = J + (i + 1) by ring, pow_add]
+    rw [ite_eq_left (by omega), show i + J + 1 = J + (i + 1) by ring, pow_add]
     push_cast; field_simp; ring
   have hs1 : Summable (fun i : ℕ => (A + J) * (1 / 2 ^ (i + J + 1) : ℝ)) := by
     have h0 : Summable (fun i : ℕ => (1 : ℝ) / 2 ^ (i + J + 1)) := by

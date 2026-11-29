@@ -36,7 +36,7 @@ def IsQuadraticIrrational (x : ℝ) : Prop :=
 
 /-- The image in the endpoint-identified circle of the open b-adic cylinder
 determined by `w`. -/
-def circleOpenWordCylinder (b : ℕ) (w : List ℕ) : Set DisjunctiveCircle :=
+noncomputable def circleOpenWordCylinder (b : ℕ) (w : List ℕ) : Set DisjunctiveCircle :=
   ((↑) : ℝ → DisjunctiveCircle) '' openWordCylinder b w
 
 theorem isOpen_circleOpenWordCylinder (b : ℕ) (w : List ℕ) :
@@ -284,7 +284,7 @@ theorem lipschitzWith_coe_disjunctiveCircle :
 
 /-- A closed b-adic cylinder on the circle.  Closed endpoints deliberately
 absorb the usual two-expansion ambiguity. -/
-def circleClosedWordCylinder (b : ℕ) (u : List ℕ) : Set DisjunctiveCircle :=
+noncomputable def circleClosedWordCylinder (b : ℕ) (u : List ℕ) : Set DisjunctiveCircle :=
   ((↑) : ℝ → DisjunctiveCircle) ''
     Set.Icc ((blockNatVal b u : ℝ) / (b : ℝ) ^ u.length)
       (((blockNatVal b u : ℝ) + 1) / (b : ℝ) ^ u.length)
@@ -310,7 +310,7 @@ theorem ediam_circleClosedWordCylinder_le {b : ℕ} (hb : 1 ≤ b) (u : List ℕ
       simp [ENNReal.ofReal_pow]
 
 /-- The closed cylinder indexed by an aligned missing-word prefix. -/
-def circleAlignedPrefixCylinder {b : ℕ} {w : List ℕ}
+noncomputable def circleAlignedPrefixCylinder {b : ℕ} {w : List ℕ}
     {hw : ∀ d ∈ w, d < b} {q : ℕ}
     (p : AlignedMissingWordPrefix b w hw q) : Set DisjunctiveCircle :=
   circleClosedWordCylinder b (alignedPrefixWord p)
@@ -488,7 +488,7 @@ noncomputable instance instFintypeMissingWordCoverIndex (b : ℕ) (w : List ℕ)
   infer_instance
 
 /-- The endpoint-safe cover set associated to an index. -/
-def missingWordCoverSet {b : ℕ} {w : List ℕ} {hw : ∀ d ∈ w, d < b} {q : ℕ} :
+noncomputable def missingWordCoverSet {b : ℕ} {w : List ℕ} {hw : ∀ d ∈ w, d < b} {q : ℕ} :
     MissingWordCoverIndex b w hw q → Set DisjunctiveCircle
   | Sum.inl p => circleAlignedPrefixCylinder p
   | Sum.inr m => {circleBadicGridPoint b w.length q m}

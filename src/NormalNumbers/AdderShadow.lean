@@ -239,7 +239,7 @@ theorem chan_shadow (ch : Channel) (X Y : ℝ) (m : ℕ)
     rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (winCode_lt z m (ch.ell - 1))]
   -- assemble
   unfold Channel.pred
-  rw [← hv, if_neg hne]
+  rw [← hv, ite_eq_right hne]
   congr 1
   rw [hvdiv, hformed, hmodwin]
   unfold chanCode

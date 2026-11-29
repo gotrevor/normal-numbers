@@ -109,7 +109,8 @@ theorem legendre_log_two_int_linear_form_height (n : ℕ) :
     intro k _
     apply IntervalIntegrable.const_mul
     apply ContinuousOn.intervalIntegrable
-    apply ContinuousOn.div (by fun_prop) (by fun_prop)
+    apply ContinuousOn.div (f := fun y : ℝ => y ^ k) (g := fun y : ℝ => 1 + y)
+        (by fun_prop) (by fun_prop)
     exact fun y hy => ne_of_gt (hpos y hy)
   have hΛ : (∫ y in (0 : ℝ)..1, eval y (shiftedLegendre n) / (1 + y))
       = ∑ k ∈ Finset.range (n + 1),
@@ -118,13 +119,13 @@ theorem legendre_log_two_int_linear_form_height (n : ℕ) :
         eval y (shiftedLegendre n) / (1 + y)
           = ∑ k ∈ Finset.range (n + 1), (c k : ℝ) * (y ^ k / (1 + y)) := by
       intro y _
-      rw [hc, eval_finset_sum, Finset.sum_div]
+      rw [hc, eval_finsetSum, Finset.sum_div]
       apply Finset.sum_congr rfl
       intro k _
       simp only [eval_mul, eval_intCast, eval_pow, eval_X]
       ring
     rw [intervalIntegral.integral_congr hintegrand,
-      intervalIntegral.integral_finset_sum hInt]
+      intervalIntegral.integral_finsetSum hInt]
     apply Finset.sum_congr rfl
     intro k _
     rw [intervalIntegral.integral_const_mul]
@@ -193,7 +194,8 @@ theorem legendre_remainder_neg_one_lower (n : ℕ) :
       ≤ ∫ y in (0 : ℝ)..1, (y ^ n * (1 - y) ^ n) / (1 + y) ^ (n + 1) := by
   set F : ℝ → ℝ := fun y => (y ^ n * (1 - y) ^ n) / (1 + y) ^ (n + 1) with hF
   have hcont : ContinuousOn F (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.div (by fun_prop) (by fun_prop)
+    apply ContinuousOn.div (f := fun y : ℝ => y ^ n * (1 - y) ^ n) (g := fun y : ℝ => (1 + y) ^ (n + 1))
+        (by fun_prop) (by fun_prop)
     intro y hy
     have : (0 : ℝ) < 1 + y := by linarith [hy.1]
     positivity

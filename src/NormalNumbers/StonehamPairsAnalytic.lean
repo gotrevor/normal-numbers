@@ -115,12 +115,12 @@ lemma stonehamState_square_bound_of_powerLower
     intro j hj
     rw [mem_range] at hj
     by_cases hbad : j ∈ stonehamKickBlocks c m J
-    · rw [if_pos hbad]
+    · rw [ite_eq_left hbad]
       have htriv : ‖∑ t ∈ Icc 1 J, f (j * J + t)‖ ≤ J := by
         refine (norm_sum_le _ _).trans ?_
         simp [hf1, Nat.card_Icc]
       linarith
-    · rw [if_neg hbad, zero_add]
+    · rw [ite_eq_right hbad, zero_add]
       have hj1 : 1 ≤ j := by
         by_contra hj0
         have : j = 0 := by omega
@@ -377,7 +377,7 @@ lemma isNormal_stonehamAlpha_pair_of_powerLower
       (∑ n ∈ range N, ePhase ((h : ℝ) * orbit b x n)) / (N : ℂ) := by
     funext N
     rw [fourierMean]
-    congr 1
+    refine congrArg (· / _) ?_
     apply sum_congr rfl
     intro n hn
     rw [ePhase]
@@ -387,7 +387,7 @@ lemma isNormal_stonehamAlpha_pair_of_powerLower
   rw [heq]
   convert hmean using 1
   funext N
-  congr 1
+  refine congrArg (· / _) ?_
   apply sum_congr rfl
   intro n hn
   rw [ePhase_orbit]

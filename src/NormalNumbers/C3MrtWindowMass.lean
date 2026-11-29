@@ -282,7 +282,7 @@ theorem windowIndexW_spec {z : ℂ} (hz : ‖z‖ = 1) {p : ℕ} (hp : 2 ≤ p) 
     |z.arg - 2 * π * windowIndexW z t δ p| - δ < |t| * Real.log p ∧
       |t| * Real.log p < |z.arg - 2 * π * windowIndexW z t δ p| + δ := by
   have hex := exists_window_of_resonant_width hz hp hδ hres
-  rw [windowIndexW, dif_pos hex]
+  rw [windowIndexW, dite_eq_left hex]
   exact hex.choose_spec
 
 /-- Only the indices `|m| ≤ (T + δ + π)/(2π)` occur among primes with `|t| log p ≤ T`. -/

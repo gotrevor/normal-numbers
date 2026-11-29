@@ -96,9 +96,9 @@ private lemma roughClassSum_singleton_eq (h : ℤ) (k a M : ℕ) (ha : a < 2) :
     intro m
     rw [cls]
     by_cases hm : m % 2 = a
-    · rw [if_pos hm, if_pos]
+    · rw [ite_eq_left hm, ite_eq_left]
       omega
-    · rw [if_neg hm, if_neg]
+    · rw [ite_eq_right hm, ite_eq_right]
       omega
   have hre := Finset.sum_Ico_add' (fun n => cls (sdBase h k) ((a + k) % 2) n) 0 M k
   rw [Nat.zero_add] at hre
@@ -307,12 +307,12 @@ private lemma sup_Icc (k : ℕ) (hk : 1 ≤ k) : (Finset.Icc 1 k).sup id = k := 
 
 lemma combinedConst_Icc (cPre cSing : ℕ → ℂ) (k : ℕ) (hk : 1 ≤ k) :
     combinedConst cPre cSing (Finset.Icc 1 k) = cPre k := by
-  rw [combinedConst, sup_Icc k hk, if_pos rfl]
+  rw [combinedConst, sup_Icc k hk, ite_eq_left rfl]
 
 lemma combinedConst_singleton (cPre cSing : ℕ → ℂ) (k : ℕ) (hk : 2 ≤ k) :
     combinedConst cPre cSing {k} = cSing k := by
   have hsup : ({k} : Finset ℕ).sup id = k := by simp
-  rw [combinedConst, hsup, if_neg]
+  rw [combinedConst, hsup, ite_eq_right]
   intro hcon
   have h1 : (1:ℕ) ∈ Finset.Icc 1 k := Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩
   rw [← hcon] at h1
@@ -526,8 +526,8 @@ theorem exists_re_sdExponent_le_neg_one (h : ℤ) (hh : h ≠ 0) :
       ≤ ∑ j ∈ Finset.Icc 1 k, (if j = t then (-1 : ℝ) else 0) := by
         refine Finset.sum_le_sum (fun j _ => ?_)
         by_cases hj : j = t
-        · rw [if_pos hj, hj]; exact hsite
-        · rw [if_neg hj]; exact hall j
+        · rw [ite_eq_left hj, hj]; exact hsite
+        · rw [ite_eq_right hj]; exact hall j
     _ = -1 := by rw [Finset.sum_ite_eq' (Finset.Icc 1 k) t (fun _ => (-1:ℝ))]; simp [hmem]
 
 /-! ### Reducing the shift-free node to the ODD class alone

@@ -245,13 +245,17 @@ theorem goodBelow_241_1365 : GoodBelow (2514 / 1000) 1365 (241 / 1365) := by
   rw [e]
   refine lt_of_lt_of_le ?_ hx
   generalize m1365 (b ^ n * 241) = M at hc hx ⊢
-  have hc' : ((1365 : ℕ) : ℝ) ^ 500 < (M : ℝ) ^ 500 * (b : ℝ) ^ 1257 := by
-    have := (Nat.cast_lt (α := ℝ)).2 hc
-    simpa only [Nat.cast_pow, Nat.cast_mul] using this
-  have := rpow_lt_of_pow 1257 500 (by norm_num) b (by omega) ((M : ℝ) / ((1365 : ℕ) : ℝ))
-    (by positivity) (by
-      rw [div_pow, div_mul_eq_mul_div, lt_div_iff₀ (by positivity), one_mul]
-      exact hc')
+  -- v4.36 port: the exponents are kept symbolic (`p`, `q`) while casting, since with `Real`
+  -- arithmetic no longer irreducible, `exact_mod_cast` at the literal `^ 500` unrolls the power.
+  have key : ∀ p q : ℕ, q ≠ 0 → 1365 ^ q < M ^ q * b ^ p →
+      (b : ℝ) ^ (-(p : ℝ) / q) < (M : ℝ) / ((1365 : ℕ) : ℝ) := by
+    intro p q hq hc
+    have hc' : ((1365 : ℕ) : ℝ) ^ q < (M : ℝ) ^ q * (b : ℝ) ^ p := by exact_mod_cast hc
+    exact rpow_lt_of_pow p q hq b (by omega) ((M : ℝ) / ((1365 : ℕ) : ℝ))
+      (by positivity) (by
+        rw [div_pow, div_mul_eq_mul_div, lt_div_iff₀ (by positivity), one_mul]
+        exact hc')
+  have := key 1257 500 (by norm_num) hc
   have e2 : (-(2514 / 1000 : ℝ)) = -((1257 : ℕ) : ℝ) / ((500 : ℕ) : ℝ) := by norm_num
   rw [e2]; simpa using this
 
@@ -372,6 +376,9 @@ theorem pow_mod_red_gen (q n0 lam : ℕ) (hlam : 0 < lam)
 /-- Every residue satisfies `r^(n0+lam) ≡ r^n0 (mod q)` (checked on residues). -/
 def perCheck (q n0 lam : ℕ) : Bool := (List.range q).all fun r => r ^ (n0 + lam) % q == r ^ n0 % q
 
+-- v4.36 port: `LawfulBEq ℕ` now resolves through `Std.LawfulBEqOrd`, which uses `Classical.choice`;
+-- prefer the `DecidableEq` instance, as before the bump.
+attribute [local instance high] instLawfulBEq in
 theorem perCheck_spec {q n0 lam : ℕ} (hq : 0 < q) (h : perCheck q n0 lam = true) (r : ℕ) :
     r ^ (n0 + lam) % q = r ^ n0 % q := by
   have := List.all_eq_true.1 h (r % q) (List.mem_range.2 (Nat.mod_lt _ hq))

@@ -161,7 +161,7 @@ theorem varCount_finiteRange_le {x : ℝ} (hirr : Irrational x) (hmem : x ∈ Io
   have hsub : ∀ t ∈ T, A t ⊆ Itv t := by
     intro t ht z hz
     have hne : (A t).Nonempty := ⟨z, hz⟩
-    have hc : ctr t = hne.choose := by rw [hctr]; simp [dif_pos hne]
+    have hc : ctr t = hne.choose := by rw [hctr]; simp [dite_eq_left hne]
     have hcmem : ctr t ∈ A t := by rw [hc]; exact hne.choose_spec
     have hdiam : |z - ctr t| ≤ (b - a) * (t.maxDen ^ 2 / |t.det|) :=
       t.preimage_diam_le hz.2 hcmem.2 hz.1 hcmem.1

@@ -181,7 +181,7 @@ theorem exists_L2g :
           simpa using h1
         have hextra : (0:ℝ) ≤ 2 * (if d.minFac ≤ P then Λ d * ((N / d : ℕ) : ℝ) else 0) := by
           by_cases h : d.minFac ≤ P
-          · simp only [h, if_pos]; positivity
+          · simp only [h, ite_eq_left]; positivity
           · simp [h]
         nlinarith [mul_le_mul_of_nonneg_left hbody hΛ0, hextra]
       · push_neg at hP
@@ -202,7 +202,7 @@ theorem exists_L2g :
               (by positivity) (by norm_num)
           simpa using h1
         have hfirst : (0:ℝ) ≤ 2 * (Λ d * ((N / (d * d.minFac) : ℕ) : ℝ)) := by positivity
-        simp only [hP, if_pos]
+        simp only [hP, ite_eq_left]
         nlinarith [mul_le_mul_of_nonneg_left hbody hΛ0, hfirst]
     · rw [vonMangoldt_eq_zero_iff.2 hdp]
       by_cases h : d.minFac ≤ P <;> simp [h]

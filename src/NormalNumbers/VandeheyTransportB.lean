@@ -100,9 +100,9 @@ lemma iterate_swapStateB (k : ℕ) (s : RState D × Bool) :
     rw [Function.iterate_succ_apply', ih]
     have hc : ((k + 1 : ℕ) : ZMod 2) = (k : ZMod 2) + 1 := by push_cast; ring
     rcases h2 (k : ZMod 2) with h | h
-    · rw [h, if_pos rfl, hc, h, if_neg (by decide : ¬((0 : ZMod 2) + 1 = 0))]
-    · rw [h, if_neg (by decide : ¬((1 : ZMod 2) = 0)), swapStateB_swapStateB, hc, h,
-        if_pos (by decide : ((1 : ZMod 2) + 1 = 0))]
+    · rw [h, ite_eq_left rfl, hc, h, ite_eq_right (by decide : ¬((0 : ZMod 2) + 1 = 0))]
+    · rw [h, ite_eq_right (by decide : ¬((1 : ZMod 2) = 0)), swapStateB_swapStateB, hc, h,
+        ite_eq_left (by decide : ((1 : ZMod 2) + 1 = 0))]
 
 /-- **The augmented bridge identity.** -/
 theorem runState_lrB_eq (hD : 0 < D) (s : RPlus D × Bool) (w : List ℕ) :
@@ -132,7 +132,7 @@ lemma runState_lrB_eq_iff (hD : 0 < D) (s : RPlus D × Bool) (w : List ℕ)
   generalize hgen : runState (rplusB hD) s w = P
   have hPdet : P.1.val.det = (D : ℤ) := P.1.2.2
   by_cases hpar : ((w.length : ℕ) : ZMod 2) = 0
-  · rw [if_pos hpar]
+  · rw [ite_eq_left hpar]
     constructor
     · rintro rfl
       have hdet : (P.1.toRState).val.det = (D : ℤ) := hPdet
@@ -140,22 +140,22 @@ lemma runState_lrB_eq_iff (hD : 0 < D) (s : RPlus D × Bool) (w : List ℕ)
       · show P.1 = tPlus (P.1.toRState)
         exact Subtype.ext (by rw [tPlus_val_of_pos hdet]; rfl)
       · show P.2 = if (P.1.toRState).val.det = (D : ℤ) then P.2 else !P.2
-        rw [if_pos hdet]
+        rw [ite_eq_left hdet]
       · show ((w.length : ℕ) : ZMod 2) = tPhase (P.1.toRState)
-        rw [tPhase, if_pos hdet, hpar]
+        rw [tPhase, ite_eq_left hdet, hpar]
     · rintro ⟨h1, h2⟩
       have hdet : t.1.val.det = (D : ℤ) := by
         by_contra h
-        rw [tPhaseB, tPhase, if_neg h, hpar] at h2
+        rw [tPhaseB, tPhase, ite_eq_right h, hpar] at h2
         exact hne01 h2
       have h1' : P.1 = tPlus t.1 := congrArg Prod.fst h1
       have h2' : P.2 = (if t.1.val.det = (D : ℤ) then t.2 else !t.2) := congrArg Prod.snd h1
-      rw [if_pos hdet] at h2'
+      rw [ite_eq_left hdet] at h2'
       have hval : (tPlus t.1).val = t.1.val := tPlus_val_of_pos hdet
       refine Prod.ext (Subtype.ext ?_) h2'
       show P.1.val = t.1.val
       rw [show P.1.val = (tPlus t.1).val from congrArg Subtype.val h1', hval]
-  · rw [if_neg hpar]
+  · rw [ite_eq_right hpar]
     have hpar1 : ((w.length : ℕ) : ZMod 2) = 1 := by
       have h2 : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
       rcases h2 ((w.length : ℕ) : ZMod 2) with h | h
@@ -173,17 +173,17 @@ lemma runState_lrB_eq_iff (hD : 0 < D) (s : RPlus D × Bool) (w : List ℕ)
         refine Subtype.ext ?_
         rw [tPlus_val_of_neg (by rw [hsw]; exact hswapdet), hsw, Mat2.swapRows_swapRows]
       · show P.2 = if (swapState (P.1.toRState)).val.det = (D : ℤ) then !P.2 else !(!P.2)
-        rw [if_neg (by rw [hsw]; exact hswapdet), Bool.not_not]
+        rw [ite_eq_right (by rw [hsw]; exact hswapdet), Bool.not_not]
       · show ((w.length : ℕ) : ZMod 2) = tPhase (swapState (P.1.toRState))
-        rw [tPhase, if_neg (by rw [hsw]; exact hswapdet), hpar1]
+        rw [tPhase, ite_eq_right (by rw [hsw]; exact hswapdet), hpar1]
     · rintro ⟨h1, h2⟩
       have hdet : ¬ t.1.val.det = (D : ℤ) := by
         intro h
-        rw [tPhaseB, tPhase, if_pos h, hpar1] at h2
+        rw [tPhaseB, tPhase, ite_eq_left h, hpar1] at h2
         exact hne01 h2.symm
       have h1' : P.1 = tPlus t.1 := congrArg Prod.fst h1
       have h2' : P.2 = (if t.1.val.det = (D : ℤ) then t.2 else !t.2) := congrArg Prod.snd h1
-      rw [if_neg hdet] at h2'
+      rw [ite_eq_right hdet] at h2'
       refine Prod.ext ?_ ?_
       · show swapState (P.1.toRState) = t.1
         refine Subtype.ext ?_
@@ -295,7 +295,7 @@ theorem jointStateFreq_lrB (D : ℕ) [Fact (Nat.Prime D)] (hD : 0 < D) (s₀ : R
     obtain ⟨L, hL⟩ := tendsto_jointCount_lrB D hD t hq hqpos
     exact ⟨L * (gaussMeasure (cfCylinder q)).toReal, fun y hy => hL s₀ y hy⟩
   have hval : rhoLRB hD s₀ q t = hex.choose := by
-    rw [rhoLRB, if_neg (by push_neg; exact ⟨hq, hqpos⟩), dif_pos hex]
+    rw [rhoLRB, ite_eq_right (by push_neg; exact ⟨hq, hqpos⟩), dite_eq_left hex]
   rw [hval]
   exact hex.choose_spec x hx
 
@@ -305,7 +305,7 @@ theorem subWindow_rhoLRB (D : ℕ) [Fact (Nat.Prime D)] (hD : 0 < D) (s₀ : RPl
   classical
   intro w t
   by_cases hgen : w = [] ∨ ¬ (∀ a ∈ w, 1 ≤ a)
-  · have h0 : rhoLRB hD s₀ w t = 0 := by rw [rhoLRB, if_pos hgen]
+  · have h0 : rhoLRB hD s₀ w t = 0 := by rw [rhoLRB, ite_eq_left hgen]
     rw [h0]
     exact ⟨le_rfl, ENNReal.toReal_nonneg⟩
   · push_neg at hgen

@@ -258,7 +258,7 @@ theorem exists_good_depth (b : ℕ) (hb : 3 ≤ b) (L n K₀ : ℕ) :
     exact (h1.add h2).congr fun K => by ring
   have htend : Tendsto (fun K : ℕ => ((c : ℝ) + K) * r ^ K) atTop (𝓝 0) :=
     hsum.tendsto_atTop_zero
-  have hev := (NormedAddCommGroup.tendsto_nhds_zero.mp htend) ε hεpos
+  have hev := (NormedAddGroup.tendsto_nhds_zero.mp htend) ε hεpos
   obtain ⟨K, hK0, hKlt⟩ := (hev.and (Filter.eventually_ge_atTop K₀)).exists
   refine ⟨K, hKlt, ?_⟩
   have hnn : (0 : ℝ) ≤ ((c : ℝ) + K) * r ^ K := by positivity
@@ -298,7 +298,7 @@ theorem goodDepth_spec (b : ℕ) (hb : 3 ≤ b) (L n : ℕ) :
     exists_good_depth b hb L n n
   have hgd : goodDepth b L n = hex.choose := by
     rw [goodDepth]
-    exact dif_pos hex
+    exact dite_eq_left hex
   obtain ⟨h1, h2⟩ := hex.choose_spec
   rw [hgd]
   exact ⟨h1, windowVal_eq_trunc_of_tail_le b (by omega) L _ n h2⟩

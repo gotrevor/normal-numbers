@@ -141,7 +141,7 @@ theorem class_sum_le_of_window {f : ℕ → ℂ} (hf : ∀ n, ‖f n‖ ≤ 1) {
     intro n
     simp only [hFdef]
     by_cases hn : n % M = r % M
-    · simp only [if_pos hn]; exact hf n
+    · simp only [ite_eq_left hn]; exact hf n
     · simp [hn]
   have hfilter : ∀ a b : ℕ,
       ∑ n ∈ (Finset.Ioc a b).filter (fun n => n % M = r % M), f n = ∑ n ∈ Finset.Ioc a b, F n := by

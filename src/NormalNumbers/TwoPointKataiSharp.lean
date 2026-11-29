@@ -196,8 +196,8 @@ theorem avgShape_hubTable : AvgShape hubTable := by
             ((if p = 2 then (1:ℝ) else 0) + (if q = 2 then (1:ℝ) else 0)) := by
           refine Finset.sum_le_sum fun p _ => Finset.sum_le_sum fun q _ => ?_
           by_cases hpq : p = q
-          · simp only [if_pos hpq]; positivity
-          · simp only [if_neg hpq, hubTable]
+          · simp only [ite_eq_left hpq]; positivity
+          · simp only [ite_eq_right hpq, hubTable]
             by_cases hA : p = 2 <;> by_cases hB : q = 2 <;> simp [hA, hB]
       _ = 2 * ((primesLe w).card : ℝ) := by
           have h2 : (2 : ℕ) ∈ primesLe w :=

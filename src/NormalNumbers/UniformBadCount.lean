@@ -189,7 +189,7 @@ theorem cnt_pos {g : ℕ → ℝ} (hg : ∀ k, 0 < g k)
     exact_mod_cast h1.trans_le (hgrow k)
 
 /-- The closed dyadic cell `[a/2ᵏ, (a+1)/2ᵏ]`. -/
-def cell (k a : ℕ) : Set ℝ := Set.Icc ((a : ℝ) / 2 ^ k) (((a : ℝ) + 1) / 2 ^ k)
+noncomputable def cell (k a : ℕ) : Set ℝ := Set.Icc ((a : ℝ) / 2 ^ k) (((a : ℝ) + 1) / 2 ^ k)
 
 theorem cell_succ_sub (k a : ℕ) : cell (k + 1) a ⊆ cell k (a / 2) := by
   rintro x ⟨h1, h2⟩
@@ -269,7 +269,7 @@ theorem pow_le_two_pow_lv (b n : ℕ) : b ^ (n + 6) ≤ 2 ^ lv b n :=
 
 theorem two_pow_lv_lt {b n : ℕ} (hb : 2 ≤ b) : 2 ^ lv b n < 2 * b ^ (n + 6) := by
   have h1 : 1 < b ^ (n + 6) := Nat.one_lt_pow (by omega) (by omega)
-  have h2 := Nat.pow_pred_clog_lt_self (by norm_num : 1 < 2) h1
+  have h2 := Nat.pow_pred_clog_lt_self 2 h1
   have h3 : 0 < lv b n := Nat.clog_pos (by norm_num) h1
   obtain ⟨m, hm⟩ : ∃ m, lv b n = m + 1 := ⟨lv b n - 1, by omega⟩
   have h2' : 2 ^ m < b ^ (n + 6) := by

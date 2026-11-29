@@ -278,7 +278,7 @@ theorem card_matchingValues (b r L s V : ℕ) (hb : 2 ≤ b) (hL : s + L ≤ r)
   apply Finset.card_nbij' (fun c => (c / D / b ^ L, c % D))
     (fun p => (p.1 * b ^ L + V) * D + p.2)
   · intro c hc
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hc
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hc
     obtain ⟨hcr, hcmod⟩ := hc
     simp only [Finset.coe_product, Finset.mem_coe, Finset.mem_range, Set.mem_prod]
     refine ⟨?_, Nat.mod_lt _ hDpos⟩
@@ -288,7 +288,7 @@ theorem card_matchingValues (b r L s V : ℕ) (hb : 2 ≤ b) (hL : s + L ≤ r)
   · rintro ⟨k, t⟩ hkt
     simp only [Finset.coe_product, Finset.mem_coe, Finset.mem_range, Set.mem_prod] at hkt
     obtain ⟨hk, ht⟩ := hkt
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq]
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq]
     have h1 : k * b ^ L + V < b ^ s * b ^ L := by
       have hstep : (k + 1) * b ^ L ≤ b ^ s * b ^ L := Nat.mul_le_mul_right (b ^ L) hk
       nlinarith
@@ -301,7 +301,7 @@ theorem card_matchingValues (b r L s V : ℕ) (hb : 2 ≤ b) (hL : s + L ≤ r)
       rw [hdiv, Nat.mul_add_div hDpos, Nat.div_eq_of_lt ht, Nat.add_zero,
         Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hV]
   · intro c hc
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hc
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hc
     obtain ⟨hcr, hcmod⟩ := hc
     have hkey : c / D = c / D / b ^ L * b ^ L + V := by
       conv_lhs => rw [← Nat.div_add_mod (c / D) (b ^ L)]
@@ -491,13 +491,13 @@ theorem windowCount_eq_sum_phaseCount (b r L : ℕ) (hr : 1 ≤ r) (hL : 1 ≤ L
   apply Finset.card_nbij' (fun i => i / r) (fun q => r * q + s)
   · -- forward MapsTo: `i ↦ i/r` lands in the phase-`s` occurrence filter
     intro i hi
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hi
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi
     obtain ⟨_hiN1, hiN, hwin, hmod⟩ := hi
     have hqi : r * (i / r) + s = i := by rw [← hmod]; exact Nat.div_add_mod i r
     have hsLN : s + L ≤ N := by omega
     have hPO : phaseOccCount r L s N = (N - s - L) / r + 1 := by
-      unfold phaseOccCount; exact dif_pos hsLN
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq]
+      unfold phaseOccCount; exact dite_eq_left hsLN
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq]
     refine ⟨?_, ?_⟩
     · have hle : i / r ≤ (N - s - L) / r := by
         rw [Nat.le_div_iff_mul_le hrpos, Nat.mul_comm]
@@ -506,27 +506,27 @@ theorem windowCount_eq_sum_phaseCount (b r L : ℕ) (hr : 1 ≤ r) (hL : 1 ≤ L
     · rw [hqi]; exact hwin
   · -- backward MapsTo: `q ↦ r*q+s` lands in the flat fiber filter
     intro q hq
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hq
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hq
     obtain ⟨hqP, hwin⟩ := hq
     have hsLN : s + L ≤ N := by
       by_contra h
-      have h0 : phaseOccCount r L s N = 0 := by unfold phaseOccCount; exact dif_neg h
+      have h0 : phaseOccCount r L s N = 0 := by unfold phaseOccCount; exact dite_eq_right h
       omega
     have hPO : phaseOccCount r L s N = (N - s - L) / r + 1 := by
-      unfold phaseOccCount; exact dif_pos hsLN
+      unfold phaseOccCount; exact dite_eq_left hsLN
     rw [hPO] at hqP
     have hqle : q ≤ (N - s - L) / r := by omega
     have hmul : r * q ≤ N - s - L := by
       have h := (Nat.le_div_iff_mul_le hrpos).mp hqle
       rwa [Nat.mul_comm] at h
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq]
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq]
     refine ⟨?_, ?_, hwin, ?_⟩
     · omega
     · omega
     · rw [Nat.add_comm (r * q) s, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hsr]
   · -- left inverse: `r*(i/r)+s = i` on the fiber
     intro i hi
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hi
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi
     obtain ⟨_hiN1, _hiN, _hwin, hmod⟩ := hi
     show r * (i / r) + s = i
     rw [← hmod]; exact Nat.div_add_mod i r
@@ -545,7 +545,7 @@ theorem phaseOccCount_tendsto_atTop (r L s : ℕ) (hr : 1 ≤ r) :
   refine ⟨s + L + r * M, fun N hN => ?_⟩
   have hNsL : s + L ≤ N := by omega
   rw [show phaseOccCount r L s N = (N - s - L) / r + 1 from by
-    unfold phaseOccCount; exact dif_pos hNsL]
+    unfold phaseOccCount; exact dite_eq_left hNsL]
   have hrM : r * M ≤ N - s - L := by omega
   have hle : M ≤ (N - s - L) / r := by
     rw [Nat.le_div_iff_mul_le (by omega), Nat.mul_comm]; exact hrM
@@ -594,7 +594,7 @@ theorem phaseOccCount_div_tendsto (r L s : ℕ) (hr : 1 ≤ r) :
       with N hNsL hN0
     have hN0' : (0 : ℝ) ≤ N := by positivity
     have hPO : phaseOccCount r L s N = (N - s - L) / r + 1 := by
-      unfold phaseOccCount; exact dif_pos hNsL
+      unfold phaseOccCount; exact dite_eq_left hNsL
     have hmcast : ((N - s - L : ℕ) : ℝ) = (N : ℝ) - s - L := by
       rw [Nat.cast_sub (by omega : L ≤ N - s), Nat.cast_sub (by omega : s ≤ N)]
     have hnatm : N - s - L < ((N - s - L) / r + 1) * r :=
@@ -613,7 +613,7 @@ theorem phaseOccCount_div_tendsto (r L s : ℕ) (hr : 1 ≤ r) :
       with N hNsL hN0
     have hN0' : (0 : ℝ) ≤ N := by positivity
     have hPO : phaseOccCount r L s N = (N - s - L) / r + 1 := by
-      unfold phaseOccCount; exact dif_pos hNsL
+      unfold phaseOccCount; exact dite_eq_left hNsL
     have hmcast : ((N - s - L : ℕ) : ℝ) = (N : ℝ) - s - L := by
       rw [Nat.cast_sub (by omega : L ≤ N - s), Nat.cast_sub (by omega : s ≤ N)]
     have hdiv_ub : (phaseOccCount r L s N : ℝ) ≤ ((N : ℝ) - s - L) / r + 1 := by
@@ -667,7 +667,7 @@ theorem sum_nonStrad_phaseCount_div_tendsto (b r L : ℕ) (hb : 2 ≤ b) (hr : 1
           (fun q => List.ofFn (fun i : Fin L => digitOf b y (r * q + s + i)) = w)).card : ℝ) / N)
       Filter.atTop (nhds (∑ _s ∈ (Finset.range r).filter (fun s => s + L ≤ r),
         ((b : ℝ) ^ L)⁻¹ * (r : ℝ)⁻¹)) := by
-  apply tendsto_finset_sum
+  apply tendsto_finsetSum
   intro s hs
   have hsL : s + L ≤ r := (Finset.mem_filter.mp hs).2
   exact phaseWindowFreq_div_N_tendsto b r L s hb hr hsL y hy w hwlen hwlt hsn
@@ -679,7 +679,7 @@ theorem sum_strad_phaseOccCount_div_tendsto (r L : ℕ) (hr : 1 ≤ r) :
     Filter.Tendsto (fun N : ℕ => ∑ s ∈ (Finset.range r).filter (fun s => r < s + L),
         (phaseOccCount r L s N : ℝ) / N)
       Filter.atTop (nhds (∑ _s ∈ (Finset.range r).filter (fun s => r < s + L), (r : ℝ)⁻¹)) := by
-  apply tendsto_finset_sum
+  apply tendsto_finsetSum
   intro s _
   exact phaseOccCount_div_tendsto r L s hr
 

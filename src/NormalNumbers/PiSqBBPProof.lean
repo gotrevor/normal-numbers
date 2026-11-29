@@ -325,7 +325,7 @@ noncomputable def dilogF (w : ℂ) : ℂ :=
 /-- The reflection lens `{‖z‖<1 ∧ ‖1−z‖<1} = ball 0 1 ∩ ball 1 1` — the
 region where both dilog series converge; convex, open, and (crucially)
 contained in the slit plane. -/
-def lensL : Set ℂ := Metric.ball 0 1 ∩ Metric.ball 1 1
+noncomputable def lensL : Set ℂ := Metric.ball 0 1 ∩ Metric.ball 1 1
 
 lemma mem_lensL {z : ℂ} : z ∈ lensL ↔ ‖z‖ < 1 ∧ ‖1 - z‖ < 1 := by
   simp only [lensL, Set.mem_inter_iff, Metric.mem_ball, dist_zero_right, Complex.dist_eq]

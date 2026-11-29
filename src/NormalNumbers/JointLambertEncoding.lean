@@ -32,7 +32,7 @@ theorem normalized_character_tendsto (S : Finset ℕ) (h : ℕ → ℝ) (b₀ : 
       simpa [he] using
         (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity : 0 ≤ (b₀ : ℝ) / b)
           hratio).const_mul (h b)
-  simpa [hmem] using tendsto_finset_sum S hlim
+  simpa [hmem] using tendsto_finsetSum S hlim
 
 /-- A nonzero coefficient at the smallest base prevents persistent cancellation. -/
 theorem character_eventually_ne_zero (S : Finset ℕ) (h : ℕ → ℝ) (b₀ : ℕ)
@@ -63,7 +63,7 @@ theorem character_tendsto_zero (S : Finset ℕ) (h : ℕ → ℝ)
     have hr := tendsto_pow_atTop_nhds_zero_of_lt_one
       (by positivity : (0 : ℝ) ≤ 1 / b) ((div_lt_one (by linarith)).2 hbp)
     simpa [div_pow, div_eq_mul_inv] using hr.const_mul (h b)
-  simpa using tendsto_finset_sum S hlim
+  simpa using tendsto_finsetSum S hlim
 
 /-- In particular the even divisor-count lattice has no fixed nonzero character
 resonance at all sufficiently deep positions.  The smallest supported base is

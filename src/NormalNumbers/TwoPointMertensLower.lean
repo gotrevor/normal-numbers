@@ -210,7 +210,7 @@ lemma log_factorial_eq_prime_sum (N : ℕ) :
   classical
   have hne : (Nat.factorial N) ≠ 0 := Nat.factorial_ne_zero N
   have hfac : (Nat.factorial N : ℕ) = ∏ p ∈ (Nat.factorial N).primeFactors, p ^ ((Nat.factorial N).factorization p) :=
-    (Nat.factorization_prod_pow_eq_self hne).symm
+    (Nat.prod_factorization_pow_eq_self hne).symm
   have hsub : (Nat.factorial N).primeFactors ⊆ primesLe N := by
     intro p hp
     have hpp := Nat.prime_of_mem_primeFactors hp

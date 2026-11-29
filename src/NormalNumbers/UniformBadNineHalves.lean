@@ -304,7 +304,7 @@ theorem bal_mono {g h : ℕ → ℝ} {k : ℕ} (hpos : ∀ j < k, 0 < g j) (hle 
   have hP : ∀ i, (0 : ℝ) < ∏ j ∈ Finset.Ico i k, g j := fun i =>
     Finset.prod_pos fun j hj => hpos j (Finset.mem_Ico.1 hj).2
   have hPle : ∀ i, ∏ j ∈ Finset.Ico i k, g j ≤ ∏ j ∈ Finset.Ico i k, h j := fun i =>
-    Finset.prod_le_prod (fun j hj => (hpos j (Finset.mem_Ico.1 hj).2).le)
+    Finset.prod_le_prod₀ (fun j hj => (hpos j (Finset.mem_Ico.1 hj).2).le)
       fun j hj => hle j (Finset.mem_Ico.1 hj).2
   have h1 : ∑ l ∈ pat92.toFinset.filter (· ≤ k + 1), 1 / ∏ j ∈ Finset.Ico (k + 1 - l) k, h j ≤
       ∑ l ∈ pat92.toFinset.filter (· ≤ k + 1), 1 / ∏ j ∈ Finset.Ico (k + 1 - l) k, g j :=

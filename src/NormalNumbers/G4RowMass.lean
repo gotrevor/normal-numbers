@@ -58,7 +58,9 @@ lemma sum_kronPow_map_eq_prod {R : Type*} [CommRing R] (M : Matrix (Fin s) (Fin 
 
 /-! ### The three masses of one `D_s` row -/
 
-lemma castSucc_ne_succ (a : Fin s) : a.castSucc ≠ a.succ := Fin.castSucc_lt_succ.ne
+lemma castSucc_ne_succ (a : Fin s) : a.castSucc ≠ a.succ :=
+  -- v4.36 port: `LT.lt.ne` on `Fin` now goes through a `Classical.choice` order instance.
+  fun h => Nat.succ_ne_self a.val (congrArg Fin.val h).symm
 
 lemma diffZ_apply (a : Fin s) (c : Fin (s + 1)) :
     diffZ s a c = (if c = a.castSucc then 1 else 0) - (if c = a.succ then 1 else 0) := by

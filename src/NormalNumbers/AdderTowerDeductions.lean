@@ -110,11 +110,11 @@ theorem setReal_injective (b e₁ e₂ : ℕ) (hb : 2 ≤ b) (h₁ : e₁ < b) (
   constructor
   · intro hk
     by_contra hk'
-    rw [if_pos hk, if_neg hk'] at this
+    rw [ite_eq_left hk, ite_eq_right hk'] at this
     exact hne this.symm
   · intro hk
     by_contra hk'
-    rw [if_neg hk', if_pos hk] at this
+    rw [ite_eq_right hk', ite_eq_left hk] at this
     exact hne this
 
 /-- `Set ℕ` is uncountable (Cantor's theorem, `2 ^ ℵ₀ > ℵ₀`). -/

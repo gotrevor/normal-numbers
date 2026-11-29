@@ -108,7 +108,7 @@ lemma properDigits_maskDigits (hmiss : ∀ M : ℕ, ∃ j, M ≤ j ∧ ¬ S j) (
   obtain ⟨j, hj, hns⟩ := hmiss M
   refine ⟨j, hj, ?_⟩
   unfold maskDigits
-  rw [if_neg hns]
+  rw [ite_eq_right hns]
   omega
 
 lemma maskReal_mem_Ico (hmiss : ∀ M : ℕ, ∃ j, M ≤ j ∧ ¬ S j) (x : ℝ) :
@@ -130,7 +130,7 @@ lemma digitOf_maskReal_of_mem (hmiss : ∀ M : ℕ, ∃ j, M ≤ j ∧ ¬ S j) (
     digitOf 2 (Int.fract (maskReal S x)) j = digitOf 2 (Int.fract x) j := by
   rw [digitOf_maskReal hmiss x]
   unfold maskDigits
-  rw [if_pos hj]
+  rw [ite_eq_left hj]
 
 /-! ### The barrier
 
@@ -159,7 +159,7 @@ theorem not_isNormal_maskReal_eventually {c : ℝ} (hc : c < 1 / 2) (hc0 : 0 ≤
       by_contra hns
       rw [digitOf_maskReal hmiss] at hj
       unfold maskDigits at hj
-      rw [if_neg hns] at hj
+      rw [ite_eq_right hns] at hj
       omega
     have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hpos
     rw [div_le_iff₀ hnR]

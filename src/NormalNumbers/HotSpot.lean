@@ -335,9 +335,9 @@ theorem sum_occCount_sq_le (b K k w : ℕ) (hb : 0 < b) (hw : w < b ^ k)
     simp only [Finset.mem_range] at hi hi'
     by_cases hcase : i + k ≤ i' ∨ i' + k ≤ i
     · rcases hcase with h | h
-      · rw [hfar i i' hi' h, if_pos (Or.inl h)]
-      · rw [hfar' i i' hi h, if_pos (Or.inr h)]
-    · rw [if_neg hcase]
+      · rw [hfar i i' hi' h, ite_eq_left (Or.inl h)]
+      · rw [hfar' i i' hi h, ite_eq_left (Or.inr h)]
+    · rw [ite_eq_right hcase]
       exact hsingle i i' hi
   refine hbound.trans ?_
   -- split: far terms ≤ N² · b^(K-2k); near terms ≤ 2k·N · b^(K-k)

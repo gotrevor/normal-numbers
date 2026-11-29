@@ -317,7 +317,7 @@ theorem norm_powCorr_sub_archCorr_le {q : ℕ} (χ : DirichletCharacter ℂ q) (
     have hpR : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hppos
     rw [norm_div, Complex.norm_natCast]
     by_cases hdvd : p ∣ q
-    · rw [if_pos hdvd]
+    · rw [ite_eq_left hdvd]
       gcongr
       have h1 : ‖((starRingEnd ℂ) (dirichletArchimedeanTwist χ t p)) ^ q.totient‖ ≤ 1 := by
         rw [norm_pow, RCLike.norm_conj]
@@ -328,7 +328,7 @@ theorem norm_powCorr_sub_archCorr_le {q : ℕ} (χ : DirichletCharacter ℂ q) (
       calc ‖_ - _‖ ≤ ‖((starRingEnd ℂ) (dirichletArchimedeanTwist χ t p)) ^ q.totient‖
             + ‖(starRingEnd ℂ) (archimedeanTwist ((q.totient : ℝ) * t) p)‖ := norm_sub_le _ _
         _ ≤ 2 := by rw [h2]; linarith
-    · rw [if_neg hdvd]
+    · rw [ite_eq_right hdvd]
       have heq : ((starRingEnd ℂ) (dirichletArchimedeanTwist χ t p)) ^ q.totient
           = (starRingEnd ℂ) (archimedeanTwist ((q.totient : ℝ) * t) p) := by
         rw [← map_pow, dirichletArchimedeanTwist, mul_pow,

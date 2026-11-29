@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.AdderBaseG
+import NormalNumbers.AdderEngineBlocks
 
 /-! Base-7 Mahler collapse certificate for digit `3` (see
 `MahlerBase7Exact.lean` for the statement and the per-digit subset table).
@@ -28,9 +29,96 @@ def m7omega3 : ℕ → ℕ := fun s =>
 def m7forced3 : ℕ → Option (ℕ × ℕ) := fun s =>
   ([(0, (0, 0)), (840, (1, 2432)), (864, (1, 2456)), (1590, (2, 1590)), (1592, (2, 1592)), (1710, (2, 1710)), (1712, (2, 1712)), (2432, (2, 4895)), (2456, (2, 4919)), (3303, (4, 840)), (3327, (4, 864)), (4047, (4, 4047)), (4049, (4, 4049)), (4167, (4, 4167)), (4169, (4, 4169)), (4895, (5, 3303)), (4919, (5, 3327)), (5759, (6, 5759))] : List (ℕ × ℕ × ℕ)).lookup s
 
+-- v4.36 port: the edge sweep runs as one `decide +kernel` per 360-state block, plus the forced
+-- sweep (`checkCertA_of_blocks`); the single whole-certificate `decide` exceeds the box's memory.
+theorem m7_cert3_b0 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 0) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b1 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 1) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b2 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 2) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b3 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 3) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b4 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 4) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b5 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 5) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b6 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 6) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b7 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 7) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b8 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 8) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b9 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 9) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b10 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 10) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b11 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 11) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b12 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 12) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b13 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 13) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b14 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 14) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_b15 : checkEdgesOnA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 m7live3 m7rho3 m7omega3 m7forced3 (0 + 360 * 15) 360 = true := by
+  decide +kernel
+
+theorem m7_cert3_forced : checkForcedA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
+    7 5760 m7live3 m7forced3 = true := by
+  decide +kernel
+
 theorem m7_cert3 : checkCertA (fun σ s' => gfamPred 7 (m7Chans3 3) (σ % 7) (σ / 7) s')
     7 5760 m7live3 m7rho3 m7omega3 m7forced3 = true := by
-  decide +kernel
+  refine checkCertA_of_blocks 360 16 (fun j hj => ?_) m7_cert3_forced
+  interval_cases j
+  · exact m7_cert3_b0
+  · exact m7_cert3_b1
+  · exact m7_cert3_b2
+  · exact m7_cert3_b3
+  · exact m7_cert3_b4
+  · exact m7_cert3_b5
+  · exact m7_cert3_b6
+  · exact m7_cert3_b7
+  · exact m7_cert3_b8
+  · exact m7_cert3_b9
+  · exact m7_cert3_b10
+  · exact m7_cert3_b11
+  · exact m7_cert3_b12
+  · exact m7_cert3_b13
+  · exact m7_cert3_b14
+  · exact m7_cert3_b15
 
 
 end NormalNumbers.Adder

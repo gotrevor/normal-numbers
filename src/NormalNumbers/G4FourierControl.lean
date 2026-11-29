@@ -91,7 +91,7 @@ noncomputable def θ (n : ℕ) : ℝ := if n % p ∈ L.roots then L.x (n % p) el
 abbrev Active (n : ℕ) : Prop := n % p ∈ L.roots
 
 lemma θ_eq_zero_of_not_active {n : ℕ} (h : ¬ L.Active n) : L.θ n = 0 := by
-  unfold Active at h; unfold θ; rw [if_neg h]
+  unfold Active at h; unfold θ; rw [ite_eq_right h]
 
 lemma periodicMod_ee_theta (hp : 0 < p) : PeriodicMod (fun n => ee (L.θ n)) p := by
   intro n
@@ -135,7 +135,7 @@ lemma resMean_ee_theta (hp : 0 < p) :
   rw [hsplit, h1, h2, add_comm]
   refine congrArg _ (Finset.sum_congr rfl fun b hb => ?_)
   simp only [θ]
-  rw [Nat.mod_eq_of_lt (Finset.mem_range.1 (L.hroots hb)), if_pos hb]
+  rw [Nat.mod_eq_of_lt (Finset.mem_range.1 (L.hroots hb)), ite_eq_left hb]
 
 /-- **C2 for the residue mean**: `‖μ_p‖ ≤ 1 − 4θ/p` whenever `θ ≤ ∑_{roots} dist(x_b,ℤ)²`. -/
 lemma norm_resMean_ee_theta_le (hp : 0 < p) {θ₀ : ℝ}
@@ -228,7 +228,7 @@ theorem norm_sampleAvg_prod_ee_le (X P₀ a : ℕ) (hP₀ : 0 < P₀) (ha : a < 
     have hTs : T ⊆ s := Finset.mem_powerset.1 hT
     have hR1' : (1 : ℝ) ≤ R := by exact_mod_cast hR1
     calc (∏ p ∈ T, (p : ℝ)) ≤ ∏ _p ∈ T, (R : ℝ) :=
-          Finset.prod_le_prod (fun p _ => Nat.cast_nonneg _)
+          Finset.prod_le_prod₀ (fun p _ => Nat.cast_nonneg _)
             (fun p hp => by exact_mod_cast hR p (hTs hp))
       _ = (R : ℝ) ^ T.card := Finset.prod_const _
       _ ≤ (R : ℝ) ^ M := pow_le_pow_right₀ hR1' hTM
@@ -322,7 +322,7 @@ theorem norm_sampleAvg_prod_ee_le (X P₀ a : ℕ) (hP₀ : 0 < P₀) (ha : a < 
     have hμle : ∀ p ∈ s, ‖μ p‖ ≤ 1 - 4 * θ p / p := fun p hp =>
       (L p).norm_resMean_ee_theta_le (hpos p hp) (hθ p hp)
     calc ∏ p ∈ s, ‖μ p‖ ≤ ∏ p ∈ s, (1 - 4 * θ p / p) :=
-          Finset.prod_le_prod (fun p _ => norm_nonneg _) hμle
+          Finset.prod_le_prod₀ (fun p _ => norm_nonneg _) hμle
       _ ≤ Real.exp (-∑ p ∈ s, 4 * θ p / p) := by
           refine prod_one_sub_le_exp_neg_sum s _ (fun p hp => ?_) (fun p hp => ?_)
           · have : (0 : ℝ) < p := by exact_mod_cast hpos p hp

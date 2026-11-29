@@ -198,7 +198,7 @@ theorem exists_balanced_decomp_aux (D : ℕ) (hD : 0 < D) :
         obtain ⟨w, M', hM', hEq⟩ :=
           ih (n - 1) hlt N' hN'nn (by rw [hN', det_stripL]; exact hdet) hle'
         exact ⟨true :: w, M', hM', by
-          rw [lrProd_cons, if_pos rfl, mul_assoc', ← hEq, hN', lrL_mul_stripL]⟩
+          rw [lrProd_cons, ite_eq_left rfl, mul_assoc', ← hEq, hN', lrL_mul_stripL]⟩
       · -- strip `R`
         have hcd : 0 < N.c + N.d := by
           rcases lt_or_eq_of_le hc0 with h | h
@@ -222,7 +222,7 @@ theorem exists_balanced_decomp_aux (D : ℕ) (hD : 0 < D) :
         obtain ⟨w, M', hM', hEq⟩ :=
           ih (n - 1) hlt N' hN'nn (by rw [hN', det_stripR]; exact hdet) hle'
         exact ⟨false :: w, M', hM', by
-          rw [lrProd_cons, if_neg (by simp), mul_assoc', ← hEq, hN', lrR_mul_stripR]⟩
+          rw [lrProd_cons, ite_eq_right (by simp), mul_assoc', ← hEq, hN', lrR_mul_stripR]⟩
 
 /-- **The descent**, in the form downstream wants. -/
 theorem exists_balanced_decomp {D : ℕ} (hD : 0 < D) {N : Mat2} (hN : Nonneg N)
@@ -333,9 +333,9 @@ theorem exists_cfString_of_lrProd (w : List Bool) :
     obtain ⟨d₀, ds, hlen, hEq⟩ := ih
     cases b
     · refine ⟨1 + d₀, ds, hlen, ?_⟩
-      rw [lrProd_cons, if_neg (by simp), hEq, ← mul_assoc', lrR_mul_A]
+      rw [lrProd_cons, ite_eq_right (by simp), hEq, ← mul_assoc', lrR_mul_A]
     · refine ⟨0, 1 :: d₀ :: ds, by simp only [List.length_cons]; omega, ?_⟩
-      rw [lrProd_cons, if_pos rfl, hEq, ← mul_assoc', lrL_mul_A, A_zero, one_mul',
+      rw [lrProd_cons, ite_eq_left rfl, hEq, ← mul_assoc', lrL_mul_A, A_zero, one_mul',
         bProd_cons, bProd_cons, mul_assoc']
 
 /-- **Lemma 2.1, in Vandehey's own shape.**  For a Raney state `M` and an ingested digit `j`,

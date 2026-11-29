@@ -5,6 +5,7 @@ Authors: Trevor Morris
 -/
 import NormalNumbers.ExplicitSquareNonNormal
 import NormalNumbers.CantorSelfSimilar
+import NormalNumbers.UniformPMF
 
 /-!
 # Missing-digit Cantor measures `ν_m` and their Frostman bound
@@ -32,7 +33,7 @@ variable (m : ℕ)
 
 /-- I.i.d. uniform digits in `{0, …, m}`. -/
 noncomputable def digitMeasure : Measure (ℕ → Fin (m + 1)) :=
-  Measure.infinitePi (fun _ : ℕ => (PMF.uniformOfFintype (Fin (m + 1))).toMeasure)
+  Measure.infinitePi (fun _ : ℕ => (uniformPMF (Fin (m + 1))).toMeasure)
 
 instance : IsProbabilityMeasure (digitMeasure m) := by
   unfold digitMeasure; infer_instance
@@ -83,7 +84,7 @@ theorem measurable_yReal : Measurable (yReal m) := by
 
 instance : IsProbabilityMeasure (nu m) := by
   unfold nu
-  exact Measure.isProbabilityMeasure_map measurable_yReal.aemeasurable
+  exact inferInstance
 
 /-! ## Non-normality -/
 
@@ -138,7 +139,7 @@ theorem summable_digs (ω : ℕ → Fin (m + 1)) :
 def consF (a : Fin (m + 1)) (ω : ℕ → Fin (m + 1)) : ℕ → Fin (m + 1) := fun i => Nat.casesOn i a ω
 
 theorem measurable_consF (a : Fin (m + 1)) : Measurable (consF a) := by
-  refine measurable_pi_lambda _ fun i => ?_
+  refine Measurable.of_eval fun i => ?_
   cases i with
   | zero => exact measurable_const
   | succ j => exact measurable_pi_apply j
@@ -172,12 +173,12 @@ theorem yReal_cons (a : Fin (m + 1)) (ω : ℕ → Fin (m + 1)) :
 
 open Classical in
 theorem uniform_apply (A : Set (Fin (m + 1))) :
-    (PMF.uniformOfFintype (Fin (m + 1))).toMeasure A =
+    (uniformPMF (Fin (m + 1))).toMeasure A =
       ∑ a, ((m + 1 : ℕ) : ℝ≥0∞)⁻¹ * (if a ∈ A then 1 else 0) := by
   classical
   rw [PMF.toMeasure_apply_fintype]
   refine Finset.sum_congr rfl fun a _ => ?_
-  simp [Set.indicator, PMF.uniformOfFintype_apply]
+  simp [Set.indicator, uniformPMF_apply]
 
 open Classical in
 theorem preimage_consF_pi (a : Fin (m + 1)) (s : Finset ℕ) (t : ℕ → Set (Fin (m + 1))) :
@@ -211,19 +212,19 @@ theorem digitMeasure_eq :
   symm
   refine Measure.eq_infinitePi _ fun s t ht => ?_
   have hpi : MeasurableSet (Set.pi (↑s) t) := MeasurableSet.pi s.countable_toSet fun i _ => ht i
-  rw [Measure.finsetSum_apply]
-  simp only [Measure.smul_apply, smul_eq_mul]
+  rw [sum_apply]
+  simp only [smul_apply, smul_eq_mul]
   have hc : digitMeasure m (Set.pi ↑(s.preimage Nat.succ (Nat.succ_injective.injOn))
       (fun j => t (j + 1))) =
       ∏ j ∈ s.preimage Nat.succ (Nat.succ_injective.injOn),
-        (PMF.uniformOfFintype (Fin (m + 1))).toMeasure (t (j + 1)) := by
+        (uniformPMF (Fin (m + 1))).toMeasure (t (j + 1)) := by
     unfold digitMeasure
     exact Measure.infinitePi_pi _ fun j _ => ht (j + 1)
   simp_rw [Measure.map_apply (measurable_consF _) hpi, preimage_consF_pi, apply_ite (digitMeasure m),
     measure_empty, hc]
   rw [CantorSelfSimilar.prod_split s]
   generalize (∏ j ∈ s.preimage Nat.succ (Nat.succ_injective.injOn),
-    (PMF.uniformOfFintype (Fin (m + 1))).toMeasure (t (j + 1))) = X
+    (uniformPMF (Fin (m + 1))).toMeasure (t (j + 1))) = X
   by_cases h0 : 0 ∈ s
   · simp only [h0, true_implies, if_true, uniform_apply]
     rw [Finset.sum_mul]
@@ -239,14 +240,14 @@ theorem nu_eq_sum_map :
   ext A hA
   have hfm : ∀ a : Fin (m + 1), Measurable (fMap a) := fun a => by
     unfold fMap; fun_prop
-  rw [Measure.finsetSum_apply]
-  simp only [Measure.smul_apply, smul_eq_mul]
+  rw [sum_apply]
+  simp only [smul_apply, smul_eq_mul]
   unfold nu
   rw [Measure.map_apply measurable_yReal hA]
   conv_lhs => rw [digitMeasure_eq]
-  rw [Measure.finsetSum_apply]
+  rw [sum_apply]
   refine Finset.sum_congr rfl fun a _ => ?_
-  simp only [Measure.smul_apply, smul_eq_mul]
+  simp only [smul_apply, smul_eq_mul]
   rw [Measure.map_apply (measurable_consF a) (measurable_yReal hA),
     Measure.map_apply (hfm a) hA, Measure.map_apply measurable_yReal ((hfm a) hA)]
   congr 2
@@ -311,7 +312,7 @@ theorem cylinder_measure (ω₀ : ℕ → Fin (m + 1)) (n : ℕ) :
   rw [hset]
   unfold digitMeasure
   rw [Measure.infinitePi_pi _ fun j _ => measurableSet_singleton _]
-  simp [PMF.toMeasure_apply_singleton, PMF.uniformOfFintype_apply]
+  simp [PMF.toMeasure_apply_singleton, uniformPMF_apply]
 
 /-- **Frostman at scale `n`.** -/
 theorem nu_le_of_ediam_lt (s : Set ℝ) (n : ℕ)
@@ -445,7 +446,7 @@ theorem le_dimH_of_one_le_nu (d : ℝ≥0) (hd1 : d ≤ 1)
   have hle : C⁻¹ • nu m ≤ μH[(d : ℝ)] := by
     refine Measure.le_hausdorffMeasure _ _ (ENNReal.ofReal (1 / (4 * (m + 2 : ℕ))))
       (by simp; positivity) fun s hs => ?_
-    rw [Measure.smul_apply, smul_eq_mul]
+    rw [smul_apply, smul_eq_mul]
     calc C⁻¹ * nu m s ≤ C⁻¹ * (C * Metric.ediam s ^ (d : ℝ)) := by
           gcongr; exact nu_le_mul_ediam_rpow d hd1 hd s hs
       _ = Metric.ediam s ^ (d : ℝ) := by
@@ -453,7 +454,7 @@ theorem le_dimH_of_one_le_nu (d : ℝ≥0) (hd1 : d ≤ 1)
   refine le_dimH_of_hausdorffMeasure_ne_zero ?_
   intro h0
   have := hle E
-  rw [h0, Measure.smul_apply, smul_eq_mul] at this
+  rw [h0, smul_apply, smul_eq_mul] at this
   have h1 : C⁻¹ * 1 ≤ C⁻¹ * nu m E := by gcongr
   have : C⁻¹ = 0 := le_antisymm (by simpa using h1.trans this) bot_le
   exact ENNReal.inv_ne_zero.2 hCt this

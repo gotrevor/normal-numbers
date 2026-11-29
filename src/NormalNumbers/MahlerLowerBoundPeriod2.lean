@@ -111,7 +111,7 @@ theorem mahler_lower_bound_bg2_digit (g a B M W D K : ℕ) (hg : 2 ≤ g) (ha : 
   obtain ⟨c, hc, hcW, hocc2⟩ := occursAt_sq_of_occursAt g hg _ W n hocc
   have hspec := Classical.choose_spec (hcert c hc hcW)
   have hNc : Nf c = Classical.choose (hcert c hc hcW) := by
-    simp only [Nf, dif_pos (And.intro hc hcW)]
+    simp only [Nf, dite_eq_left (And.intro hc hcW)]
   have hle : Nf c ≤ (Finset.range (g ^ 2)).sup Nf :=
     Finset.le_sup (f := Nf) (Finset.mem_range.2 hc)
   exact hspec (n / 2) (by omega) hocc2

@@ -148,7 +148,7 @@ theorem norm_truncation_le {s A : Finset ι} (g : ι → ℂ) (hg1 : ∀ p ∈ s
     rw [← prod_eq_sum_powerset_prod_sub_one]
     refine (norm_sub_le _ _).trans ?_
     have h1 : ‖∏ p ∈ s, g p‖ ≤ 1 := by
-      rw [norm_prod]; exact Finset.prod_le_one (fun p _ => norm_nonneg _) hg1
+      rw [norm_prod]; exact Finset.prod_le_one₀ (fun p _ => norm_nonneg _) hg1
     have h2 : ‖∑ T ∈ s.powerset.filter (fun T => T.card ≤ M), ∏ p ∈ T, (g p - 1)‖
         ≤ (2 * Real.exp 1 * A.card / M) ^ M := by
       refine (norm_sum_le _ _).trans ?_
@@ -159,7 +159,7 @@ theorem norm_truncation_le {s A : Finset ι} (g : ι → ℂ) (hg1 : ∀ p ∈ s
             have hTs : T ⊆ s := Finset.mem_powerset.1 (Finset.mem_filter.1 hT).1
             split_ifs with hTA
             · rw [norm_prod, ← Finset.prod_const]
-              refine Finset.prod_le_prod (fun p _ => norm_nonneg _) fun p hp => ?_
+              refine Finset.prod_le_prod₀ (fun p _ => norm_nonneg _) fun p hp => ?_
               calc ‖g p - 1‖ ≤ ‖g p‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
                 _ ≤ 1 + 1 := by rw [norm_one]; linarith [hg1 p (hTs hp)]
                 _ = 2 := by norm_num
@@ -443,7 +443,7 @@ theorem norm_sampleAvg_prod_sub_prod_le' (P : Finset ℕ) (hP : P.Nonempty) (s :
           refine Finset.sum_le_sum fun T hT => ?_
           have hTs : T ⊆ s := Finset.mem_powerset.1 (Finset.mem_filter.1 hT).1
           rw [norm_prod]
-          exact Finset.prod_le_prod (fun p _ => norm_nonneg _) fun p hp => hμc p (hTs hp)
+          exact Finset.prod_le_prod₀ (fun p _ => norm_nonneg _) fun p hp => hμc p (hTs hp)
       _ = lam' ^ M * ∑ T ∈ s.powerset.filter (fun T => M < T.card), ∏ p ∈ T, c p := mul_comm _ _
       _ ≤ _ := mul_pow_sum_powerset_card_gt_le c hc M hlam'
   linarith [h1, h2, h3]

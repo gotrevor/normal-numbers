@@ -781,7 +781,7 @@ lemma integral_gaussDensity_mul_abs_log_sub_le {t : ℝ} (ht : t ∈ Set.Icc (0 
     exact Real.log_le_log (by linarith) (by linarith)
   set f : ℝ → ℝ := fun s => gaussDensityReal s * |a - Real.log (1 + s)| with hf
   have hcontw : ContinuousOn gaussDensityReal (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.inv₀
+    apply ContinuousOn.inv₀ (f := fun y : ℝ => (1 + y) * Real.log 2)
     · exact ((continuous_const.add continuous_id).mul continuous_const).continuousOn
     · intro y hy
       have := hy.1
@@ -890,7 +890,7 @@ theorem horizonIntegral_pin_geom {A : Set ℝ} (hA : MeasurableSet A)
   have hwint : IntegrableOn gaussDensityReal (Set.Ioo (0 : ℝ) 1) volume :=
     integrableOn_gaussDensityReal (le_refl _)
   have hcontw : ContinuousOn gaussDensityReal (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.inv₀
+    apply ContinuousOn.inv₀ (f := fun y : ℝ => (1 + y) * Real.log 2)
     · exact ((continuous_const.add continuous_id).mul continuous_const).continuousOn
     · intro y hy
       have := hy.1
@@ -1034,7 +1034,7 @@ theorem gaussMeasure_cylinder_psi_mixing (v : List ℕ) (hpos : ∀ a ∈ v, 1 �
     rfl
   -- continuity ingredients
   have hcontw : ContinuousOn gaussDensityReal (Set.Icc (0 : ℝ) 1) := by
-    apply ContinuousOn.inv₀
+    apply ContinuousOn.inv₀ (f := fun y : ℝ => (1 + y) * Real.log 2)
     · exact ((continuous_const.add continuous_id).mul continuous_const).continuousOn
     · intro y hy
       have := hy.1

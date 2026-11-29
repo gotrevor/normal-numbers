@@ -72,8 +72,8 @@ def signedHarm (M : ℕ) : ℝ := ∑ m ∈ Ico 1 (M + 1), sgn m / m
 lemma sgn_eq (m : ℕ) : sgn m = (-1 : ℝ) ^ Nat.log 2 m := by
   unfold sgn
   rcases Nat.even_or_odd (Nat.log 2 m) with h | h
-  · rw [if_pos h, h.neg_one_pow]
-  · rw [if_neg (Nat.not_even_iff_odd.mpr h), h.neg_one_pow]
+  · rw [ite_eq_left h, h.neg_one_pow]
+  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr h), h.neg_one_pow]
 
 lemma sum_Ico_double (f : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b) :
     ∑ m ∈ Ico (2 * a) (2 * b), f m = ∑ k ∈ Ico a b, (f (2 * k) + f (2 * k + 1)) := by

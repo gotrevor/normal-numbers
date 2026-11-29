@@ -53,16 +53,16 @@ theorem radical_site_momentG_le_exp (k : ℕ) (dp : ι → ℕ) (hd : ∀ i, dp 
       ≤ Real.exp (∑ i ∈ livePrimes dp j₀, q i * (t i - 1)) := by
   classical
   rw [radical_site_momentG k dp hd q j₀ t, Real.exp_sum, livePrimes, Finset.prod_filter]
-  refine Finset.prod_le_prod (fun i _ => ?_) (fun i _ => ?_)
+  refine Finset.prod_le_prod₀ (fun i _ => ?_) (fun i _ => ?_)
   · by_cases hlive : (j₀ : ℕ) < dp i
-    · rw [if_pos hlive]
+    · rw [ite_eq_left hlive]
       have : 0 ≤ q i * (t i - 1) := mul_nonneg (hq i) (sub_nonneg.mpr (ht i))
       linarith
-    · rw [if_neg hlive]; norm_num
+    · rw [ite_eq_right hlive]; norm_num
   · by_cases hlive : (j₀ : ℕ) < dp i
-    · rw [if_pos hlive, if_pos hlive, add_comm]
+    · rw [ite_eq_left hlive, ite_eq_left hlive, add_comm]
       exact Real.add_one_le_exp _
-    · rw [if_neg hlive, if_neg hlive]
+    · rw [ite_eq_right hlive, ite_eq_right hlive]
 
 /-- **G2b.**  The `α`-moment of the radical size at shift `j` for the graded law, with the
 budget over the live primes. -/

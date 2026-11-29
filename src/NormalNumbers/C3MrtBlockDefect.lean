@@ -630,8 +630,8 @@ theorem sum_blockMass_above_le {X : ℝ} (hX : 3 ≤ X) :
     have hgt : bandTop X < j := (Finset.mem_filter.mp hj).2
     rw [bandTop, ← hm] at hgt
     by_cases hjL : j = L
-    · rw [if_pos hjL]; exact blockMass_le_one X j
-    · rw [if_neg hjL]
+    · rw [ite_eq_left hjL]; exact blockMass_le_one X j
+    · rw [ite_eq_right hjL]
       have hjgt : L < j := by omega
       have hpow : m < 2 ^ j := by
         have h1 : m < 2 ^ (L + 1) := Nat.lt_pow_succ_log_self (by norm_num) m

@@ -122,23 +122,23 @@ lemma onesW_peel (L r : ℕ) (hr : r < 4) (hL : 4 - r ≤ L) (t : ℕ) (v : List
     rw [bitW_cons_lt g t v r i (by omega)]
   · refine Finset.card_nbij' (fun i => i - m) (fun k => k + m) ?_ ?_ ?_ ?_
     · intro i hi
-      simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_Ico] at hi
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Ico] at hi
       obtain ⟨⟨h1, h2⟩, h3⟩ := hi
-      simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range]
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range]
       refine ⟨by omega, ?_⟩
       rw [← h3, bitW_cons_ge g t v r i (by omega)]
       congr 1
       omega
     · intro k hk
-      simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hk
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hk
       obtain ⟨h1, h2⟩ := hk
-      simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_Ico]
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Ico]
       refine ⟨⟨by omega, by omega⟩, ?_⟩
       rw [bitW_cons_ge g t v r (k + m) (by omega), ← h2]
       congr 1
       omega
     · intro i hi
-      simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_Ico] at hi
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Ico] at hi
       show i - m + m = i
       omega
     · intro k _
@@ -157,7 +157,7 @@ lemma vander (m L' j : ℕ) (hm : m ≤ 4) :
   rcases Nat.lt_or_ge 5 (j + 1) with h | h
   · have e1 : ∑ i ∈ range 5, (if i ≤ j then m.choose i * L'.choose (j - i) else 0)
         = ∑ i ∈ range 5, m.choose i * L'.choose (j - i) :=
-      Finset.sum_congr rfl (fun x hx => if_pos (by simp only [Finset.mem_range] at hx; omega))
+      Finset.sum_congr rfl (fun x hx => ite_eq_left (by simp only [Finset.mem_range] at hx; omega))
     rw [e1]
     refine Finset.sum_subset ((fun x hx => Finset.mem_range.mpr (by simp only [Finset.mem_range] at hx; omega)))
       (fun x hx hnx => ?_)
@@ -166,12 +166,12 @@ lemma vander (m L' j : ℕ) (hm : m ≤ 4) :
   · refine Eq.symm ?_
     have e1 : ∑ i ∈ range (j + 1), m.choose i * L'.choose (j - i)
         = ∑ i ∈ range (j + 1), (if i ≤ j then m.choose i * L'.choose (j - i) else 0) :=
-      Finset.sum_congr rfl (fun x hx => (if_pos (by simp only [Finset.mem_range] at hx; omega)).symm)
+      Finset.sum_congr rfl (fun x hx => (ite_eq_left (by simp only [Finset.mem_range] at hx; omega)).symm)
     rw [e1]
     refine Finset.sum_subset ((fun x hx => Finset.mem_range.mpr (by simp only [Finset.mem_range] at hx; omega)))
       (fun x hx hnx => ?_)
     simp only [Finset.mem_range] at hx hnx
-    exact if_neg (by omega)
+    exact ite_eq_right (by omega)
 
 /-! ### The interval hypothesis -/
 
@@ -204,7 +204,7 @@ lemma wordCount_zero (r S j : ℕ) : wordCount g 0 r S j = 16 ^ S * (0 : ℕ).ch
   simp only [h0]
   rcases Nat.eq_zero_or_pos j with rfl | hj
   · simp
-  · rw [Finset.sum_congr rfl (fun k _ => if_neg (by omega)), Finset.sum_const_zero,
+  · rw [Finset.sum_congr rfl (fun k _ => ite_eq_right (by omega)), Finset.sum_const_zero,
       Nat.choose_eq_zero_of_lt hj, mul_zero]
 
 /-- The leading-digit recursion for `wordCount`. -/
@@ -264,11 +264,11 @@ theorem two_pow_mul_wordCount (hyp : HBinom g) :
         intro i
         rw [hF]
         by_cases hij : i ≤ j
-        · simp only [if_pos hij]
+        · simp only [ite_eq_left hij]
           rw [wordCount]
           exact Finset.sum_congr rfl (fun k _ => if_congr (by omega) rfl rfl)
-        · simp only [if_neg hij]
-          exact Finset.sum_eq_zero (fun k _ => if_neg (by omega))
+        · simp only [ite_eq_right hij]
+          exact Finset.sum_eq_zero (fun k _ => ite_eq_right (by omega))
       have hpeel : ∀ t ∈ range 16, (∑ k ∈ range (16 ^ S'),
           (if onesW g L r (t :: wordOf 16 S' k) = j then 1 else 0)) = F (ivOnes g t r m) := by
         intro t _
@@ -290,7 +290,7 @@ theorem two_pow_mul_wordCount (hyp : HBinom g) :
         intro i _
         rw [hexCnt_eq g hyp r m i hr hm1 (by omega), hF]
         by_cases hij : i ≤ j
-        · simp only [if_pos hij]
+        · simp only [ite_eq_left hij]
           have hIH : 2 ^ L' * wordCount g L' 0 S' (j - i) = 16 ^ S' * L'.choose (j - i) :=
             ih L' hL'lt 0 S' (j - i) (by norm_num) hL'S
           have h2 : (2 : ℕ) ^ L = 2 ^ m * 2 ^ L' := by rw [← pow_add, hLm]
@@ -301,7 +301,7 @@ theorem two_pow_mul_wordCount (hyp : HBinom g) :
                 rw [h2]; ring
             _ = 16 * m.choose i * (16 ^ S' * L'.choose (j - i)) := by rw [h3, hIH]
             _ = 16 ^ (S' + 1) * (m.choose i * L'.choose (j - i)) := by rw [pow_succ]; ring
-        · simp only [if_neg hij, mul_zero]
+        · simp only [ite_eq_right hij, mul_zero]
       rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, vander m L' j hm4, hLm]
 
 end NormalNumbers.Abelian

@@ -88,8 +88,8 @@ lemma indicator_eq_char_avg {Q' : ℕ} (hQ' : 0 < Q') {b : ℕ} (hb : Nat.Coprim
     rw [ZMod.natCast_eq_natCast_iff']
     exact eq_comm
   by_cases h : m % Q' = b % Q'
-  · rw [if_pos h, if_pos (hiff.2 h), inv_mul_cancel₀ hφ]
-  · rw [if_neg h, if_neg (fun hc => h (hiff.1 hc)), mul_zero]
+  · rw [ite_eq_left h, ite_eq_left (hiff.2 h), inv_mul_cancel₀ hφ]
+  · rw [ite_eq_right h, ite_eq_right (fun hc => h (hiff.1 hc)), mul_zero]
 
 /-- **The unit-class sum.**  For `b` coprime to `Q'` and any `c ≠ 0`, the count-weighted sum
 of `z^{ω_{>P}(c·m)}` over `m ≡ b (mod Q')` is `o(y)`. -/

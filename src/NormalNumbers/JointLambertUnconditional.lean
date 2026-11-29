@@ -39,13 +39,13 @@ theorem jointWords_unconditional (S : Finset ℕ)
   have hc2 : 2 ≤ c := by
     obtain ⟨b₀, hb₀⟩ := hne
     have h1 : b₀ ≤ c :=
-      Finset.single_le_prod' (f := fun i => i) (fun i hi => by have := hb2 i hi; omega) hb₀
+      Finset.single_le_prod (f := fun i => i) (fun i hi => by have := hb2 i hi; omega) hb₀
     have := hb2 b₀ hb₀
     omega
   -- one positive margin over the finite set
   set P : ℕ := ∏ b ∈ S, b ^ lengths b with hPdef
   have hPbig : ∀ b ∈ S, b ^ lengths b ≤ P :=
-    fun b hb => Finset.single_le_prod' (f := fun i => i ^ lengths i)
+    fun b hb => Finset.single_le_prod (f := fun i => i ^ lengths i)
       (fun i hi => Nat.one_le_pow _ _ (by have := hb2 i hi; omega)) hb
   have hPpos : 0 < P := Finset.prod_pos fun b hb => Nat.pow_pos (by have := hb2 b hb; omega)
   have hPR : (0 : ℝ) < (P : ℝ) := by exact_mod_cast hPpos

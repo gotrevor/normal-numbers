@@ -95,10 +95,10 @@ theorem volume_image_torusProj_le {S : Set (g → ℝ)} (hS : MeasurableSet S)
     simp only [mem_inter_iff, mem_ofPred_eq, mem_preimage, Pi.neg_apply, Int.cast_neg]
     constructor
     · rintro ⟨h1, h2⟩
-      refine ⟨by convert h1 using 2; funext i; simp [sub_eq_add_neg], ?_⟩
+      refine ⟨by convert h1 using 2 <;> (funext i; simp [sub_eq_add_neg]), ?_⟩
       convert h2 using 1; funext i; simp
     · rintro ⟨h1, h2⟩
-      refine ⟨by convert h1 using 2; funext i; simp [sub_eq_add_neg], ?_⟩
+      refine ⟨by convert h1 using 2 <;> (funext i; simp [sub_eq_add_neg]), ?_⟩
       convert h2 using 1; funext i; simp
   have hmeas : ∀ k : g → ℤ, MeasurableSet {y : g → ℝ | y + (fun i => (k i : ℝ)) ∈ fund g} :=
     fun k => measurableSet_fund.preimage (measurable_add_const _)

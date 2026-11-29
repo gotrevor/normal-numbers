@@ -119,9 +119,10 @@ lemma lintegral_gaussDensity_preimage {A : Set ℝ} (hA : MeasurableSet A)
       lintegral_gaussDensity_branch (j + 1) hj1 hA hA1]
     apply setLIntegral_congr_fun hA
     intro y _
-    congr 2
-    push_cast
-    ring
+    -- v4.36 port: `congr 2` unfolded the real arithmetic; rewrite the argument instead.
+    beta_reduce
+    rw [show ((↑(j + 1) : ℝ) + y) * (↑(j + 1) + 1 + y) = ((j : ℝ) + 1 + y) * ((j : ℝ) + 2 + y) by
+      push_cast; ring]
   simp only [hpiece]
   rw [← lintegral_tsum (fun j => (Measurable.ennreal_ofReal (by fun_prop)).aemeasurable)]
   apply setLIntegral_congr_fun hA

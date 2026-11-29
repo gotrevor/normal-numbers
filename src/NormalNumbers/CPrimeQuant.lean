@@ -80,7 +80,7 @@ theorem prefix_sub_window_tendsto (Jsched : ℕ → ℕ) (hTail : TailOK S Jsche
         = (∑ n ∈ Finset.range N,
             (ePhase (h * (TWeight.subset S).tailB 4 n) - ePhase (h * truncTailS S J n))) / N := by
       rw [prefixMean, windowMeanS, prefixMean, ← sub_div, ← Finset.sum_sub_distrib]
-      congr 1
+      refine congrArg (· / _) ?_
       exact Finset.sum_congr rfl (fun n _ => by rw [hFtail n])
     rw [hsub, norm_div, Complex.norm_natCast]
     rw [div_le_iff₀ hNR, mul_assoc, div_mul_cancel₀ _ (ne_of_gt hNR)]
@@ -103,9 +103,9 @@ theorem prefix_sub_window_tendsto (Jsched : ℕ → ℕ) (hTail : TailOK S Jsche
             ∑ n ∈ Finset.range N, |(TWeight.subset S).tailB 4 n - truncTailS S J n| := by
           rw [Finset.mul_sum]
   refine hgoal.congr (fun N => ?_)
-  congr 1
+  refine congrArg (· - _) ?_
   rw [fourierMean, prefixMean]
-  congr 1
+  refine congrArg (· / _) ?_
   refine Finset.sum_congr rfl (fun k _ => ?_)
   rw [hF]; simp only; rw [ePhase]
   congr 1

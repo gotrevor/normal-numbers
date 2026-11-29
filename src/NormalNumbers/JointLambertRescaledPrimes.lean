@@ -377,7 +377,7 @@ theorem exists_joint_prime_candidates_rescaled_with_injectivity
     rcases hPprime with rfl | hP
     · exact Nat.coprime_one_right _
     · have hPne : P ≠ 1 := hP.ne_one
-      have hmem : P ∈ Dset := by rw [hDset, if_neg hPne]; simp
+      have hmem : P ∈ Dset := by rw [hDset, ite_eq_right hPne]; simp
       exact ((Nat.Prime.coprime_iff_not_dvd hP).mpr (havoid P hmem hPne)).symm
   have hcount := hPcount (jointB c k r q p) u hB1 hBU hcopuB hcopBP
   have hinj := card_agp_le_card_candidates (B := jointB c k r q p) (u := u)
@@ -387,11 +387,9 @@ theorem exists_joint_prime_candidates_rescaled_with_injectivity
     have : k ^ 4 ≤ k ^ 12 := Nat.pow_le_pow_right (by omega) (by norm_num)
     omega
   have hk3 : 1 ≤ k ^ 3 := Nat.one_le_pow _ _ (by omega)
+  -- v4.36 port: `N` is read off `hcount` (see `JointLambertPrimeSelection`).
   have hfinal := count_lower_bound (B := jointB c k r q p) (X := 2 ^ (4 * k ^ 12))
-    (k := k ^ 3)
-    (N := ((range (2 ^ (4 * k ^ 12) + 1)).filter
-      (fun z => z.Prime ∧ z % jointB c k r q p = u % jointB c k r q p)).card)
-    hk3 hB1 hBX (rescaled_pow_eq k) hcount
+    (k := k ^ 3) hk3 hB1 hBX (rescaled_pow_eq k) hcount
   have hcast : ((k ^ 3 : ℕ) : ℝ) ^ 4 = (k : ℝ) ^ 12 := by push_cast; ring
   rw [hcast] at hfinal
   refine ⟨k, q, p, R, u, hkK, hkr, hqdata.2.1, hqdata.2.2, hqdata.1, ?_, ?_, hR0, hRA, hu1, huB,

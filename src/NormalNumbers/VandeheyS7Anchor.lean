@@ -119,7 +119,7 @@ theorem anchoredHitCount_le {x : ℝ} (hirr : Irrational x) (hmem : x ∈ Set.Io
     intro n _
     obtain ⟨h0, h1⟩ := (irrational_orbit x hirr hmem n).2
     by_cases hcase : gaussMap^[n] x < u n ∨ v n < gaussMap^[n] x
-    · rw [if_pos hcase]
+    · rw [ite_eq_left hcase]
       rcases hcase with hlt | hgt
       · have hin : gaussMap^[n] x ∈ Set.Ioo (0:ℝ) c := ⟨h0, lt_of_lt_of_le hlt (hu n)⟩
         have : blockIndic (Set.Ioo (0:ℝ) c) (gaussMap^[n] x) = 1 := by
@@ -132,7 +132,7 @@ theorem anchoredHitCount_le {x : ℝ} (hirr : Irrational x) (hmem : x ∈ Set.Io
           rw [blockIndic, Set.indicator_of_mem hin]; rfl
         rw [this]
         linarith [blockIndic_nonneg (Set.Ioo (0:ℝ) c) (gaussMap^[n] x)]
-    · rw [if_neg hcase]
+    · rw [ite_eq_right hcase]
       linarith [blockIndic_nonneg (Set.Ioo (0:ℝ) c) (gaussMap^[n] x),
         blockIndic_nonneg (Set.Ioo (1 - c) 1) (gaussMap^[n] x)]
   have hcard : anchoredHitCount u v p x

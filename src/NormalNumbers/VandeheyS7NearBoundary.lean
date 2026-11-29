@@ -102,7 +102,7 @@ theorem gaussMap_le_or_ge_of_near_boundary {y w : ℝ} {k : ℕ} (hk : 1 ≤ k)
       refine Int.floor_eq_iff.2 ⟨?_, ?_⟩
       · push_cast; linarith
       · push_cast; linarith
-    rw [gaussMap, if_neg hyne, Int.fract, hfloor]
+    rw [gaussMap, ite_eq_right hyne, Int.fract, hfloor]
     push_cast
     linarith
   · -- above the boundary: `1/y ≤ k+1`, and the deficit is at most `(k+1)²w`
@@ -114,7 +114,7 @@ theorem gaussMap_le_or_ge_of_near_boundary {y w : ℝ} {k : ℕ} (hk : 1 ≤ k)
       have hfl : ⌊y⁻¹⌋ = (k : ℤ) + 1 := by
         rw [hinv]
         refine Int.floor_eq_iff.2 ⟨?_, ?_⟩ <;> push_cast <;> linarith
-      rw [gaussMap, if_neg hyne, Int.fract, hfl, hinv]
+      rw [gaussMap, ite_eq_right hyne, Int.fract, hfl, hinv]
       push_cast
       have : (0:ℝ) ≤ 2 * ((k : ℝ) + 1) ^ 2 * w := by positivity
       linarith
@@ -146,7 +146,7 @@ theorem gaussMap_le_or_ge_of_near_boundary {y w : ℝ} {k : ℕ} (hk : 1 ≤ k)
       refine Int.floor_eq_iff.2 ⟨?_, ?_⟩
       · push_cast; linarith
       · push_cast; linarith
-    rw [gaussMap, if_neg hyne, Int.fract, hfloor]
+    rw [gaussMap, ite_eq_right hyne, Int.fract, hfloor]
     push_cast
     linarith
 
@@ -193,7 +193,7 @@ theorem exists_small_orbit_of_near_boundary {y w : ℝ} {k : ℕ} (hk : 1 ≤ k)
     have hstep : gaussMap^[2] y = gaussMap z := by
       rw [show (2:ℕ) = 1 + 1 from rfl, Function.iterate_add_apply]
       simp [hz]
-    rw [hstep, gaussMap, if_neg hzne, Int.fract, hfloor]
+    rw [hstep, gaussMap, ite_eq_right hzne, Int.fract, hfloor]
     push_cast
     linarith
 

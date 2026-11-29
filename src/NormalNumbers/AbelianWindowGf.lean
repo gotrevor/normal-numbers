@@ -168,7 +168,7 @@ theorem blockFreq_eq_coeff (g : ℕ → ℕ → ℕ) (q B S L j : ℕ) :
   rw [Polynomial.coeff_X_pow]
   by_cases h : winOnes g q L r (wordOf B S k) = j
   · simp [h]
-  · rw [if_neg h, if_neg (fun hc => h hc.symm)]
+  · rw [ite_eq_right h, ite_eq_right (fun hc => h hc.symm)]
 
 /-! ## The criterion: binomial segments give a binomial window -/
 

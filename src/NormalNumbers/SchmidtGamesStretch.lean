@@ -146,7 +146,7 @@ theorem pot_step (hF : ∀ k, F k ⊆ F (k + 1)) (hr : ∀ k, ∀ i ∈ F k, 2 *
       2 * (if Meets c r i k X then (2 : ℝ) ^ ((k : ℤ) - L i) else 0) := by
     intro i hi
     by_cases hm : Meets c r i k X
-    · rw [if_pos hm]
+    · rw [ite_eq_left hm]
       have hw : (2 : ℝ) ^ ((k : ℤ) - L i) < 1 := by
         refine lt_of_le_of_lt ?_ h
         unfold pot
@@ -172,8 +172,8 @@ theorem pot_step (hF : ∀ k, F k ⊆ F (k + 1)) (hr : ∀ k, ∀ i ∈ F k, 2 *
           ≤ 1 := by exact_mod_cast hcard
       have hp : (0 : ℝ) ≤ 2 * 2 ^ ((k : ℤ) - L i) := by positivity
       nlinarith
-    · rw [if_neg hm, mul_zero]
-      refine le_of_eq (Finset.sum_eq_zero fun j hj => if_neg fun h' => hm ?_)
+    · rw [ite_eq_right hm, mul_zero]
+      refine le_of_eq (Finset.sum_eq_zero fun j hj => ite_eq_right fun h' => hm ?_)
       exact meets_parent c r (Finset.mem_range.mp hj) h'
   have hold : (∑ j ∈ range 4, ∑ i ∈ F k, if Meets c r i (k + 1) (9 * X + dig j) then
       (2 : ℝ) ^ (((k + 1 : ℕ) : ℤ) - L i) else 0) ≤ 2 * pot F c r L k X := by

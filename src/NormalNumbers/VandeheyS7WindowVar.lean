@@ -57,17 +57,18 @@ theorem blockCount_pairSet_le_err {w : List ℕ} (hw : w ≠ []) (hwpos : ∀ a 
     filter_upwards [eventually_gt_atTop 0] with p hp0
     have hpR : (0:ℝ) < (p : ℝ) := by exact_mod_cast hp0
     have hle : blockCount (pairSet w g) p y ≤ (p : ℝ) := by
-      refine le_trans (blockCount_mono (fun z hz => hz.1) p y) ?_
+      -- v4.36 port: binder type annotated (the projection `hz.1` is elaborated before unification).
+      refine le_trans (blockCount_mono (fun z (hz : z ∈ pairSet w g) => hz.1) p y) ?_
       exact blockCount_le_card _ _ _
     have hγ : (0:ℝ) ≤ (gaussMeasure (cfCylinder w)).toReal ^ 2 := by positivity
-    have herr : pairErr w g = 1 := by rw [pairErr, if_pos hg]
+    have herr : pairErr w g = 1 := by rw [pairErr, ite_eq_left hg]
     rw [herr]
     nlinarith
   · -- the geometric branch
     push_neg at hg
     obtain ⟨h, rfl⟩ : ∃ h, g = w.length + h := ⟨g - w.length, by omega⟩
     have herr : pairErr w (w.length + h) = 4 * (9 / 10 : ℝ) ^ h := by
-      rw [pairErr, if_neg (by omega), Nat.add_sub_cancel_left]
+      rw [pairErr, ite_eq_right (by omega), Nat.add_sub_cancel_left]
     rw [herr]
     exact blockCount_pairSet_le_sq hw hwpos hy hyorb h hε
 
@@ -83,7 +84,7 @@ theorem sum_pairErr_le (w : List ℕ) (T : ℕ) :
   have hlow : ∑ g ∈ (range T).filter (fun g => g < w.length), pairErr w g ≤ (w.length : ℝ) := by
     have hterm : ∀ g ∈ (range T).filter (fun g => g < w.length), pairErr w g = 1 := by
       intro g hg
-      rw [pairErr, if_pos (Finset.mem_filter.1 hg).2]
+      rw [pairErr, ite_eq_left (Finset.mem_filter.1 hg).2]
     rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul, mul_one]
     have hcard : ((range T).filter (fun g => g < w.length)).card ≤ w.length := by
       have hsub : (range T).filter (fun g => g < w.length) ⊆ range w.length := by
@@ -95,7 +96,7 @@ theorem sum_pairErr_le (w : List ℕ) (T : ℕ) :
     have hterm : ∀ g ∈ (range T).filter (fun g => ¬ g < w.length),
         pairErr w g = 4 * (9 / 10 : ℝ) ^ (g - w.length) := by
       intro g hg
-      rw [pairErr, if_neg (Finset.mem_filter.1 hg).2]
+      rw [pairErr, ite_eq_right (Finset.mem_filter.1 hg).2]
     rw [Finset.sum_congr rfl hterm]
     -- reindex by the gap above `|w|` and sum the geometric series
     have hinj : ∀ a ∈ (range T).filter (fun g => ¬ g < w.length),

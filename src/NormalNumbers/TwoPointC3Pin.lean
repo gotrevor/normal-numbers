@@ -119,7 +119,7 @@ theorem addCharTail_iff_depthWeighted {b : ℕ} (hb : 2 ≤ b) (P Q j K : ℕ) (
       ↔ AddCharTailDepth b P Q j K h := by
   rw [AddCharTailDepth]
   refine Iff.of_eq (congrArg (fun f => Tendsto f atTop (𝓝 0)) (funext fun N => ?_))
-  congr 1
+  refine congrArg (· / _) ?_
   exact Finset.sum_congr rfl fun n _ => addChar_summand_eq hb P Q j K h n
 
 /-! ### The peel budget, and why the depth must grow -/

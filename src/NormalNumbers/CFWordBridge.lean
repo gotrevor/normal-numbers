@@ -61,10 +61,10 @@ theorem blockCount_eq_card_matches {x : ℝ}
     rw [blockIndic]
     by_cases h : gaussMap^[s + k] x ∈ cfCylinder v
     · rw [Set.indicator_of_mem h,
-        if_pos ((iterate_mem_cfCylinder_iff horb v (s + k)).1 h)]
+        ite_eq_left ((iterate_mem_cfCylinder_iff horb v (s + k)).1 h)]
       rfl
     · rw [Set.indicator_of_notMem h,
-        if_neg (fun hm => h ((iterate_mem_cfCylinder_iff horb v (s + k)).2 hm))]
+        ite_eq_right (fun hm => h ((iterate_mem_cfCylinder_iff horb v (s + k)).2 hm))]
   simp only [hterm]
   rw [Finset.sum_boole]
 

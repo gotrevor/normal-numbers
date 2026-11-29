@@ -73,7 +73,7 @@ CONSTANT `1/(b^p − 1)`.**  The shifts `k` with `p ∣ 1 + k` of the refutation
 exactly the `k`'s that contribute to it, and they contribute for every `n` alike. -/
 lemma primePeriodicTerm_mul_self (b p n : ℕ) (hp : p.Prime) :
     primePeriodicTerm b p (p * n) = 1 / ((b : ℝ) ^ p - 1) := by
-  rw [primePeriodicTerm, if_pos hp, Nat.mul_mod_right, pow_zero]
+  rw [primePeriodicTerm, ite_eq_left hp, Nat.mul_mod_right, pow_zero]
 
 /-- **Attack 1 fails.**  The always-dividing prime contributes a constant phase, which cancels
 between every progression mean and the full mean. -/

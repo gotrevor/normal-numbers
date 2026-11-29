@@ -10,6 +10,7 @@ import Mathlib.Topology.Instances.CantorSet
 import Mathlib.NumberTheory.Transcendental.Liouville.Basic
 import NormalNumbers.SchedDerandomize
 import NormalNumbers.SqrtFloor
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Bugeaud 10.37: a Liouville number in the middle-third Cantor set, normal to base 2
@@ -404,7 +405,7 @@ theorem ae_frequently_free :
       intro ω hω i hi
       simp only [S, Finset.coe_image, Set.mem_image, Finset.mem_coe, Finset.mem_Ico] at hi
       obtain ⟨k, hk, rfl⟩ := hi
-      simp only [E, Set.mem_setOf_eq, not_exists, not_and] at hω
+      simp only [E, Set.mem_ofPred_eq, not_exists, not_and] at hω
       simp only [Set.mem_singleton_iff]
       have := hω (p k) ((hpn k).trans' hk.1 |>.trans (le_refl _)) (isFree_runEnd k)
       simpa using this
@@ -463,7 +464,7 @@ English proof.  `2 ≡ −1 (mod 3)` has order `2` mod `3`; by lifting the expon
 order of `2` is `2·3^M = φ(3^{M+1})`.  This is exactly what fails for `3` (`3` is not a unit). -/
 theorem orderOf_two_zmod_three_pow (M : ℕ) :
     orderOf (2 : ZMod (3 ^ (M + 1))) = 2 * 3 ^ M := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by positivity)
+  apply orderOf_eq_of_pow_and_pow_div_prime
   · rw [two_pow_eq_one_iff, pow_mul, show (2:ℕ)^2 = 4 by norm_num,
       three_pow_dvd_iff _ _ (by positivity), padicValNat.prime_pow]
     omega
@@ -700,7 +701,7 @@ theorem Hf_nonneg (free : ℕ → Bool) (v k : ℕ) (u : ℝ) : 0 ≤ Hf free v 
   Finset.prod_nonneg fun _ _ => abs_nonneg _
 
 theorem Hf_le_one (free : ℕ → Bool) (v k : ℕ) (u : ℝ) : Hf free v k u ≤ 1 :=
-  Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+  Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
 
 theorem Hf_periodic (free : ℕ → Bool) (v k : ℕ) (u : ℝ) (s : ℤ) :
     Hf free v k (u + 3 ^ k * s) = Hf free v k u := by
@@ -723,8 +724,8 @@ theorem Hf_succ (free : ℕ → Bool) (v k : ℕ) (hk : 1 ≤ k) (u : ℝ) :
   unfold Hf posSet
   rw [show v + (k + 1) = (v + k) + 1 by ring, Finset.range_add_one, Finset.filter_insert]
   by_cases hf : free (v + k) = true
-  · rw [if_pos ⟨by omega, hf⟩, Finset.prod_insert (by simp), if_pos hf, mul_comm]
-  · rw [if_neg (fun h => hf h.2), if_neg hf, mul_one]
+  · rw [ite_eq_left ⟨by omega, hf⟩, Finset.prod_insert (by simp), ite_eq_left hf, mul_comm]
+  · rw [ite_eq_right (fun h => hf h.2), ite_eq_right hf, mul_one]
 
 theorem sum_range_mul_eq (f : ℕ → ℝ) (L q : ℕ) :
     ∑ w ∈ Finset.range (L * q), f w = ∑ t ∈ Finset.range q, ∑ u ∈ Finset.range L, f (L * t + u) := by
@@ -785,8 +786,8 @@ theorem residue_sum_le (free : ℕ → Bool) (v : ℕ) : ∀ j : ℕ,
       unfold posSet
       rw [show v + (k + 1) = (v + k) + 1 by ring, Finset.range_add_one, Finset.filter_insert]
       by_cases hf : free (v + k) = true
-      · rw [if_pos ⟨by omega, hf⟩, Finset.card_insert_of_notMem (by simp), if_pos hf]
-      · rw [if_neg (fun h => hf h.2), if_neg hf, add_zero]
+      · rw [ite_eq_left ⟨by omega, hf⟩, Finset.card_insert_of_notMem (by simp), ite_eq_left hf]
+      · rw [ite_eq_right (fun h => hf h.2), ite_eq_right hf, add_zero]
     rw [hcard]
     by_cases hf : free (v + k) = true
     · simp only [hf, if_true]
@@ -842,7 +843,7 @@ theorem block_sum (free : ℕ → Bool) (v j c : ℕ) (hc : ¬ 3 ∣ c) :
   have hmaps : Set.MapsTo (fun b => c * 2 ^ b % n) (Finset.range (2 * 3 ^ j) : Set ℕ)
       ((Finset.range n).filter fun u => ¬ 3 ∣ u : Finset ℕ) := by
     intro b _
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq]
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq]
     refine ⟨Nat.mod_lt _ (by positivity), fun h3 => ?_⟩
     have h3n : 3 ∣ n := dvd_pow_self 3 (Nat.succ_ne_zero j)
     have : 3 ∣ c * 2 ^ b := by
@@ -913,7 +914,7 @@ theorem Bf_nonneg (free : ℕ → Bool) (M : ℕ) (ξ : ℝ) : 0 ≤ Bf free M �
   Finset.prod_nonneg fun _ _ => abs_nonneg _
 
 theorem Bf_le_one (free : ℕ → Bool) (M : ℕ) (ξ : ℝ) : Bf free M ξ ≤ 1 :=
-  Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+  Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
 
 theorem Bf_neg (free : ℕ → Bool) (M : ℕ) (ξ : ℝ) : Bf free M (-ξ) = Bf free M ξ := by
   unfold Bf
@@ -928,7 +929,7 @@ theorem Bf_le_Hf (free : ℕ → Bool) (v k : ℕ) (u : ℝ) :
   rw [← Finset.prod_sdiff hsub]
   have h1 : ∏ p ∈ (Finset.range (v + k)).filter (fun p => free p = true) \ posSet free v k,
       |Real.cos (2 * Real.pi * (3 ^ v * u) / 3 ^ (p + 1))| ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
   have h2 : 0 ≤ ∏ p ∈ posSet free v k, |Real.cos (2 * Real.pi * (3 ^ v * u) / 3 ^ (p + 1))| :=
     Finset.prod_nonneg fun _ _ => abs_nonneg _
   nlinarith
@@ -993,7 +994,7 @@ theorem tri_sum_le (G : ℕ → ℕ → ℝ) (hG : ∀ d b, 0 ≤ G d b) (N : �
     obtain ⟨n, ⟨hn, hmn⟩, rfl⟩ := hd
     simp only [Finset.mem_Ico]; omega
   · intro a ha b hb hab
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at ha hb
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at ha hb
     simp only at hab; omega
 
 theorem pair_sum_le (Φ : ℕ → ℕ → ℝ) (G : ℕ → ℕ → ℝ) (hG : ∀ d b, 0 ≤ G d b)
@@ -1130,7 +1131,7 @@ theorem chg_add (w n t : ℕ) (hw : w < 3 ^ (n + 1)) (ht : t < 3) (Q : Finset �
       · subst hkn
         right
         rw [dg_add_top hw ht, dg_add_low hw (by omega)] at hne
-        rw [if_pos ⟨hk, hne⟩]; simp
+        rw [ite_eq_left ⟨hk, hne⟩]; simp
       · left
         have hk1 := hQ k hk
         rw [dg_add_low hw (by omega), dg_add_low hw (by omega)] at hne
@@ -1188,9 +1189,9 @@ theorem sum_units_pow_chg (θ : ℝ) : ∀ n : ℕ, ∀ Q : Finset ℕ, (∀ k �
       intro k hk; rw [Finset.mem_erase] at hk; have := hQ k hk.2; omega
     rw [ih _ hQ']
     by_cases hn : n ∈ Q
-    · rw [if_pos hn, ← Finset.card_erase_add_one hn, pow_succ, pow_succ]
+    · rw [ite_eq_left hn, ← Finset.card_erase_add_one hn, pow_succ, pow_succ]
       ring
-    · rw [if_neg hn, Finset.erase_eq_of_notMem hn, pow_succ]; ring
+    · rw [ite_eq_right hn, Finset.erase_eq_of_notMem hn, pow_succ]; ring
 
 theorem tdig_eq_dg (X : ℤ) {k M : ℕ} (hk : k ≤ M) :
     tdig X k = (dg ((X % 3 ^ (M + 1)).toNat) k : ℤ) := by
@@ -1242,7 +1243,7 @@ theorem sum_pow_changes (c : ℤ) (hc : c ≠ 0) (M : ℕ) (P : Finset ℕ)
   -- c = 3^v c'
   obtain ⟨v, m, hm, hcm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (Int.natAbs_ne_zero.2 hc) 3 (by norm_num)
   have hv : padicValInt 3 c = v := by
-    rw [padicValInt, hcm, padicValNat.mul (by positivity) (by rintro rfl; simp at hm),
+    rw [padicValInt, ← Nat.padicValNat_def, hcm, padicValNat.mul (by positivity) (by rintro rfl; simp at hm),
       padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm, add_zero]
   rw [hv] at hlo
   set c' : ℤ := c.sign * m
@@ -1306,7 +1307,7 @@ theorem sum_pow_changes (c : ℤ) (hc : c ≠ 0) (M : ℕ) (P : Finset ℕ)
   have hmaps : Set.MapsTo w (Finset.range (2 * 3 ^ M) : Set ℕ)
       ((Finset.range n).filter fun u => ¬ 3 ∣ u : Finset ℕ) := by
     intro j _
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq]
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq]
     have h0 : 0 ≤ c' * 2 ^ j % n := Int.emod_nonneg _ hP.ne'
     have hlt : c' * 2 ^ j % n < n := Int.emod_lt_of_pos _ hP
     refine ⟨by simp only [w]; omega, fun h3 => ?_⟩
@@ -2057,7 +2058,7 @@ theorem clBad_mass (J : ℕ) :
   set S := (Finset.range (J + 2)).image (fun i => winStart J + i)
   have hset : {ω | clBad J (pre ω (clD J)) = true} = Set.pi (S : Set ℕ) (fun _ => {false}) := by
     ext ω
-    simp only [Set.mem_setOf_eq, clBad, List.all_eq_true, List.mem_range, Bool.not_eq_true',
+    simp only [Set.mem_ofPred_eq, clBad, List.all_eq_true, List.mem_range, Bool.not_eq_true',
       Set.mem_pi, S, Finset.coe_image, Finset.coe_range, Set.mem_image, Set.mem_Iio,
       Set.mem_singleton_iff, forall_exists_index, and_imp]
     constructor

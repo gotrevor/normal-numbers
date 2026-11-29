@@ -582,11 +582,11 @@ theorem overhangW_le (i : ℕ) :
   have hinj : ((bandWPairs i) \ (badWPairs i)).card ≤ (winStartsW i).card := by
     refine Finset.card_le_card_of_injOn (fun z => 2 * kIdx (gridAt i) z.1 z.2) ?_ ?_
     · intro z hz
-      simp only [Finset.coe_sdiff, Set.mem_diff] at hz
+      simp only [Finset.coe_sdiff, Set.mem_sdiff] at hz
       have hz1 : z ∈ bandWPairs i := hz.1
       exact (mem_winStartsW i).2 ⟨z.1, (Finset.mem_product.1 hz1).1, z.2, rfl⟩
     · intro z hz z' hz' heq
-      simp only [Finset.coe_sdiff, Set.mem_diff, Finset.mem_coe] at hz hz'
+      simp only [Finset.coe_sdiff, Set.mem_sdiff, Finset.mem_coe] at hz hz'
       simp only at heq
       by_cases hat : z.2 = z'.2
       · -- same atom: `n ↦ kIdx` is injective

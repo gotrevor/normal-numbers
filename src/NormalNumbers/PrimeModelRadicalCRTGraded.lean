@@ -72,10 +72,10 @@ private lemma sieveCondD_iff (A E : Finset ℕ) (d j : ℕ → ℕ) (Q r : ℕ)
     · simpa [locCondD, locMod] using h1
     · have hi0 : i ≠ 0 := fun h => zero_notMem A E hA hE (h ▸ hi')
       rcases Finset.mem_union.1 hi' with hiA | hiE
-      · simp only [locCondD, locMod, if_neg hi0, if_pos hiA]
+      · simp only [locCondD, locMod, ite_eq_right hi0, ite_eq_left hiA]
         exact (dvd_mod_add_succ_iff i n _).2 (h2 i hiA)
       · have hiA : i ∉ A := fun h => (Finset.disjoint_left.1 hAE h) hiE
-        simp only [locCondD, locMod, if_neg hi0, if_neg hiA]
+        simp only [locCondD, locMod, ite_eq_right hi0, ite_eq_right hiA]
         obtain ⟨t, htd, ht⟩ := h3 i hiE
         exact ⟨t, htd, (dvd_mod_add_succ_iff i n _).2 ht⟩
   · intro h
@@ -84,13 +84,13 @@ private lemma sieveCondD_iff (A E : Finset ℕ) (d j : ℕ → ℕ) (Q r : ℕ)
     · intro p hp
       have hp0 : p ≠ 0 := fun hz => Nat.not_prime_zero (hz ▸ hA p hp)
       have hthis := h p (Finset.mem_insert_of_mem (Finset.mem_union_left _ hp))
-      simp only [locCondD, locMod, if_neg hp0, if_pos hp] at hthis
+      simp only [locCondD, locMod, ite_eq_right hp0, ite_eq_left hp] at hthis
       exact (dvd_mod_add_succ_iff p n _).1 hthis
     · intro p hp
       have hp0 : p ≠ 0 := fun hz => Nat.not_prime_zero (hz ▸ hE p hp)
       have hpA : p ∉ A := fun hh => (Finset.disjoint_left.1 hAE hh) hp
       have hthis := h p (Finset.mem_insert_of_mem (Finset.mem_union_right _ hp))
-      simp only [locCondD, locMod, if_neg hp0, if_neg hpA] at hthis
+      simp only [locCondD, locMod, ite_eq_right hp0, ite_eq_right hpA] at hthis
       obtain ⟨t, htd, ht⟩ := hthis
       exact ⟨t, htd, (dvd_mod_add_succ_iff p n _).1 ht⟩
 
@@ -112,7 +112,7 @@ private lemma locMod_pos {A E : Finset ℕ} {Q : ℕ} (hA : ∀ p ∈ A, p.Prime
   rcases Finset.mem_insert.1 hi with rfl | hi'
   · simpa [locMod] using hQ
   · have hi0 : i ≠ 0 := fun h => zero_notMem A E hA hE (h ▸ hi')
-    simp only [locMod, if_neg hi0]
+    simp only [locMod, ite_eq_right hi0]
     omega
 
 private lemma pairwise_coprime_locMod {A E : Finset ℕ} {Q : ℕ} (hA : ∀ p ∈ A, p.Prime)
@@ -125,14 +125,14 @@ private lemma pairwise_coprime_locMod {A E : Finset ℕ} {Q : ℕ} (hA : ∀ p �
   · rcases hy with rfl | hy
     · exact absurd rfl hxy
     · have hy0 : y ≠ 0 := fun h => zero_notMem A E hA hE (h ▸ hy)
-      simp only [locMod, if_neg hy0]
+      simp only [locMod, ite_eq_right hy0]
       exact hQcop y hy
   · have hx0 : x ≠ 0 := fun h => zero_notMem A E hA hE (h ▸ hx)
     rcases hy with rfl | hy
-    · simp only [locMod, if_neg hx0]
+    · simp only [locMod, ite_eq_right hx0]
       exact (hQcop x hx).symm
     · have hy0 : y ≠ 0 := fun h => zero_notMem A E hA hE (h ▸ hy)
-      simp only [locMod, if_neg hx0, if_neg hy0]
+      simp only [locMod, ite_eq_right hx0, ite_eq_right hy0]
       exact (Nat.coprime_primes (prime_of_mem_union hA hE hx)
         (prime_of_mem_union hA hE hy)).2 hxy
 
@@ -157,7 +157,7 @@ private lemma prod_card_locCondD (A E : Finset ℕ) (d j : ℕ → ℕ) (Q r : �
   have h0 : ((range (locMod Q 0)).filter (locCondD A d j r 0)).card = 1 := by
     have hlm : locMod Q 0 = Q := by simp [locMod]
     rw [hlm, Finset.filter_congr (q := fun c => c = r) (fun c _ => by simp [locCondD]),
-      Finset.filter_eq' (range Q) r, if_pos (Finset.mem_range.2 hr), Finset.card_singleton]
+      Finset.filter_eq' (range Q) r, ite_eq_left (Finset.mem_range.2 hr), Finset.card_singleton]
   have hAc : ∀ p ∈ A, ((range (locMod Q p)).filter (locCondD A d j r p)).card = 1 := by
     intro p hp
     have hp0 : p ≠ 0 := fun hz => Nat.not_prime_zero (hz ▸ hA p hp)

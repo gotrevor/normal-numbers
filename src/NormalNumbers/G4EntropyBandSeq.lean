@@ -310,20 +310,20 @@ lemma card_Ico_shift (Q : ℕ → Prop) [DecidablePred Q] (b len : ℕ) :
   classical
   refine Finset.card_nbij (fun p => p - b) ?_ ?_ ?_
   · intro p hp
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_Ico] at hp
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range]
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Ico] at hp
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range]
     refine ⟨by omega, ?_⟩
     have : b + (p - b) = p := by omega
     rw [this]
     exact hp.2
   · intro p hp q hq hpq
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_Ico] at hp hq
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Ico] at hp hq
     simp only at hpq
     omega
   · intro r hr
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hr
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hr
     refine ⟨b + r, ?_, by simp⟩
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_Ico]
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Ico]
     exact ⟨by omega, hr.2⟩
 
 open Classical in

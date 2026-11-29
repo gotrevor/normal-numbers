@@ -197,7 +197,7 @@ theorem gradedBlock_level_le (t : Finset κ) (L : ℕ) (d u : κ → ℕ)
       ≤ ∏ q ∈ s, Real.exp (((m q : ℝ) * ((1:ℝ)/2 ^ q.2)) * Real.log (y q.1)) := by
     calc ((∏ p ∈ E, p : ℕ) : ℝ) ≤ ((∏ q ∈ s, (w q) ^ (m q) : ℕ) : ℝ) := by exact_mod_cast hnat
       _ = ∏ q ∈ s, ((w q : ℝ)) ^ (m q) := by push_cast; rfl
-      _ ≤ _ := Finset.prod_le_prod (fun q _ => by positivity) hstep
+      _ ≤ _ := Finset.prod_le_prod₀ (fun q _ => by positivity) hstep
   refine hprod.trans ?_
   rw [← Real.exp_sum]
   refine Real.exp_le_exp.2 ?_

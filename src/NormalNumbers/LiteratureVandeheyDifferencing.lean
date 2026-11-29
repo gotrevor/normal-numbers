@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.G4WiringCRT
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Vandehey's differencing bound for Korobov sums (cited input)

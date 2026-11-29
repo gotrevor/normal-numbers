@@ -306,11 +306,11 @@ lemma sum_neg_one_pow_range (k : ℕ) :
     rcases Nat.even_or_odd n with he | ho
     · have h1 : Odd (n + 1) := Even.add_one he
       have h2 : ¬ Even (n + 1) := Nat.not_even_iff_odd.mpr h1
-      rw [if_pos he, if_neg h2, h1.neg_one_pow]
+      rw [ite_eq_left he, ite_eq_right h2, h1.neg_one_pow]
       ring
     · have h1 : Even (n + 1) := Odd.add_one ho
       have h2 : ¬ Even n := Nat.not_even_iff_odd.mpr ho
-      rw [if_neg h2, if_pos h1, h1.neg_one_pow]
+      rw [ite_eq_right h2, ite_eq_left h1, h1.neg_one_pow]
       ring
 
 /-- **`∑_{d | n} λ(d) = 1_{squares}(n)`** — the divisor sum of Liouville's function. -/
@@ -394,7 +394,7 @@ lemma summable_sqIndA : Summable fun d : ℕ => ‖sqIndA d‖ / (d : ℝ) := by
     · simp
     · have h1 : (m ^ 2 : ℕ) ≠ 0 := pow_ne_zero _ hm
       have h2 : IsSquare (m ^ 2 : ℕ) := ⟨m, by ring⟩
-      rw [sqIndA_apply, if_neg h1, if_pos h2]
+      rw [sqIndA_apply, ite_eq_right h1, ite_eq_left h2]
       push_cast
       simp
   rw [Function.comp_def, heq]
@@ -520,7 +520,7 @@ theorem liouville_mul_sqfreeInd : (↑liouville : ArithmeticFunction ℂ) * sqfr
   · have hone : (1 : ArithmeticFunction ℂ) (p ^ i) = 0 := by
       rw [ArithmeticFunction.one_apply]
       have hne : p ^ i ≠ 1 := (Nat.one_lt_pow (by omega) hp.one_lt).ne'
-      exact if_neg hne
+      exact ite_eq_right hne
     rw [hone]
     -- only `i - j ≤ 1`, i.e. `j = i` or `j = i - 1`, contributes
     rw [Finset.sum_eq_add_of_mem (a := i - 1) (b := i)
@@ -546,7 +546,7 @@ lemma two_pow_omega_le_self {m : ℕ} (hm : m ≠ 0) : 2 ^ omegaNat m ≤ m := b
   calc 2 ^ omegaNat m = ∏ _p ∈ m.primeFactors, 2 := by
         rw [Finset.prod_const, omegaNat]
     _ ≤ ∏ p ∈ m.primeFactors, p :=
-        Finset.prod_le_prod' fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le
+        Finset.prod_le_prod fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le
     _ ≤ m := Nat.le_of_dvd (Nat.pos_of_ne_zero hm) (Nat.prod_primeFactors_dvd m)
 
 /-- `2^{ω(m)} ≤ d(m)`: each prime contributes a factor `k_p + 1 ≥ 2` to the divisor count. -/
@@ -556,7 +556,7 @@ lemma two_pow_omega_le_card_divisors {m : ℕ} (hm : m ≠ 0) :
   calc 2 ^ omegaNat m = ∏ _p ∈ m.primeFactors, 2 := by
         rw [Finset.prod_const, omegaNat]
     _ ≤ ∏ p ∈ m.primeFactors, (m.factorization p + 1) := by
-        refine Finset.prod_le_prod' fun p hp => ?_
+        refine Finset.prod_le_prod fun p hp => ?_
         have := Nat.Prime.factorization_pos_of_dvd (Nat.prime_of_mem_primeFactors hp) hm
           (Nat.dvd_of_mem_primeFactors hp)
         omega
@@ -690,7 +690,7 @@ lemma omegaSignA_prime_pow {p : ℕ} (hp : p.Prime) {j : ℕ} (hj : 1 ≤ j) :
   have hom : omegaNat (p ^ j) = 1 := by
     rw [omegaNat, Nat.primeFactors_pow _ (by omega), Nat.Prime.primeFactors hp,
       Finset.card_singleton]
-  rw [omegaSignA_apply, if_neg h0, hom, pow_one]
+  rw [omegaSignA_apply, ite_eq_right h0, hom, pow_one]
 
 /-- The kernel's prime-power values. -/
 lemma kA_prime_pow {p : ℕ} (hp : p.Prime) (i : ℕ) :
@@ -711,13 +711,13 @@ lemma kA_prime_pow {p : ℕ} (hp : p.Prime) (i : ℕ) :
   rcases Nat.eq_zero_or_pos i with rfl | hi
   · simp [omegaSignA_apply, sqfreeIndA_apply, omegaNat]
   rcases eq_or_ne i 1 with rfl | hi1
-  · rw [if_neg (by omega), if_pos rfl]
+  · rw [ite_eq_right (by omega), ite_eq_left rfl]
     rw [Finset.sum_range_succ, Finset.sum_range_one]
     simp only [hS, pow_zero, omegaSignA_prime_pow hp le_rfl]
     norm_num
     rw [omegaSignA_apply]
     norm_num [omegaNat]
-  · rw [if_neg (by omega), if_neg hi1]
+  · rw [ite_eq_right (by omega), ite_eq_right hi1]
     have hi2 : 2 ≤ i := by omega
     rw [Finset.sum_eq_add_of_mem (a := i - 1) (b := i)
       (by simp only [Finset.mem_range]; omega) (by simp only [Finset.mem_range]; omega)
@@ -747,7 +747,7 @@ lemma norm_kA_le {n : ℕ} (hn : n ≠ 0) : ‖kA n‖ ≤ 2 ^ omegaNat n := by
       = ∏ p ∈ n.primeFactors, ‖kA (p ^ n.factorization p)‖ := by
         rw [norm_prod]
     _ ≤ ∏ _p ∈ n.primeFactors, (2 : ℝ) :=
-        Finset.prod_le_prod (fun p _ => norm_nonneg _)
+        Finset.prod_le_prod₀ (fun p _ => norm_nonneg _)
           (fun p hp => norm_kA_prime_pow_le (Nat.prime_of_mem_primeFactors hp) _)
     _ = 2 ^ omegaNat n := by rw [Finset.prod_const, omegaNat]
 
@@ -959,7 +959,7 @@ theorem delangeMean_half_of_moebius (hM : MoebiusMeanZero) : DelangeMean (1 / 2 
     rw [hIoc, Finset.sum_Ico_eq_sum_range]
     simp only [Nat.add_sub_cancel]
     refine Finset.sum_congr rfl fun n _ => ?_
-    rw [show 1 + n = n + 1 by omega, omegaSignA_apply, if_neg (by omega : n + 1 ≠ 0),
+    rw [show 1 + n = n + 1 by omega, omegaSignA_apply, ite_eq_right (by omega : n + 1 ≠ 0),
       ← phase_half, ← phase_omegaNat_pow]
   rw [fullMean, hidx, norm_div, Complex.norm_natCast]
 

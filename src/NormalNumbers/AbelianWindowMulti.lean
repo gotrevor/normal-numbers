@@ -94,11 +94,11 @@ theorem multiG_mem_eq (q : ℕ) (gs : List (ℕ × ℕ)) (hgs : GadSep gs) (hnd 
       obtain ⟨p, a⟩ := g0
       rw [multiG_cons]
       by_cases hq : r ∈ quadSet p a
-      · rw [if_pos hq]
+      · rw [ite_eq_left hq]
         rcases List.mem_cons.mp hpa with rfl | hpa'
         · rfl
         · exact absurd hq (gadDisj_head hgs hnd pa hpa' r hr)
-      · rw [if_neg hq]
+      · rw [ite_eq_right hq]
         have hpa' : pa ∈ gs := by
           rcases List.mem_cons.mp hpa with rfl | h
           · exact absurd hr hq
@@ -212,10 +212,10 @@ theorem prod_base_eq (q : ℕ) (I : Finset ℕ) (hI : I ⊆ range q) :
   classical
   rw [← Finset.prod_sdiff hI]
   have h1 : ∏ i ∈ I, (if i ∈ I then (1 + X : ℝ[X]) else 2) = (1 + X) ^ I.card := by
-    rw [Finset.prod_congr rfl (fun i hi => if_pos hi), Finset.prod_const]
+    rw [Finset.prod_congr rfl (fun i hi => ite_eq_left hi), Finset.prod_const]
   have h2 : ∏ i ∈ (range q) \ I, (if i ∈ I then (1 + X : ℝ[X]) else 2)
       = 2 ^ ((range q) \ I).card := by
-    rw [Finset.prod_congr rfl (fun i hi => if_neg (Finset.mem_sdiff.mp hi).2), Finset.prod_const]
+    rw [Finset.prod_congr rfl (fun i hi => ite_eq_right (Finset.mem_sdiff.mp hi).2), Finset.prod_const]
   have hcard : ((range q) \ I).card = q - I.card := by
     rw [Finset.card_sdiff, Finset.card_range, Finset.inter_eq_left.mpr hI]
   have hle : I.card ≤ q := by simpa using Finset.card_le_card hI
@@ -413,7 +413,7 @@ theorem blockGf_defect_coeff (q : ℕ) (gs : List (ℕ × ℕ)) (p a : ℕ) (hme
   have hp1 : p + 1 ∈ I := by rw [hIdef, Finset.mem_Ico]; omega
   have hpa : p + a ∈ I := by rw [hIdef, Finset.mem_Ico]; omega
   have hpa1 : p + a + 1 ∉ I := by rw [hIdef, Finset.mem_Ico]; omega
-  rw [if_neg hp, if_pos hp1, if_pos hpa, if_neg hpa1, hcard]
+  rw [ite_eq_right hp, ite_eq_left hp1, ite_eq_left hpa, ite_eq_right hpa1, hcard]
   have hcorr : ((X : ℝ[X]) ^ (1 : ℕ) - X ^ (0 : ℕ)) * (X ^ (0 : ℕ) - X ^ (1 : ℕ))
       = -(X - 1) ^ 2 := by ring
   rw [hcorr, Polynomial.mul_coeff_zero]
@@ -543,8 +543,8 @@ theorem quadSet_const_coeff (p a : ℕ) (ha : 2 ≤ a) :
     ∏ i ∈ quadSet p a,
         (if i ∈ Finset.Ico (p + 1) (p + a + 1) then (1 : ℝ) else 2) = 4 := by
   rw [prod_quadSet p a ha]
-  rw [if_neg (by rw [Finset.mem_Ico]; omega), if_pos (by rw [Finset.mem_Ico]; omega),
-    if_pos (by rw [Finset.mem_Ico]; omega), if_neg (by rw [Finset.mem_Ico]; omega)]
+  rw [ite_eq_right (by rw [Finset.mem_Ico]; omega), ite_eq_left (by rw [Finset.mem_Ico]; omega),
+    ite_eq_left (by rw [Finset.mem_Ico]; omega), ite_eq_right (by rw [Finset.mem_Ico]; omega)]
   norm_num
 
 /-- The plain constant term, in closed form. -/
@@ -599,8 +599,8 @@ theorem blockGf_coeff_dichotomy (q : ℕ) (gs : List (ℕ × ℕ)) (lo hi : ℕ)
         * (X ^ (if p ∈ I then 1 else 0) - X ^ (if (p + 1 : ℕ) ∈ I then 1 else 0))
         = -(X - 1) ^ 2 := by
       rw [hIdef]
-      rw [if_pos (by rw [Finset.mem_Ico]; omega), if_neg (by rw [Finset.mem_Ico]; omega),
-        if_neg (by rw [Finset.mem_Ico]; omega), if_pos (by rw [Finset.mem_Ico]; omega)]
+      rw [ite_eq_left (by rw [Finset.mem_Ico]; omega), ite_eq_right (by rw [Finset.mem_Ico]; omega),
+        ite_eq_right (by rw [Finset.mem_Ico]; omega), ite_eq_left (by rw [Finset.mem_Ico]; omega)]
       ring
     have hsq : ((-(X - 1) ^ 2 : ℝ[X])).coeff 0 = -1 := by
       rw [show ((X - 1 : ℝ[X])) ^ 2 = X ^ 2 - 2 * X + 1 by ring]
@@ -658,7 +658,7 @@ theorem winGf_coeff_le (q : ℕ) (hq0 : 0 < q) (gs : List (ℕ × ℕ))
     rw [Finset.prod_div_distrib, Finset.prod_const, Finset.card_range,
       Finset.prod_pow_eq_pow_sum, segLen_sum q L r S hS, hcast]
   rw [hcoeff, ← hv]
-  refine Finset.prod_le_prod (fun b _ => ?_) (fun b _ => ?_)
+  refine Finset.prod_le_prod₀ (fun b _ => ?_) (fun b _ => ?_)
   · rcases segGf_coeff_dichotomy q hq0 gs hok hgs hnd L r b with h | h <;> rw [h] <;> positivity
   · rcases segGf_coeff_dichotomy q hq0 gs hok hgs hnd L r b with h | h
     · rw [h]
@@ -754,7 +754,7 @@ theorem multi_not_isAbelianAt' (q : ℕ) (gs : List (ℕ × ℕ)) (hq0 : 0 < q) 
   have hV : (0 : ℝ) < ∏ b ∈ Finset.Ico 1 S, vf b :=
     Finset.prod_pos (fun b _ => hvpos b)
   have hPV : ∏ b ∈ Finset.Ico 1 S, cf b ≤ ∏ b ∈ Finset.Ico 1 S, vf b :=
-    Finset.prod_le_prod (fun b _ => hnn b) (fun b _ => hcle b)
+    Finset.prod_le_prod₀ (fun b _ => hnn b) (fun b _ => hcle b)
   have hPnn : (0 : ℝ) ≤ ∏ b ∈ Finset.Ico 1 S, cf b :=
     Finset.prod_nonneg (fun b _ => hnn b)
   have hprodv : ∏ b ∈ range S, vf b = ((2 ^ q : ℕ) : ℝ) ^ S / 2 ^ a := by

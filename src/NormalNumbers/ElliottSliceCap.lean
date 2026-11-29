@@ -53,7 +53,7 @@ theorem exists_far_band_bound_le {r : ℝ} (hr : 0 < r) (B : ℝ) :
     refine (Metric.isBounded_closedBall (x := (0 : ℂ)) (r := |B| + 2)).subset ?_
     intro s hs
     obtain ⟨h1, h2, h3, -⟩ := hs
-    simp only [Set.mem_setOf_eq] at h1 h2 h3
+    simp only [Set.mem_ofPred_eq] at h1 h2 h3
     have hB : B ≤ |B| := le_abs_self B
     have hre : |s.re| ≤ |B| := by rw [abs_le]; constructor <;> [linarith; linarith]
     have hnorm : ‖s‖ ≤ |s.re| + |s.im| := Complex.norm_le_abs_re_add_abs_im s
@@ -63,7 +63,7 @@ theorem exists_far_band_bound_le {r : ℝ} (hr : 0 < r) (B : ℝ) :
   have hne1 : ∀ s ∈ S, s ≠ 1 := by
     intro s hs h
     obtain ⟨-, -, -, h4⟩ := hs
-    simp only [Set.mem_setOf_eq, h, sub_self, norm_zero] at h4
+    simp only [Set.mem_ofPred_eq, h, sub_self, norm_zero] at h4
     linarith
   have hcont : ContinuousOn (logDeriv riemannZeta) S := by
     intro s hs
@@ -115,7 +115,7 @@ theorem norm_term_vonMangoldt (s : ℂ) (n : ℕ) :
   rw [LSeries.norm_term_eq]
   rcases eq_or_ne n 0 with rfl | hn
   · simp
-  · rw [if_neg hn, Complex.norm_real, Real.norm_eq_abs,
+  · rw [ite_eq_right hn, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg, Real.rpow_neg (by positivity),
       div_eq_mul_inv]
 
@@ -165,7 +165,7 @@ theorem norm_slice_add_logDeriv_le {X Y : ℕ} (hX : 1048576 ≤ X) (hY : sliceC
     congr 1
     rw [tsum_eq_sum (s := primesUpTo Y) (fun b hb => by simp [hb])]
     rw [slice_eq_sum_term v X Y w]
-    exact Finset.sum_congr rfl (fun p hp => by rw [if_pos hp, hs])
+    exact Finset.sum_congr rfl (fun p hp => by rw [ite_eq_left hp, hs])
   -- the analytic identification
   have hzeta : LSeries (fun m => ((vonMangoldt m : ℝ) : ℂ)) s = - logDeriv riemannZeta s := by
     rw [ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div hσ1, logDeriv_apply]
@@ -185,7 +185,7 @@ theorem norm_slice_add_logDeriv_le {X Y : ℕ} (hX : 1048576 ≤ X) (hY : sliceC
     rw [tailFun]
     by_cases hn : n ∈ primesUpTo Y
     · simp [hn]
-    · rw [if_neg hn, if_pos hn, norm_term_vonMangoldt]
+    · rw [ite_eq_right hn, ite_eq_left hn, norm_term_vonMangoldt]
   rw [hstep]
   exact sum_complement_le hX hY hσge _ (fun n hn => (Finset.mem_filter.mp hn).2)
 

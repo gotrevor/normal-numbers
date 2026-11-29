@@ -55,7 +55,7 @@ theorem audit_conjC3_of_weylLambertTwist
     intro P Q j h hQ hj0 hjQ
     have hb2 : 2 ≤ b := by omega
     refine (H b hb P Q j h hQ hj0 hjQ).congr fun N => ?_
-    congr 1
+    refine congrArg (· / _) ?_
     refine Finset.sum_congr rfl fun n _ => ?_
     rw [ee, ee, largeLambert_eq_tsum hb2 P]
   intro b hb w hw

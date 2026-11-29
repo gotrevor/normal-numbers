@@ -36,11 +36,11 @@ theorem model_defect (s : Finset ι) (V Ub Db : ι → ℝ)
   have hVprod : 0 < ∏ i ∈ s, V i := Finset.prod_pos hV
   -- (1) `∏ V ≤ ∏ Ub`
   have h1 : (∏ i ∈ s, V i) ≤ ∏ i ∈ s, Ub i :=
-    Finset.prod_le_prod (fun i hi => (hV i hi).le) hlow
+    Finset.prod_le_prod₀ (fun i hi => (hV i hi).le) hlow
   -- (2) `∏_{j ∈ s} (1 + D̄ j) ≤ exp (∑ D̄)`
   have hexp : (∏ i ∈ s, (1 + Db i)) ≤ Real.exp (∑ i ∈ s, Db i) := by
     rw [Real.exp_sum]
-    refine Finset.prod_le_prod (fun i hi => by linarith [hDb i hi]) (fun i _ => ?_)
+    refine Finset.prod_le_prod₀ (fun i hi => by linarith [hDb i hi]) (fun i _ => ?_)
     rw [add_comm]
     exact Real.add_one_le_exp _
   have hexpnn : 0 ≤ Real.exp (∑ i ∈ s, Db i) := (Real.exp_pos _).le
@@ -50,7 +50,7 @@ theorem model_defect (s : Finset ι) (V Ub Db : ι → ℝ)
     intro i hi
     have hsub : ∀ j ∈ s.erase i, j ∈ s := fun j hj => Finset.mem_of_mem_erase hj
     have hstep : (∏ j ∈ s.erase i, Ub j) ≤ ∏ j ∈ s.erase i, (V j * (1 + Db j)) :=
-      Finset.prod_le_prod (fun j hj => hUbnn j (hsub j hj)) (fun j hj => hhigh j (hsub j hj))
+      Finset.prod_le_prod₀ (fun j hj => hUbnn j (hsub j hj)) (fun j hj => hhigh j (hsub j hj))
     have hsplit : (∏ j ∈ s.erase i, (V j * (1 + Db j)))
         = (∏ j ∈ s.erase i, V j) * ∏ j ∈ s.erase i, (1 + Db j) := Finset.prod_mul_distrib
     have hVi : V i * ∏ j ∈ s.erase i, V j = ∏ j ∈ s, V j := Finset.mul_prod_erase s V hi
@@ -272,7 +272,7 @@ theorem block_defect_le {d u l : ℕ} (hd : 1 ≤ d) (g : α → ℝ) (B : Finse
     have hprod : (∏ p ∈ B, Real.exp (-(2 * g p))) = Real.exp (-(2 * lam)) := by
       rw [← Real.exp_sum, hlam, Finset.mul_sum, Finset.sum_neg_distrib]
     rw [← hprod]
-    exact Finset.prod_le_prod (fun p _ => (Real.exp_pos _).le)
+    exact Finset.prod_le_prod₀ (fun p _ => (Real.exp_pos _).le)
       (fun p hp => exp_neg_two_mul_le_one_sub (hg0 p) (hg1 p hp))
   -- (2) the factorial bound, then `λ ≤ n/8`
   have hfac := factorial_mul_esymmOn_le g hg0 B n
@@ -466,7 +466,7 @@ theorem esymmAlt_bonferroni (g : α → ℝ) (hg0 : ∀ p, 0 ≤ g p) (hg1 : ∀
         Finset.prod_nonneg fun p _ => by linarith [hg1 p]
       have hprodle : ∏ p ∈ B, (1 - g p) ≤ 1 := by
         calc ∏ p ∈ B, (1 - g p) ≤ ∏ _p ∈ B, (1:ℝ) :=
-              Finset.prod_le_prod (fun p _ => by linarith [hg1 p]) (fun p _ => by
+              Finset.prod_le_prod₀ (fun p _ => by linarith [hg1 p]) (fun p _ => by
                 linarith [hg0 p])
           _ = 1 := by simp
       have hga0 : 0 ≤ g a := hg0 a

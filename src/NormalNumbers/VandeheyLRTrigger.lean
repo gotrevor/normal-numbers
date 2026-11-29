@@ -45,8 +45,8 @@ lemma numAlt_map_of_injective {α β : Type*} [DecidableEq α] [DecidableEq β] 
       rw [List.map_cons, List.map_cons, numAlt, numAlt, ih]
       congr 1
       by_cases h : x = y
-      · rw [if_pos h, if_pos (by rw [h])]
-      · rw [if_neg h, if_neg (fun hc => h (hg hc))]
+      · rw [ite_eq_left h, ite_eq_left (by rw [h])]
+      · rw [ite_eq_right h, ite_eq_right (fun hc => h (hg hc))]
 
 variable {D : ℕ}
 

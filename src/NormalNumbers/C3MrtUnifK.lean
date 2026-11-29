@@ -371,12 +371,12 @@ theorem windowPhi_antitone {cK CstK : ℕ → ℝ} {κ : ℝ} {K M A : ℕ} (hA 
     windowPhi cK CstK κ K M A b ≤ windowPhi cK CstK κ K M A a := by
   unfold windowPhi
   by_cases ha : a < A
-  · rw [if_pos ha]
+  · rw [ite_eq_left ha]
     split
     · exact le_refl 1
     · exact min_le_left _ _
   · have hbA : ¬ b < A := by omega
-    rw [if_neg ha, if_neg hbA]
+    rw [ite_eq_right ha, ite_eq_right hbA]
     refine min_le_min (le_refl 1) ?_
     have haA : A ≤ a := Nat.not_lt.1 ha
     have ha2 : (2 : ℝ) ≤ (a : ℝ) := by exact_mod_cast le_trans hA haA
@@ -820,7 +820,7 @@ theorem windowPhi_diag_tendsto {cK CstK : ℕ → ℝ} {κ : ℝ} {M₀ : ℕ}
     fun N => windowPhi_nonneg (hA2 N) (hC (KN N)) (aN N)) ?_ hrate
   filter_upwards [hA] with N hN
   unfold windowPhi
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   exact min_le_right _ _
 
 /-- **Step 2: the scalar rate is an exponent going to `-∞`.**  `Cst·x^{-e} = exp(log Cst − e log x)`,
@@ -1573,7 +1573,7 @@ theorem norm_depthAvg_dvd_le {b : ℕ} (hb : 0 < b) (P Q j : ℕ) (h' : ℤ) {v 
   have hstep1 : depthAvg b P Q j ((b : ℤ) ^ v * h') D N
       = (∑ n ∈ range N, T n * F (n + v)) / N := by
     rw [depthAvg]
-    congr 1
+    refine congrArg (· / _) ?_
     refine Finset.sum_congr rfl fun n _ => ?_
     rw [hT, hF]
     simp only
@@ -1601,7 +1601,7 @@ theorem norm_depthAvg_dvd_le {b : ℕ} (hb : 0 < b) (P Q j : ℕ) (h' : ℤ) {v 
       have e1' : (∑ m ∈ range (N + v), g m)
           = (∑ i ∈ range v, g i) + ∑ i ∈ range N, g (i + v) := by
         rw [e1]
-        congr 1
+        refine congrArg (_ + ·) ?_
         exact Finset.sum_congr rfl fun i _ => hshift i
       rw [e1'] at e2
       linear_combination e2

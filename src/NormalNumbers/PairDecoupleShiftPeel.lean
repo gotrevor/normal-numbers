@@ -75,7 +75,7 @@ theorem shiftCorrSmall_iff_shiftTwoPointWeighted (b : ℕ) (hb : 2 ≤ b) (p q :
             * shiftPeelWeight b p q (primorialLe P) c j j' K t i‖ := by
     intro P c j j' R
     rw [shiftCorr_largeProg]
-    congr 1
+    refine congrArg (‖·‖) ?_
     exact Finset.sum_congr rfl fun i _ => phase_shiftPairDiff_factor b hb t P p q c j j' K i
   constructor
   · intro h P c j j' hjj

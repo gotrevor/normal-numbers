@@ -71,8 +71,8 @@ theorem isMultiplicativeOnPositiveInt_zOmInt (z : ℂ) :
 theorem norm_zOmInt_le_one {z : ℂ} (hz : ‖z‖ = 1) (n : ℤ) : ‖zOmInt z n‖ ≤ 1 := by
   rw [zOmInt, Erdos67b.positiveIntExtension]
   by_cases h : 0 < n
-  · rw [if_pos h, norm_pow, hz, one_pow]
-  · rw [if_neg h, norm_zero]; norm_num
+  · rw [ite_eq_left h, norm_pow, hz, one_pow]
+  · rw [ite_eq_right h, norm_zero]; norm_num
 
 /-! ### The determinant of the two linear forms -/
 

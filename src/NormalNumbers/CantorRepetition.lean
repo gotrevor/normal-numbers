@@ -13,6 +13,7 @@ import NormalNumbers.PadicTwoLogsAssembly
 import Architect
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.Analysis.SpecificLimits.Normed
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Is the profile cut forced?  Repetitions instead of zero runs
@@ -146,7 +147,7 @@ theorem isFree_src_of_not_free {i : ℕ} (h : isFree i = false) : isFree (src i)
   simp [isFree, hf]
 
 theorem measurable_reindex : Measurable fun (ω : ℕ → Bool) (i : ℕ) => ω (src i) :=
-  measurable_pi_lambda _ fun i => measurable_pi_apply (src i)
+  Measurable.of_eval fun i => measurable_pi_apply (src i)
 
 theorem measurable_repReal : Measurable repReal :=
   (measurable_pt _).comp measurable_reindex
@@ -722,7 +723,7 @@ theorem copyTerm_le (A : ℕ) (hA : 1 ≤ A) (η : ℝ) :
   have := Bf_lip (fun _ => true) A (η * 3 ^ A / (3 ^ A - 1)) η
   have hne : (3 : ℝ) ^ A - 1 ≠ 0 := by linarith
   have e : η * 3 ^ A / (3 ^ A - 1) - η = η / (3 ^ A - 1) := by
-    rw [div_sub' hne, div_left_inj' hne]; ring
+    rw [div_sub' hne, div_left_inj₀ hne]; ring
   rw [e, abs_div, abs_of_pos (by linarith : (0 : ℝ) < 3 ^ A - 1), ← mul_div_assoc] at this
   linarith [(abs_le.1 this).2]
 
@@ -835,13 +836,13 @@ theorem repReal_eq_sum (S : Finset ℕ) (ω : ℕ → Bool) :
   refine tsum_congr fun i => ?_
   simp only [ptDigit, Bool.true_and]
   by_cases hS : src i ∈ S
-  · rw [if_pos hS, add_zero, Finset.sum_eq_single (src i)]
+  · rw [ite_eq_left hS, add_zero, Finset.sum_eq_single (src i)]
     · simp only [if_true]; split_ifs <;> simp
-    · intro j _ hj; rw [if_neg (Ne.symm hj), zero_mul]
+    · intro j _ hj; rw [ite_eq_right (Ne.symm hj), zero_mul]
     · intro h; exact absurd hS h
-  · rw [if_neg hS, Finset.sum_eq_zero, zero_add]
+  · rw [ite_eq_right hS, Finset.sum_eq_zero, zero_add]
     · split_ifs <;> simp
-    · intro j hj; rw [if_neg (fun (h : src i = j) => hS (h ▸ hj)), zero_mul]
+    · intro j hj; rw [ite_eq_right (fun (h : src i = j) => hS (h ▸ hj)), zero_mul]
 
 /-- **Block-coin Riesz bound for the true law.**  Proved: `‖𝔼 e(ξ·repReal)‖ ≤
 ∏_{j∈S} |cos(π ξ srcWeight j)|` for any finite set of coins. -/
@@ -928,11 +929,11 @@ theorem srcWeight_block {k j : ℕ} (hk : Even k) (h1 : runStart k ≤ j) (h2 : 
       exact Nat.eq_of_mul_eq_mul_right hpos this
   unfold srcWeight
   rw [tsum_eq_sum (s := T) fun i hi => by
-    rw [if_neg]; intro h; exact hi (Finset.mem_image.2 (by
+    rw [ite_eq_right]; intro h; exact hi (Finset.mem_image.2 (by
       obtain ⟨c, hc, e⟩ := (src_eq_iff_block hk h1 h2).1 h; exact ⟨c, hc, e.symm⟩))]
   rw [Finset.sum_image hinj]
   refine Finset.sum_congr rfl fun c hc => ?_
-  rw [if_pos ((src_eq_iff_block hk h1 h2).2 ⟨c, hc, rfl⟩)]
+  rw [ite_eq_left ((src_eq_iff_block hk h1 h2).2 ⟨c, hc, rfl⟩)]
 
 /-- **Block-coin product is a cyclic Riesz product.**  Proved: over the block of run `k`
 (`a = a_k`), `∏_j |cos(π ξ srcWeight j)| = ∏_{i<a} |cos(2π η 3ⁱ/(3^a − 1))|` with the real
@@ -1030,9 +1031,9 @@ theorem cycProd_mul_three (A : ℕ) (η : ℤ) : cycProd A (3 * η) = cycProd A 
   set f : ℕ → ℝ := fun j => |Real.cos (2 * Real.pi * ((η : ℝ) * 3 ^ j) / (3 ^ (A' + 1) - 1))|
   change ∏ i ∈ Finset.range (A' + 1), f ((i + 1) % (A' + 1)) = ∏ i ∈ Finset.range (A' + 1), f i
   rw [Finset.prod_range_succ, Finset.prod_range_succ', Nat.mod_self]
-  congr 1
-  exact Finset.prod_congr rfl fun i hi => by
-    rw [Nat.mod_eq_of_lt (by simp at hi; omega)]
+  -- v4.36 port: `congrArg` instead of `congr 1` (which whnf-unfolds `Real` multiplication).
+  refine congrArg (· * f 0) (Finset.prod_congr rfl fun i hi => ?_)
+  rw [Nat.mod_eq_of_lt (by simp at hi; omega)]
 
 theorem cycProd_mul_three_pow (A k : ℕ) (η : ℤ) : cycProd A (3 ^ k * η) = cycProd A η := by
   induction k with
@@ -1209,7 +1210,7 @@ theorem cycProd_nonneg (A : ℕ) (η : ℤ) : 0 ≤ cycProd A η :=
   Finset.prod_nonneg fun _ _ => abs_nonneg _
 
 theorem cycProd_le_one (A : ℕ) (η : ℤ) : cycProd A η ≤ 1 :=
-  Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+  Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
 
 /-- **Copy-zone decay from the two leaves.**  Proved: `pair_sum_le` with
 `G d m = cycProd(tᵐ(b^d − 1))` (`cycProd_pair`, `cycProd_neg`); good shifts by
@@ -1247,12 +1248,12 @@ theorem copyZoneDecay_of {s t : ℕ} (hT : TOrbitCyclicDecay t) (hS : BadGcdSpar
     by_cases hg : ((Int.gcd ((b : ℤ) ^ d - 1) (3 ^ A - 1) : ℝ) ^ 2 ≤ 3 ^ A - 1)
     · have h1 := hC A N hA hAN hNA ((b : ℤ) ^ d - 1) hg
       have : d ∉ bad := by simp [bad, hg]
-      rw [if_neg this, add_zero]
+      rw [ite_eq_right this, add_zero]
       refine le_trans (le_of_eq ?_) (h1.trans (mul_le_mul_of_nonneg_right (le_abs_self C)
         (by positivity)))
       exact Finset.sum_congr rfl fun m _ => by simp only [G]; ring_nf
     · have : d ∈ bad := Finset.mem_filter.2 ⟨hd, hg⟩
-      rw [if_pos this]
+      rw [ite_eq_left this]
       have : ∑ m ∈ Finset.range N, G d m ≤ N := by
         refine (Finset.sum_le_sum fun m _ => cycProd_le_one A _).trans ?_
         simp
@@ -1358,12 +1359,12 @@ theorem copyZoneDecayH_of {s t : ℕ} (hT : TOrbitCyclicDecay t) (hS : BadGcdSpa
           have : (1 : ℤ) < 3 ^ A := one_lt_pow₀ (by norm_num) (by omega)
           omega) _) 2).trans hg)
       have : d ∉ bad := fun hm => (Finset.mem_filter.1 hm).2 hg
-      rw [if_neg this, add_zero]
+      rw [ite_eq_right this, add_zero]
       refine le_trans (le_of_eq ?_) (h1.trans (mul_le_mul_of_nonneg_right (le_abs_self C)
         (by positivity)))
       exact Finset.sum_congr rfl fun m _ => by simp only [G]; ring_nf
     · have : d ∈ bad := Finset.mem_filter.2 ⟨hd, hg⟩
-      rw [if_pos this]
+      rw [ite_eq_left this]
       have : ∑ m ∈ Finset.range N, G d m ≤ N := by
         refine (Finset.sum_le_sum fun m _ => cycProd_le_one A _).trans ?_
         simp
@@ -1463,7 +1464,7 @@ theorem norm_charFun_repReal_le_repBound (M : ℕ) (o : Option ℕ) (ξ : ℝ) :
     · have h1 := norm_charFun_repReal_le (Finset.Ico (runStart k) (2 * runStart k)) ξ
       rw [prod_block_eq_cyc hk] at h1
       exact h1
-    · exact (charFun_repReal 0 ξ).trans (Finset.prod_le_one (fun _ _ => abs_nonneg _)
+    · exact (charFun_repReal 0 ξ).trans (Finset.prod_le_one₀ (fun _ _ => abs_nonneg _)
         fun _ _ => Real.abs_cos_le_one _)
 
 theorem cycProdR_add_int (A : ℕ) (η : ℝ) (j : ℤ) :
@@ -1524,7 +1525,7 @@ theorem repBound_pair_le (M k s t m d : ℕ) (hk : Even k) (h : ℤ) (hsm : runS
   have hrot : cycProd a η₀ = cycProd a (h * ((t : ℤ) ^ m * (((3 ^ s * t : ℕ) : ℤ) ^ d - 1))) :=
     cycProd_mul_three_pow _ _ _
   rw [hξ, ← hrot]
-  simp only [repBound, if_pos hk]
+  simp only [repBound, ite_eq_left hk]
   have h2 := cycProdR_lip a
     ((3 : ℝ) ^ a * η₀ * (1 - (3 : ℝ) ^ (-(((k + 1) * a : ℕ) : ℤ))) / 3 ^ a) η₀
   rw [cycProdR_intCast] at h2
@@ -1840,7 +1841,7 @@ theorem card_changes_lt {P y K' : ℕ} {δ : ℝ} (hK : Real.cos (Real.pi / 9) ^
   have hprod : cycProd P (y : ℤ) ≤ c ^ C.card := by
     unfold cycProd
     calc _ ≤ ∏ i ∈ Finset.range P, (if i ∈ C then c else 1) := by
-          refine Finset.prod_le_prod (fun _ _ => abs_nonneg _) fun i hi => ?_
+          refine Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun i hi => ?_
           split_ifs with hC
           · have hne := (Finset.mem_filter.1 hC).2
             have e : 2 * Real.pi * (((y : ℤ) : ℝ) * 3 ^ i) / (3 ^ P - 1) =
@@ -2131,7 +2132,7 @@ theorem repBound_some_le_cyc (M k : ℕ) (hk : Even k) (ξ : ℝ) (η₀ : ℤ) 
     repBound M (some k) ξ ≤ cycProd (runStart k) η₀ + Real.pi *
       (|ξ - 3 ^ runStart k * η₀| / 3 ^ runStart k + |ξ| / 3 ^ ((k + 2) * runStart k)) := by
   set a := runStart k
-  simp only [repBound, if_pos hk]
+  simp only [repBound, ite_eq_left hk]
   have h2 := cycProdR_lip a (ξ * (1 - (3 : ℝ) ^ (-(((k + 1) * a : ℕ) : ℤ))) / 3 ^ a) η₀
   rw [cycProdR_intCast] at h2
   have h3 : (0 : ℝ) < 3 ^ a := by positivity
@@ -2520,7 +2521,7 @@ theorem repBound_le_one (M : ℕ) (o : Option ℕ) (ξ : ℝ) : repBound M o ξ 
   cases o <;> simp only [repBound]
   · exact Bf_le_one _ _ _
   · split_ifs
-    · exact Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    · exact Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
     · exact le_rfl
 
 /-! ### Concrete per-pair bounds (`ξ = 3ᵉh'(b^{m+d} − bᵐ)`) -/
@@ -3321,9 +3322,9 @@ theorem exists_option_le_pairMaj_bad {s t e h' m d ρ k₀ M W K : ℕ} (ht : 2 
   · obtain ⟨g1, g2, g3, g4, g5, g6, g7, g8⟩ := hg
     obtain ⟨o, ho⟩ := exists_option_le_pairMaj (K := K) (by omega) hh hd hs hMu hMT
       (pair_classes ht hh hd hρ1 hb g1 hρ g2 g3 g4 g5 g6 g7 g8)
-    exact ⟨o, by rw [if_pos ⟨g1, g2, g3, g4, g5, g6, g7, g8⟩]; linarith⟩
+    exact ⟨o, by rw [ite_eq_left ⟨g1, g2, g3, g4, g5, g6, g7, g8⟩]; linarith⟩
   · refine ⟨none, ?_⟩
-    rw [if_neg hg]
+    rw [ite_eq_right hg]
     linarith [repBound_le_one M none (pairNat s t e h' m d), pairMaj_nonneg s t e h' m d M W K]
 
 theorem sum_Ico_ite_le (P : ℕ → Prop) [DecidablePred P] (N : ℕ) :
@@ -3360,14 +3361,14 @@ theorem sum_bad_le {s t e h' k₀ W K N m₀ X : ℕ} (hs : 1 ≤ s) (ht : 2 ≤
     intro m d
     by_cases hg : PairGood s t e h' m d k₀ W K
     · simp [hg]
-    · rw [if_neg hg]
+    · rw [ite_eq_right hg]
       by_contra hc
       apply hg
-      have h1 : ¬ m < m₀ := fun h => hc (by rw [if_pos h]; omega)
+      have h1 : ¬ m < m₀ := fun h => hc (by rw [ite_eq_left h]; omega)
       obtain ⟨a1, a2, a3, a4⟩ := hm₀ m (by omega)
-      refine ⟨a1, a2, a3, a4, fun h => hc (by rw [if_pos h]; omega),
-        fun h => hc (by rw [if_pos h]; omega),
-        fun h => hc (by rw [if_pos h]; omega), fun h => hc (by rw [if_pos h]; omega)⟩
+      refine ⟨a1, a2, a3, a4, fun h => hc (by rw [ite_eq_left h]; omega),
+        fun h => hc (by rw [ite_eq_left h]; omega),
+        fun h => hc (by rw [ite_eq_left h]; omega), fun h => hc (by rw [ite_eq_left h]; omega)⟩
   refine (Finset.sum_le_sum fun m _ => Finset.sum_le_sum fun d _ => hpt m d).trans ?_
   simp only [Finset.sum_add_distrib]
   -- small m
@@ -3424,7 +3425,7 @@ theorem sum_ite_shift_le (G : ℕ → ℝ) (hG : ∀ d, 0 ≤ G d) (m N : ℕ) :
     ∑ n ∈ Finset.range N, (if m < n then G (n - m) else 0) ≤ ∑ d ∈ Finset.Ico 1 N, G d := by
   rw [← Finset.sum_filter]
   rw [← Finset.sum_image (g := fun n => n - m) (f := G) (fun a ha b hb hab => by
-    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at ha hb; simp at hab; omega)]
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at ha hb; simp at hab; omega)]
   refine Finset.sum_le_sum_of_subset_of_nonneg (fun d hd => ?_) (fun d _ _ => hG d)
   simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_range] at hd
   obtain ⟨n, ⟨h1, h2⟩, rfl⟩ := hd
@@ -3447,14 +3448,14 @@ theorem exists_kappa_half (M : ℕ) (b h : ℝ) (G : ℕ → ℕ → ℝ) (hG0 :
         refine ⟨o, ?_⟩
         have e : m + (n - m) = n := by omega
         rw [e] at ho
-        simp only [P, if_pos hl, if_neg (by omega : ¬ n < m), if_neg (by omega : n ≠ m)]
+        simp only [P, ite_eq_left hl, ite_eq_right (by omega : ¬ n < m), ite_eq_right (by omega : n ≠ m)]
         linarith
       · exact ⟨none, by simp only [if_true, P, lt_irrefl, if_false]; linarith [repBound_le_one M none (h * (b ^ m - b ^ m))]⟩
       · obtain ⟨o, ho⟩ := hG n (m - n) (by omega)
         refine ⟨o, ?_⟩
         have e : n + (m - n) = m := by omega
         rw [e, ← repBound_neg] at ho
-        simp only [P, if_pos hl, if_neg (by omega : ¬ m < n), if_neg (by omega : n ≠ m)]
+        simp only [P, ite_eq_left hl, ite_eq_right (by omega : ¬ m < n), ite_eq_right (by omega : n ≠ m)]
         rw [show h * (b ^ n - b ^ m) = -(h * (b ^ m - b ^ n)) by ring]; linarith)
     N
   refine ⟨κ, hκ.trans ?_⟩
@@ -3501,16 +3502,16 @@ theorem exists_kappa_pos {s t e h' ρ k₀ M W K N : ℕ} (ht : 2 ≤ t) (hh : 1
         (hM m hmd.1 d hmd.2).1 (hM m hmd.1 d hmd.2).2
       refine ⟨o, ?_⟩
       rw [← pairNat_cast e h' m d (by omega)]
-      simp only [G, if_pos hmd]
+      simp only [G, ite_eq_left hmd]
       rw [Nat.cast_ite, Nat.cast_zero, Nat.cast_one]; exact ho
-    · exact ⟨none, by simp only [G, if_neg hmd]; exact repBound_le_one _ _ _⟩) N
+    · exact ⟨none, by simp only [G, ite_eq_right hmd]; exact repBound_le_one _ _ _⟩) N
   refine ⟨κ, hκ.trans (le_of_eq ?_)⟩
   rw [← Finset.sum_add_distrib]
   congr 2
   refine Finset.sum_congr rfl fun m hm => ?_
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun d hd => ?_
-  simp only [G, if_pos (⟨Finset.mem_range.1 hm, (Finset.mem_Ico.1 hd).2⟩ : m < N ∧ d < N)]
+  simp only [G, ite_eq_left (⟨Finset.mem_range.1 hm, (Finset.mem_Ico.1 hd).2⟩ : m < N ∧ d < N)]
 
 /-- **Pair sums with a power saving.**  For each `h ≠ 0` and each `N ≥ 1` some choice of options
 makes the pair sum `≤ C N^{2−δ}`.  This is the per-`N` content of the assembly; summability along
@@ -4293,7 +4294,7 @@ theorem card_changes_lt_real {A K : ℕ} {θ u : ℝ} (hK : Real.cos (Real.pi / 
     exact Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl (by linarith [Real.pi_pos]) (by positivity)
   have hprod : ∏ i ∈ range A, |Real.cos (2 * Real.pi * (3 ^ i * u))| ≤ c ^ C.card := by
     calc _ ≤ ∏ i ∈ range A, (if i ∈ C then c else 1) := by
-          refine prod_le_prod (fun _ _ => abs_nonneg _) fun i hi => ?_
+          refine prod_le_prod₀ (fun _ _ => abs_nonneg _) fun i hi => ?_
           split_ifs with hC
           · refine abs_cos_le_of_rd_ne ?_
             have := (mem_filter.1 hC).2
@@ -4498,7 +4499,7 @@ theorem isSparse3_of_freeProd_ge {Q K : ℕ} {θ : ℝ} (hK : Real.cos (Real.pi 
       refine sum_congr rfl fun i hi => ?_
       have := mem_range.1 hi
       simp only [cf]
-      rw [if_neg (by omega), if_neg (by omega), show P - (P - 1 - i + 1) = i by omega,
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), show P - (P - 1 - i + 1) = i by omega,
         show P - 1 - i + 1 = P - i by omega]
     rw [hP1, h0, hmid]; ring
 
@@ -4537,7 +4538,7 @@ theorem cycSparse_of_copy_free {k K Q M : ℕ} (hk : Even k) {θ : ℝ}
   -- the copy option is `cycProdR A (I − f)`
   set I : ℤ := 3 ^ (v - A) * Zl
   have hcop : repBound M (some k) ((3 : ℝ) ^ v * Z) = cycProdR A ((I : ℝ) - f) := by
-    simp only [repBound, if_pos hk]
+    simp only [repBound, ite_eq_left hk]
     obtain ⟨w, hw⟩ : ((3 : ℤ) ^ A - 1) ∣ 3 ^ ((k + 1) * A) - 1 := by
       have := sub_dvd_pow_sub_pow ((3 : ℤ) ^ A) 1 (k + 1)
       rwa [one_pow, ← pow_mul, mul_comm A] at this
@@ -5169,7 +5170,7 @@ theorem gcd_three_pow_sub_one_le {t A N : ℕ} (ht : 1 ≤ t) (h3 : ¬ 3 ∣ t) 
     exact Finset.mem_range.2 (Nat.lt_succ_of_le (Nat.le_of_dvd (by omega) hpd))
   calc g.factorization.prod (fun p k => p ^ k) = ∏ p ∈ g.primeFactors, p ^ g.factorization p := rfl
     _ ≤ ∏ _p ∈ g.primeFactors, 2 * A * 9 ^ t := by
-      refine Finset.prod_le_prod' fun p hp => ?_
+      refine Finset.prod_le_prod fun p hp => ?_
       have hpp := Nat.prime_of_mem_primeFactors hp
       have hpd : p ∣ t := hpp.dvd_of_dvd_pow
         ((Nat.dvd_of_mem_primeFactors hp).trans (Nat.gcd_dvd_right _ _))
@@ -5177,7 +5178,7 @@ theorem gcd_three_pow_sub_one_le {t A N : ℕ} (ht : 1 ≤ t) (h3 : ¬ 3 ∣ t) 
       have hpt : p ≤ t := Nat.le_of_dvd (by omega) hpd
       have h1 : g.factorization p ≤ (3 ^ A - 1).factorization p :=
         (Nat.factorization_le_iff_dvd hg0 hq0).2 (Nat.gcd_dvd_left _ _) p
-      rw [Nat.factorization_def (3 ^ A - 1) hpp] at h1
+      rw [factorization_def_padic (3 ^ A - 1) hpp] at h1
       calc p ^ g.factorization p ≤ p ^ padicValNat p (3 ^ A - 1) :=
             Nat.pow_le_pow_right hpp.pos h1
         _ ≤ 2 * A * 3 ^ (2 * (p - 1)) := pow_padicVal_three_pow_sub_one_le hpp hp3 hA
@@ -5384,15 +5385,15 @@ theorem sum_sym_le_rows (N : ℕ) (F : ℕ → ℕ → ℝ) (G : ℕ → ℕ →
     rw [← sum_add_distrib]; refine sum_congr rfl fun n _ => ?_
     rw [← sum_add_distrib]; refine sum_congr rfl fun m _ => ?_
     by_cases h : m ≤ n
-    · rw [if_pos h, if_neg (by omega), add_zero]
-    · rw [if_neg h, if_pos (by omega), zero_add]
+    · rw [ite_eq_left h, ite_eq_right (by omega), add_zero]
+    · rw [ite_eq_right h, ite_eq_left (by omega), zero_add]
   have hswap : ∑ n ∈ range N, ∑ m ∈ range N, (if n < m then F n m else 0) ≤
       ∑ n ∈ range N, ∑ m ∈ range N, (if m ≤ n then F n m else 0) := by
     rw [sum_comm]
     refine sum_le_sum fun n _ => sum_le_sum fun m _ => ?_
     by_cases h : m < n
-    · rw [if_pos h, if_pos h.le, hsym]
-    · rw [if_neg h]; split_ifs <;> first | exact hF0 _ _ | exact le_rfl
+    · rw [ite_eq_left h, ite_eq_left h.le, hsym]
+    · rw [ite_eq_right h]; split_ifs <;> first | exact hF0 _ _ | exact le_rfl
   have hrows : ∑ n ∈ range N, ∑ m ∈ range N, (if m ≤ n then F n m else 0) ≤
       ∑ d ∈ range N, ∑ m ∈ range N, G d m := by
     rw [sum_comm, sum_comm (s := range N) (t := range N) (f := fun d m => G d m)]
@@ -5946,7 +5947,7 @@ theorem summable_copy_sched {s t e h' : ℕ} (hs : 1 ≤ s) (ψ : ℕ → ℝ) (
       have hk := Finset.mem_filter.1 hk
       have hk2 := (Finset.mem_filter.1 hk.1).2
       have hk3 : k₃ ≤ k := by omega
-      simp only [F, if_pos (⟨hk3, hk2⟩ : k₃ ≤ k ∧ _)]
+      simp only [F, ite_eq_left (⟨hk3, hk2⟩ : k₃ ≤ k ∧ _)]
       rw [div_mul_cancel₀ _ (pow_ne_zero 2 (hsch j).ne')]
       exact hb k (le_trans (le_max_left _ _) hk3)
     rw [div_le_iff₀ (pow_pos (hsch j) 2), add_mul, ← hsplit]
@@ -6008,7 +6009,7 @@ theorem summable_copy_sched {s t e h' : ℕ} (hs : 1 ≤ s) (ψ : ℕ → ℝ) (
         _ ≤ ψ k * (288 * (s : ℝ) ^ 2 * ((k : ℝ) + 3) ^ 4) := mul_le_mul_of_nonneg_left hw (hψ0 k)
         _ = _ := by ring
     · have : ∀ j ∈ Finset.range n, F k j = 0 := fun j _ => by
-        simp only [F]; rw [if_neg (fun h => hk h.1)]
+        simp only [F]; rw [ite_eq_right (fun h => hk h.1)]
       rw [Finset.sum_eq_zero this]
       exact mul_nonneg (by positivity) (mul_nonneg (hψ0 k) (by positivity))
   refine (Finset.sum_le_sum fun k _ => hcol k).trans ?_
@@ -6209,7 +6210,7 @@ theorem bf_le_window (M E Q : ℕ) (hM : E + Q ≤ M) (hfr : ∀ q < Q, isFresh 
   rw [← prod_sdiff hsub]
   have h1 : ∏ p ∈ (range M).filter (fun p => isFresh p = true) \ S,
       |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| ≤ 1 :=
-    prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
   have h2 : ∏ p ∈ S, |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| =
       ∏ q ∈ range Q, |Real.cos (2 * Real.pi * ξ / 3 ^ (E + q + 1))| := by
     rw [prod_image (fun a _ b _ h => Nat.add_left_cancel h)]
@@ -6272,8 +6273,8 @@ theorem exists_option_le_shadow {k K Q M : ℕ} (hk : Even k) {θ : ℝ}
     Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
   have hθ0 : 0 ≤ θ := (pow_nonneg hc0 K).trans hK.le
   by_cases hs : SparseIdentity.CycSparse (runStart k) (2 * (2 * ((2 * K + 6) + (K + 2)))) Z
-  · exact ⟨none, by rw [if_pos hs]; linarith [repBound_le_one M none ((3 : ℝ) ^ v * Z + H)]⟩
-  · rw [if_neg hs, add_zero]
+  · exact ⟨none, by rw [ite_eq_left hs]; linarith [repBound_le_one M none ((3 : ℝ) ^ v * Z + H)]⟩
+  · rw [ite_eq_right hs, add_zero]
     by_contra hc
     push Not at hc
     exact hs (shadow_sparse hk hK v hvA hvE Z H hZ0 hZt hH hfr hM (hc none).le (hc (some k)).le)
@@ -6520,9 +6521,9 @@ theorem exists_option_le_pairMajS_bad {s t e h' m d ρ k₀ M W : ℕ} (ht : 2 �
   by_cases hg : PairGoodS s e h' m k₀ W
   swap
   · refine ⟨none, ?_⟩
-    rw [if_neg hg]
+    rw [ite_eq_right hg]
     linarith [repBound_le_one M none (pairNat s t e h' m d), pairMajS_nonneg s t e h' m d W]
-  rw [if_pos hg, add_zero]
+  rw [ite_eq_left hg, add_zero]
   obtain ⟨g1, g2, g3, g4⟩ := hg
   set B := 3 ^ s * t
   set v := s * m + e
@@ -6599,16 +6600,16 @@ theorem exists_kappa_posS {s t e h' ρ k₀ M W N : ℕ} (ht : 2 ≤ t) (hh : 1 
         obtain ⟨o, ho⟩ := exists_option_le_pairMajS_bad (k₀ := k₀) ht hh hd hs hρ1 hb hρ h1 h2 h3
         refine ⟨o, ?_⟩
         rw [← pairNat_cast e h' m d (by omega)]
-        simp only [G, if_pos hmd]
+        simp only [G, ite_eq_left hmd]
         rw [Nat.cast_ite, Nat.cast_zero, Nat.cast_one]; exact ho
-      · exact ⟨none, by simp only [G, if_neg hmd]; exact repBound_le_one _ _ _⟩) N
+      · exact ⟨none, by simp only [G, ite_eq_right hmd]; exact repBound_le_one _ _ _⟩) N
   refine ⟨κ, hκ.trans (le_of_eq ?_)⟩
   rw [← sum_add_distrib]
   congr 2
   refine sum_congr rfl fun m hm => ?_
   rw [← sum_add_distrib]
   refine sum_congr rfl fun d hd => ?_
-  simp only [G, if_pos (⟨mem_range.1 hm, (mem_Ico.1 hd).2⟩ : m < N ∧ d < N)]
+  simp only [G, ite_eq_left (⟨mem_range.1 hm, (mem_Ico.1 hd).2⟩ : m < N ∧ d < N)]
 
 open Classical in
 /-- The shadow cost of run `k` at size `N`: over `m < N_k = (k+2)a_k + 1` and `1 ≤ d < N`. -/
@@ -7020,7 +7021,7 @@ theorem summable_shadow_sched {s t e h' : ℕ} (hs : 1 ≤ s) (φ : ℕ → ℝ)
       have hk2 := (mem_filter.1 hk.1).2
       have hk3 : k₃ ≤ k := by omega
       simp only [F]
-      rw [if_pos (show k₃ ≤ k ∧ runStart k ≤ s * (2 * sched j) + e from ⟨hk3, hk2⟩)]
+      rw [ite_eq_left (show k₃ ≤ k ∧ runStart k ≤ s * (2 * sched j) + e from ⟨hk3, hk2⟩)]
       have hN0 : (0 : ℝ) < (N : ℝ) := hsch j
       refine (hb k (le_trans (le_max_left _ _) hk3) N).trans (le_of_eq ?_)
       have hN : ((sched j : ℕ) : ℝ) = (N : ℝ) := rfl
@@ -7106,7 +7107,7 @@ theorem summable_shadow_sched {s t e h' : ℕ} (hs : 1 ≤ s) (φ : ℕ → ℝ)
               exact div_le_div_of_nonneg_left (by positivity) hf0 hfact
       simp only [w]; linarith
     · have : ∀ j ∈ range n, F k j = 0 := fun j _ => by
-        simp only [F]; rw [if_neg (fun h => hk h.1)]
+        simp only [F]; rw [ite_eq_right (fun h => hk h.1)]
       rw [sum_eq_zero this]
       exact hw0 k
   refine (sum_le_sum fun k _ => hcol k).trans ?_
@@ -7211,8 +7212,8 @@ theorem repPairPos_shadow {s t : ℕ} (hs : 1 ≤ s) (ht : 2 ≤ t) (h3t : ¬ 3 
         ((if PairGood s t e h' m d k₀ W W then 0 else 1 : ℕ) : ℝ) := by
       intro m d
       by_cases hg : PairGood s t e h' m d k₀ W W
-      · rw [if_pos (pairGoodS_of_pairGood' hg), if_pos hg]
-      · rw [if_neg hg]; split_ifs <;> norm_num
+      · rw [ite_eq_left (pairGoodS_of_pairGood' hg), ite_eq_left hg]
+      · rw [ite_eq_right hg]; split_ifs <;> norm_num
     refine (sum_le_sum fun m _ => sum_le_sum fun d _ => hle m d).trans ?_
     exact_mod_cast hbad
   have hcl := classTerms_le hq hN hcc

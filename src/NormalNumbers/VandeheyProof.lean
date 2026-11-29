@@ -15,6 +15,7 @@ import NormalNumbers.VandeheyKorobovReduction
 import NormalNumbers.VandeheyKorobovAggregation
 import NormalNumbers.VandeheyKorobovCorrelation
 import NormalNumbers.VandeheyKorobovStep
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Vandehey's Korobov-sum bound, proved (no longer cited)

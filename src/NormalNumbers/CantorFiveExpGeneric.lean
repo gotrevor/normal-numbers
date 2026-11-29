@@ -82,7 +82,7 @@ theorem coins_eq_of_digit (free : ℕ → Bool) (ω ω' : ℕ → Bool) (i : ℕ
     (h : ptDigitF free ω i = ptDigitF free ω' i) :
     ω (2 * i) = ω' (2 * i) ∧ ω (2 * i + 1) = ω' (2 * i + 1) := by
   unfold ptDigitF at h
-  rw [if_pos hf, if_pos hf] at h
+  rw [ite_eq_left hf, ite_eq_left hf] at h
   revert h
   generalize ω (2 * i) = a; generalize ω (2 * i + 1) = b
   generalize ω' (2 * i) = c; generalize ω' (2 * i + 1) = d
@@ -138,7 +138,7 @@ theorem coins_zero_windowF (free : ℕ → Bool) (m n : ℕ) (hmn : m ≤ n) :
       ω (2 * i) = false ∧ ω (2 * i + 1) = false} =
       {ω | ∀ j ∈ coinSet free m n, ω j = (fun _ => false) j} := by
     ext ω
-    simp only [Set.mem_setOf_eq, mem_coinSet]
+    simp only [Set.mem_ofPred_eq, mem_coinSet]
     constructor
     · intro h j ⟨h1, h2, h3⟩
       have := h (j / 2) (by omega) (by omega) h3
@@ -180,7 +180,7 @@ theorem coins_hd_le (free : ℕ → Bool) (n h : ℕ) :
   · obtain ⟨ω₀, h₀⟩ := hE
     have hsub : {ω | hdF free ω n = h} ⊆ {ω | ∀ j ∈ coinSet free 0 n, ω j = ω₀ j} := by
       intro ω hω
-      simp only [Set.mem_setOf_eq, mem_coinSet] at hω ⊢
+      simp only [Set.mem_ofPred_eq, mem_coinSet] at hω ⊢
       intro j ⟨_, hj2, hj3⟩
       have hdig := hdF_inj free ω ω₀ n (hω.trans h₀.symm) (j / 2) (by omega)
       have := coins_eq_of_digit free ω ω₀ (j / 2) hj3 hdig
@@ -194,7 +194,7 @@ theorem coins_hd_le (free : ℕ → Bool) (n h : ℕ) :
     norm_num
   · push Not at hE
     have : {ω | hdF free ω n = h} = ∅ := by
-      ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]; exact hE ω
+      ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]; exact hE ω
     rw [this, measureReal_empty]; positivity
 
 /-- **Frostman ball bound, base 5**: a ball of radius `≤ 5^{-(n+1)}` has mass `≤ 3·4^{-F(n)}`. -/
@@ -206,7 +206,7 @@ theorem ball_leF (free : ℕ → Bool) (y r : ℝ) (n : ℕ) (hr : r ≤ 1 / 5 ^
     have hsub : {ω | |ptF free ω - y| < r} ⊆
         ⋃ h ∈ Finset.Icc (h₀' - 1) (h₀' + 1), {ω | hdF free ω n = h} := by
       intro ω hω
-      simp only [Set.mem_setOf_eq] at hω
+      simp only [Set.mem_ofPred_eq] at hω
       have hc : ∀ ω₁ ω₂ : ℕ → Bool, |ptF free ω₁ - y| < r → |ptF free ω₂ - y| < r →
           |ptF free ω₁ - ptF free ω₂| < 2 / (5 : ℝ) ^ (n + 1) := by
         intro ω₁ ω₂ h1 h2
@@ -218,7 +218,7 @@ theorem ball_leF (free : ℕ → Bool) (y r : ℝ) (n : ℕ) (hr : r ≤ 1 / 5 ^
               linarith [show (2:ℝ) * (1 / 5 ^ (n + 1)) = 2 / 5 ^ (n + 1) by ring]
       have a1 := hdF_close free ω ω₀ n (hc ω ω₀ hω h₀)
       have a2 := hdF_close free ω₀ ω n (hc ω₀ ω h₀ hω)
-      simp only [Set.mem_iUnion, Finset.mem_Icc, Set.mem_setOf_eq]
+      simp only [Set.mem_iUnion, Finset.mem_Icc, Set.mem_ofPred_eq]
       exact ⟨_, ⟨by omega, by omega⟩, rfl⟩
     refine (measureReal_mono hsub (measure_ne_top _ _)).trans ((measureReal_biUnion_finset_le _ _).trans ?_)
     refine (Finset.sum_le_sum fun h _ => coins_hd_le free n h).trans ?_
@@ -228,7 +228,7 @@ theorem ball_leF (free : ℕ → Bool) (y r : ℝ) (n : ℕ) (hr : r ≤ 1 / 5 ^
     exact_mod_cast this
   · push Not at hE
     have : {ω | |ptF free ω - y| < r} = ∅ := by
-      ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_lt]; exact hE ω
+      ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]; exact hE ω
     rw [this, measureReal_empty]; positivity
 
 /-! ## Counting numerators near the support -/
@@ -264,7 +264,7 @@ theorem hdF_mem_HSF (free : ℕ → Bool) (ω : ℕ → Bool) (n : ℕ) : hdF fr
     rw [HSF, hdF_succ]
     unfold ptDigitF
     by_cases hf : free n = true
-    · rw [if_pos hf, if_pos hf]
+    · rw [ite_eq_left hf, ite_eq_left hf]
       simp only [Finset.mem_union, Finset.mem_image]
       have m0 := Finset.mem_image_of_mem (fun x => 5 * x) ih
       have m1 := Finset.mem_image_of_mem (fun x => 5 * x + 1) ih
@@ -408,8 +408,8 @@ theorem fNum_pre (free : ℕ → Bool) (ω : ℕ → Bool) (N : ℕ) :
     fNum free N (pre ω (2 * N)) = hdF free ω N := by
   rw [fNum_eq]
   refine hdF_congr _ _ _ N fun j hj => ?_
-  simp only [ptDigitF, getD_pre' ω, if_pos (show 2 * j < 2 * N by omega),
-    if_pos (show 2 * j + 1 < 2 * N by omega)]
+  simp only [ptDigitF, getD_pre' ω, ite_eq_left (show 2 * j < 2 * N by omega),
+    ite_eq_left (show 2 * j + 1 < 2 * N by omega)]
 
 theorem hitBF_iff (free : ℕ → Bool) (m L : ℕ) (p : List Bool) :
     hitBF free m L p = true ↔ ∃ q pp, q < 5 ^ (m + 1) ∧ pp ≤ q ∧ hitCondF free m L p q pp := by
@@ -507,7 +507,7 @@ theorem hit_mass_bcF (free : ℕ → Bool) (m L : ℕ) (hL : m + 2 ≤ L) :
     have hlt : |ptF free ω - pp / q| < r := by
       rw [hr]; refine lt_of_le_of_lt hle ?_
       exact div_lt_div_of_pos_right (by norm_num) (by positivity)
-    simp only [Set.mem_iUnion, Finset.mem_Ico, Set.mem_setOf_eq]
+    simp only [Set.mem_iUnion, Finset.mem_Ico, Set.mem_ofPred_eq]
     refine ⟨q, ⟨hq1, hq2⟩, pp, ?_, hlt⟩
     simp only [near, Finset.mem_filter, Finset.mem_range]
     exact ⟨by omega, ω, hlt⟩
@@ -587,7 +587,7 @@ theorem hit_mass_triF (free : ℕ → Bool) (m L a E : ℕ)
     coins.real {ω | hitBF free m L (pre ω (2 * (L + 1))) = true} ≤ (1 / 4 : ℝ) ^ fc free m L := by
   rw [← coins_zero_windowF free m L (by omega)]
   refine measureReal_mono fun ω hω => ?_
-  simp only [Set.mem_setOf_eq] at hω ⊢
+  simp only [Set.mem_ofPred_eq] at hω ⊢
   obtain ⟨q, pp, hq1, hq2, hpp, hle⟩ := near_of_hitBF free ω m L hω
   have hq0 : 0 < q := lt_of_lt_of_le (by positivity) hq1
   set P := hdF free ω a
@@ -644,7 +644,7 @@ theorem hit_mass_triF (free : ℕ → Bool) (m L a E : ℕ)
     · exact hzm i h1 h
     · exact hza i h h2
   unfold ptDigitF at hd0
-  rw [if_pos hf] at hd0
+  rw [ite_eq_left hf] at hd0
   revert hd0
   generalize ω (2 * i) = x; generalize ω (2 * i + 1) = y
   cases x <;> cases y <;> simp

@@ -77,7 +77,7 @@ noncomputable def mobius (p q r s : ℝ) (y : ℝ) : ℝ := (p * y + q) / (r * y
 lemma subsingleton_affine_zero {r s : ℝ} (h : r ≠ 0 ∨ s ≠ 0) :
     {y : ℝ | r * y + s = 0}.Subsingleton := by
   intro y₁ h₁ y₂ h₂
-  simp only [Set.mem_setOf_eq] at h₁ h₂
+  simp only [Set.mem_ofPred_eq] at h₁ h₂
   rcases eq_or_ne r 0 with hr | hr
   · rcases h with h | h
     · exact absurd hr h
@@ -104,7 +104,7 @@ lemma volume_image_mobius_null (p q r s : ℝ) (hdet : p * s - q * r ≠ 0)
   have hPmeas : MeasurableSet P := measurableSet_affine_zero r s
   set A : Set ℝ := Z \ P with hA
   have hAmeas : MeasurableSet A := hZmeas.diff hPmeas
-  have hA0 : volume A = 0 := measure_mono_null Set.diff_subset hZ
+  have hA0 : volume A = 0 := measure_mono_null Set.sdiff_subset hZ
   -- the image of the good part is null by change of variables
   have himA : volume (mobius p q r s '' A) = 0 := by
     have hderiv : ∀ y ∈ A, HasDerivWithinAt (mobius p q r s)

@@ -76,9 +76,9 @@ theorem slotCount_eq_outCount (Φ : MapState) {x : ℝ}
         have hind : blockIndic (mapBlockSet (runState Φ x p) w 0) (gaussMap^[p] x)
             = if gaussMap^[runClock Φ x p] (Φ.mob x) ∈ cfCylinder w then (1:ℝ) else 0 := by
           by_cases hmem : gaussMap^[p] x ∈ mapBlockSet (runState Φ x p) w 0
-          · rw [blockIndic, Set.indicator_of_mem hmem, if_pos (hiff.mp hmem)]; rfl
+          · rw [blockIndic, Set.indicator_of_mem hmem, ite_eq_left (hiff.mp hmem)]; rfl
           · rw [blockIndic, Set.indicator_of_notMem hmem,
-              if_neg (fun h => hmem (hiff.mpr h))]
+              ite_eq_right (fun h => hmem (hiff.mpr h))]
         rw [hstep, hE, one_mul, ih, hind, hclock, ho1, outCount, outCount,
           Finset.sum_range_succ]
 

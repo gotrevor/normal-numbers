@@ -212,7 +212,7 @@ theorem sum_sq_block_le [DecidableEq ι] (P S : Finset ℕ) (c : ι → ℝ) (ρ
     intro p hp p' hp'
     by_cases hpp : p = p'
     · subst hpp
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       have hdiag : ∀ i, ∑ i', c i * c i' * pairCount P ρ p i p i'
           = c i ^ 2 * pairCount P ρ p i p i := by
         intro i
@@ -231,7 +231,7 @@ theorem sum_sq_block_le [DecidableEq ι] (P S : Finset ℕ) (c : ι → ℝ) (ρ
             rw [← Finset.sum_mul]; ring
         _ ≤ (P.card : ℝ) * (p : ℝ)⁻¹ * ∑ i, c i ^ 2 + 2 * (∑ i, |c i|) ^ 2 := by
             gcongr
-    · rw [if_neg hpp, zero_add]
+    · rw [ite_eq_right hpp, zero_add]
       have hsplit : ∑ i, ∑ i', c i * c i' * pairCount P ρ p i p' i'
           = ∑ i, ∑ i', c i * c i' * (P.card / ((p : ℝ) * p'))
             + ∑ i, ∑ i', c i * c i' * (pairCount P ρ p i p' i' - P.card / ((p : ℝ) * p')) := by
@@ -273,7 +273,7 @@ theorem sum_sq_block_le [DecidableEq ι] (P S : Finset ℕ) (c : ι → ℝ) (ρ
     _ = ∑ p ∈ S, ((P.card : ℝ) * (p : ℝ)⁻¹ * ∑ i, c i ^ 2 + S.card * (2 * (∑ i, |c i|) ^ 2)) := by
         refine Finset.sum_congr rfl fun p hp => ?_
         rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
-          Finset.sum_ite_eq S p (fun _ => (P.card : ℝ) * (p : ℝ)⁻¹ * ∑ i, c i ^ 2), if_pos hp]
+          Finset.sum_ite_eq S p (fun _ => (P.card : ℝ) * (p : ℝ)⁻¹ * ∑ i, c i ^ 2), ite_eq_left hp]
     _ = _ := by
         rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.sum_mul,
           ← Finset.mul_sum]
@@ -502,7 +502,7 @@ lemma card_filter_gt_mul_log_le {Y m : ℕ} (hY : 0 < Y) (hm : 0 < m) (S : Finse
   have hle : ∏ p ∈ S, p ≤ m := Nat.le_of_dvd hm hdvd
   have hpow : Y ^ S.card ≤ ∏ p ∈ S, p := by
     rw [← Finset.prod_const]
-    exact Finset.prod_le_prod' fun p hp => (hYS p hp).le
+    exact Finset.prod_le_prod fun p hp => (hYS p hp).le
   have hYr : (0 : ℝ) < Y := by exact_mod_cast hY
   have h1 : ((Y ^ S.card : ℕ) : ℝ) ≤ (m : ℝ) := by exact_mod_cast hpow.trans hle
   push_cast at h1
@@ -670,13 +670,13 @@ lemma card_dyadicPrimes_mul_le (k : ℕ) : (dyadicPrimes k).card * k ≤ 2 ^ (k 
     exact ⟨(mem_dyadicPrimes.1 hp).2.2, (mem_dyadicPrimes.1 hp).1⟩
   have hprod : ∏ p ∈ dyadicPrimes k, p ≤ 4 ^ (2 ^ (k + 1)) := by
     calc ∏ p ∈ dyadicPrimes k, p ≤ ∏ p ∈ Nat.primesLE (2 ^ (k + 1)), p :=
-          Finset.prod_le_prod_of_subset_of_one_le' hsub
+          Finset.prod_le_prod_of_subset_of_one_le hsub
             (fun p hp _ => (Nat.prime_of_mem_primesLE hp).one_lt.le)
       _ = primorial (2 ^ (k + 1)) := (primorial_eq_prod_primesLE _).symm
       _ ≤ 4 ^ (2 ^ (k + 1)) := primorial_le_four_pow _
   have hpow : (2 ^ k) ^ (dyadicPrimes k).card ≤ ∏ p ∈ dyadicPrimes k, p := by
     rw [← Finset.prod_const]
-    exact Finset.prod_le_prod' fun p hp => (mem_dyadicPrimes.1 hp).2.1.le
+    exact Finset.prod_le_prod fun p hp => (mem_dyadicPrimes.1 hp).2.1.le
   have h : 2 ^ (k * (dyadicPrimes k).card) ≤ 2 ^ (2 ^ (k + 2)) := by
     calc 2 ^ (k * (dyadicPrimes k).card) = (2 ^ k) ^ (dyadicPrimes k).card := by rw [pow_mul]
       _ ≤ 4 ^ (2 ^ (k + 1)) := hpow.trans hprod

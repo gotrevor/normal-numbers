@@ -324,8 +324,8 @@ theorem sched_t_step (s : ℕ) :
       (sched (s + 1)).t = (sched s).t + 1 := by
   obtain ⟨u, -, -, -, ht, -⟩ := sched_step s
   by_cases h : promThreshold ((sched s).t + 1) ≤ (sched s).B.w.length
-  · right; rw [ht, if_pos h]
-  · left; rw [ht, if_neg h]
+  · right; rw [ht, ite_eq_left h]
+  · left; rw [ht, ite_eq_right h]
 
 theorem sched_t_mono : Monotone fun s => (sched s).t := by
   apply monotone_nat_of_le_succ
@@ -361,7 +361,7 @@ theorem sched_t_succ_of_prom (s : ℕ)
     (h : promThreshold ((sched s).t + 1) ≤ ((sched s).B.w).length) :
     (sched (s + 1)).t = (sched s).t + 1 := by
   obtain ⟨u, -, -, -, ht, -⟩ := sched_step s
-  rw [ht, if_pos h]
+  rw [ht, ite_eq_left h]
 
 /-- **The promotion invariant**: the accumulated word always dominates
 `t` stages of the current level. -/
@@ -379,11 +379,11 @@ theorem sched_prom_invariant (s : ℕ) :
     by_cases h : promThreshold ((sched s).t + 1) ≤ ((sched s).B.w).length
     · have h2 : promThreshold (sched (s + 1)).t
           = promThreshold ((sched s).t + 1) :=
-        congrArg promThreshold (by rw [ht, if_pos h])
+        congrArg promThreshold (by rw [ht, ite_eq_left h])
       omega
     · have h2 : promThreshold (sched (s + 1)).t
           = promThreshold (sched s).t :=
-        congrArg promThreshold (by rw [ht, if_neg h])
+        congrArg promThreshold (by rw [ht, ite_eq_right h])
       omega
 
 /-- The dominance condition in `promThreshold` form. -/
@@ -393,11 +393,11 @@ theorem sched_dominance' (s : ℕ) :
   by_cases h : promThreshold ((sched s).t + 1) ≤ ((sched s).B.w).length
   · have h2 : promThreshold (sched (s + 1)).t
         = promThreshold ((sched s).t + 1) :=
-      congrArg promThreshold (by rw [ht, if_pos h])
+      congrArg promThreshold (by rw [ht, ite_eq_left h])
     omega
   · have h2 : promThreshold (sched (s + 1)).t
         = promThreshold (sched s).t :=
-      congrArg promThreshold (by rw [ht, if_neg h])
+      congrArg promThreshold (by rw [ht, ite_eq_right h])
     have := sched_prom_invariant s
     omega
 

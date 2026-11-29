@@ -40,8 +40,8 @@ lemma resCount_succ (K c : ℕ) (s : ℕ → ℕ) (v : List ℕ) (n : ℕ) :
   classical
   rw [resCount, resCount, Finset.range_add_one, Finset.filter_insert]
   by_cases h : n % K = c % K ∧ MatchesAt s v n
-  · rw [if_pos h, if_pos h, Finset.card_insert_of_notMem (by simp)]
-  · rw [if_neg h, if_neg h, Nat.add_zero]
+  · rw [ite_eq_left h, ite_eq_left h, Finset.card_insert_of_notMem (by simp)]
+  · rw [ite_eq_right h, ite_eq_right h, Nat.add_zero]
 
 lemma resCount_mono (K c : ℕ) (s : ℕ → ℕ) (v : List ℕ) {m n : ℕ} (h : m ≤ n) :
     resCount K c s v m ≤ resCount K c s v n := by
@@ -306,7 +306,7 @@ lemma G_right {b : ℕ} {s : ℕ → ℕ} (hb : 0 < b) (hs : ∀ j, s j < b) (K 
     rw [wordOf_append b m k d hb (Finset.mem_range.1 hd)]
   have h2 : Tendsto (fun n => ∑ d ∈ Finset.range b, Gseq b K c s (m + 1) (k * b + d) n)
       (g : Filter ℕ) (nhds (∑ d ∈ Finset.range b, G g b K c s (m + 1) (k * b + d))) :=
-    tendsto_finset_sum _ fun d _ => tendsto_G g b K c s (m + 1) (k * b + d)
+    tendsto_finsetSum _ fun d _ => tendsto_G g b K c s (m + 1) (k * b + d)
   exact tendsto_nhds_unique ((tendsto_G g b K c s m k).congr hpt) h2
 
 lemma G_prepend {b K : ℕ} {s : ℕ → ℕ} (hb : 0 < b) (hK : 0 < K) (hs : ∀ j, s j < b)
@@ -314,7 +314,7 @@ lemma G_prepend {b K : ℕ} {s : ℕ → ℕ} (hb : 0 < b) (hK : 0 < K) (hs : �
     G g b K (c + 1) s m k = ∑ d ∈ Finset.range b, G g b K c s (m + 1) (d * b ^ m + k) := by
   have h2 : Tendsto (fun n => ∑ d ∈ Finset.range b, Gseq b K c s (m + 1) (d * b ^ m + k) n)
       (g : Filter ℕ) (nhds (∑ d ∈ Finset.range b, G g b K c s (m + 1) (d * b ^ m + k))) :=
-    tendsto_finset_sum _ fun d _ => tendsto_G g b K c s (m + 1) (d * b ^ m + k)
+    tendsto_finsetSum _ fun d _ => tendsto_G g b K c s (m + 1) (d * b ^ m + k)
   refine eq_of_tendsto_of_close hg (tendsto_G g b K (c + 1) s m k) h2 (C := (K : ℝ)) ?_
   intro n hn
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn

@@ -193,8 +193,8 @@ theorem Vc_eq (G : (ℕ → Bool) → ℝ) (hG0 : ∀ ω, 0 ≤ G ω)
     rw [take_pre ω (by omega), ← hfl]
     have := orbit_mem_iff (G ω) (hG0 ω) k ℓ v
     by_cases h : ⌊G ω * 2 ^ (k + ℓ)⌋₊ % 2 ^ ℓ = v
-    · rw [if_pos h, if_pos (this.2 h)]
-    · rw [if_neg h, if_neg (fun h' => h (this.1 h'))]
+    · rw [ite_eq_left h, ite_eq_left (this.2 h)]
+    · rw [ite_eq_right h, ite_eq_right (fun h' => h (this.1 h'))]
 
 theorem cast_absdiff (a b : ℕ) : ((a - b + (b - a) : ℕ) : ℝ) = |(a : ℝ) - b| := by
   rcases le_total a b with h | h
@@ -323,7 +323,7 @@ theorem levelBad_pos {n : ℕ} {p : List Bool} (h : 0 < levelBad Φ n p) :
   · refine List.sum_eq_zero fun y hy => ?_
     simp only [List.mem_map, List.mem_range] at hy
     obtain ⟨v, hv, rfl⟩ := hy
-    rw [if_neg (hne ℓ (by simp [hℓ, hc]) v (by simpa using hv))]
+    rw [ite_eq_right (hne ℓ (by simp [hℓ, hc]) v (by simpa using hv))]
   · rfl
 
 theorem level_bound (G : (ℕ → Bool) → ℝ) (hGm : Measurable G)
@@ -365,7 +365,7 @@ theorem tele_sum (a m M : ℕ) (hm : 2 ≤ a + m) :
     rw [Finset.sum_range_succ]
     have hm' : (2 : ℝ) ≤ a + m := by exact_mod_cast hm
     by_cases h : a ≤ M
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have e1 : max a M = M := max_eq_right h
       have e2 : max a (M + 1) = M + 1 := max_eq_right (by omega)
       rw [e1] at ih; rw [e2]; push_cast
@@ -375,7 +375,7 @@ theorem tele_sum (a m M : ℕ) (hm : 2 ≤ a + m) :
         rw [div_sub_div _ _ (by linarith) (by linarith), div_le_div_iff₀ (by nlinarith) (by nlinarith)]
         nlinarith
       linarith
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       have e1 : max a M = a := max_eq_left (by omega)
       have e2 : max a (M + 1) = a := max_eq_left (by omega)
       rw [e1] at ih; rw [e2]; linarith
@@ -486,9 +486,9 @@ theorem levelBad_pos_of_fails {n ℓ v : ℕ} {p : List Bool} (hℓ : 1 ≤ ℓ)
   have hℓle : ℓ ≤ n := (Nat.lt_two_pow_self).le.trans hℓn
   unfold levelBad
   refine lt_of_lt_of_le ?_ (List.le_sum_of_mem (List.mem_map.2 ⟨ℓ, List.mem_range.2 (by omega), rfl⟩))
-  rw [if_pos ⟨hℓ, hℓn⟩]
+  rw [ite_eq_left ⟨hℓ, hℓn⟩]
   refine lt_of_lt_of_le ?_ (List.le_sum_of_mem (List.mem_map.2 ⟨v, List.mem_range.2 hv, rfl⟩))
-  rw [if_pos h]; exact Nat.one_pos
+  rw [ite_eq_left h]; exact Nat.one_pos
 
 
 /-- **Generic computable normality.** -/

@@ -140,10 +140,10 @@ lemma getLast?_of_numAlt_eq_zero : ∀ (c : α) (w : List α), numAlt (c :: w) =
       rw [numAlt] at h
       have hce : c = e := by
         by_contra hne
-        rw [if_neg hne] at h
+        rw [ite_eq_right hne] at h
         omega
       have h0 : numAlt (e :: w) = 0 := by
-        rw [if_pos hce] at h
+        rw [ite_eq_left hce] at h
         omega
       rw [List.getLast?_cons_of_ne_nil (by simp), getLast?_of_numAlt_eq_zero e w h0, hce]
 
@@ -180,7 +180,7 @@ theorem one_le_altOut_add (hD : 0 < D) (s : RState D × Bool) {j₁ j₂ : ℕ}
     have : 1 ≤ altOut hD (lrB hD s j₁) j₂ := by
       show 1 ≤ numAlt ((lrB hD s j₁).2 :: lrOut hD (lrB hD s j₁).1 j₂)
       have hfst : (lrB hD s j₁).1 = lrDelta hD s.1 j₁ := rfl
-      rw [hb, hfst, hv, numAlt, if_neg hne]
+      rw [hb, hfst, hv, numAlt, ite_eq_right hne]
       omega
     omega
   · have : 1 ≤ altOut hD s j₁ := by

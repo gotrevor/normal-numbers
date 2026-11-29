@@ -142,7 +142,7 @@ theorem exists_bins (Q : Finset ℕ) {θ : ℝ} (hθ : 0 < θ) (hQ : ∀ p ∈ Q
 theorem binErr_le_pairs (c : ℕ) : (c : ℝ) - (if c = 0 then 0 else 1) ≤ (c.choose 2 : ℝ) := by
   rcases c with _ | c
   · simp
-  · rw [if_neg (Nat.succ_ne_zero c), Nat.choose_succ_succ, Nat.choose_one_right]
+  · rw [ite_eq_right (Nat.succ_ne_zero c), Nat.choose_succ_succ, Nat.choose_one_right]
     push_cast
     have : (0 : ℝ) ≤ (c.choose 2 : ℝ) := by positivity
     linarith
@@ -237,7 +237,7 @@ theorem omegaVLS_le {Y P₀ m : ℕ} (hY : 2 ≤ Y) (hm : m < Y ^ 102) : omegaVL
     exact Nat.prod_primeFactors_dvd m
   have hle : Y ^ F.card ≤ ∏ p ∈ F, p := by
     rw [← prod_const]
-    exact prod_le_prod' fun p hp => ((mem_filter.1 hp).2.2.2).le
+    exact prod_le_prod fun p hp => ((mem_filter.1 hp).2.2.2).le
   have h1 : Y ^ 102 ≤ Y ^ F.card :=
     Nat.pow_le_pow_right (by omega) (by unfold omegaVLS at hc; exact hc)
   have := Nat.le_of_dvd (Nat.pos_of_ne_zero hm0) hdvd
@@ -246,7 +246,7 @@ theorem omegaVLS_le {Y P₀ m : ℕ} (hY : 2 ≤ Y) (hm : m < Y ^ 102) : omegaVL
 lemma exists_primes_card_gt (K : ℕ) : ∃ J : Finset ℕ, J.card = K ∧ ∀ p ∈ J, p.Prime ∧ K < p := by
   have hinf : {p : ℕ | p.Prime ∧ K < p}.Infinite := by
     have := Nat.infinite_setOfPred_prime.sdiff (Set.finite_le_nat K)
-    refine this.mono fun p hp => ⟨hp.1, by simpa using hp.2⟩
+    refine this.mono fun p (hp : p ∈ {p : ℕ | p.Prime} \ {i | i ≤ K}) => ⟨hp.1, by simpa using hp.2⟩
   obtain ⟨J, hJ, hc⟩ := hinf.exists_subset_card_eq K
   exact ⟨J, hc, fun p hp => hJ hp⟩
 
@@ -289,7 +289,7 @@ theorem not_avg_binErr_le_rho_zero : ¬ ∃ C₆ : ℝ, 0 < C₆ ∧ ∀ (X Y P�
   rw [hS] at hm
   simp only [Fin.sum_univ_one, sum_insert (by decide : (0 : ℕ) ∉ ({1} : Finset ℕ)), sum_singleton,
     zero_add, hc0, hc1] at hm
-  rw [if_neg (by omega)] at hm
+  rw [ite_eq_right (by omega)] at hm
   norm_num at hm
   have hm2 : mass J ^ 2 ≤ 1 := by
     have : 0 ≤ mass J := sum_nonneg fun _ _ => by positivity

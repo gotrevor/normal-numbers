@@ -167,7 +167,7 @@ theorem norm_sampleAvg_prod_sub_prod_le (P : Finset ℕ) (hP : P.Nonempty) (s : 
   have hcof : ∀ T : Finset ι, T ⊆ s → ‖∏ p ∈ s \ T, μ p‖ ≤ 1 := by
     intro T _
     rw [norm_prod]
-    exact Finset.prod_le_one (fun p _ => norm_nonneg _)
+    exact Finset.prod_le_one₀ (fun p _ => norm_nonneg _)
       (fun p hp => hμ p (Finset.mem_sdiff.1 hp).1)
   -- pointwise Chernoff bound on the large subsets
   have hchern : ∀ n : ℕ,
@@ -280,7 +280,7 @@ theorem norm_sampleAvg_prod_le_exp (P : Finset ℕ) (hP : P.Nonempty) (s : Finse
   have hskel := norm_sampleAvg_prod_sub_prod_le P hP s g μ hμ1 M hlam hε hsmall hbig
   have hprod : ‖∏ p ∈ s, μ p‖ ≤ Real.exp (-∑ p ∈ s, c / w p) := by
     rw [norm_prod]
-    exact le_trans (Finset.prod_le_prod (fun p _ => norm_nonneg _) hcontract)
+    exact le_trans (Finset.prod_le_prod₀ (fun p _ => norm_nonneg _) hcontract)
       (prod_contraction_le_exp s w c hc hw hcw)
   calc ‖sampleAvg P id (fun n => ∏ p ∈ s, g p n)‖
       ≤ ‖∏ p ∈ s, μ p‖ + ‖sampleAvg P id (fun n => ∏ p ∈ s, g p n) - ∏ p ∈ s, μ p‖ := by

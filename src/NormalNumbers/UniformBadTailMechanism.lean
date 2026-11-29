@@ -378,7 +378,7 @@ theorem sum_desc_le {S : Finset ℕ} {K L : ℕ} (hS : ∀ a ∈ S, a < 2 ^ K)
     exact Finset.sum_congr rfl fun a _ => by rw [Finset.sum_filter]
   rw [e, ← Finset.sum_image (g := fun p : ℕ × ℕ => 2 ^ L * p.1 + p.2)
     (f := f) (fun p hp q hq h => by
-      simp only [Finset.coe_filter, Finset.mem_product, Finset.mem_range, Set.mem_setOf_eq]
+      simp only [Finset.coe_filter, Finset.mem_product, Finset.mem_range, Set.mem_ofPred_eq]
         at hp hq
       simp only at h
       have h1 : (2 ^ L * p.1 + p.2) / 2 ^ L = p.1 := by
@@ -442,7 +442,7 @@ theorem alivePot_le (m : ℕ) : alivePot 2 m ≤ mass (m + 2) + extLoss m := by
   rwa [show 6 * m + 12 = 6 * (m + 2) by ring] at this
 
 /-- Intervals of half-width `h` around the progression `(A + θ)/q`. -/
-def apNbhd (q : ℕ) (θ h : ℝ) (A : ℤ) : Set ℝ :=
+noncomputable def apNbhd (q : ℕ) (θ h : ℝ) (A : ℤ) : Set ℝ :=
   Set.Icc (((A : ℝ) + θ) / q - h) (((A : ℝ) + θ) / q + h)
 
 open Classical in
@@ -612,7 +612,7 @@ theorem killedTot_le_sum (m : ℕ) :
       = (if Good449 (6 * m + 12) (2 ^ 12 * a + i) ∧
             ∃ A : ℕ, Count.cell (6 * m + 12) (2 ^ 12 * a + i) ⊆ Coherent.window b n A
           then coreWeight (6 * m + 12) (2 ^ 12 * a + i) else 0) := by
-        rw [if_pos ⟨hg, A, hsub⟩]
+        rw [ite_eq_left ⟨hg, A, hsub⟩]
     _ ≤ _ := Finset.single_le_sum (fun n' _ => hnn n' b) hnN
     _ ≤ _ := Finset.single_le_sum (f := fun b' => ∑ n' ∈ Finset.range (6 * m + 13), _)
         (fun b' _ => Finset.sum_nonneg fun n' _ => hnn n' b') hbB

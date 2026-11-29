@@ -211,7 +211,8 @@ expected for a predictable family", which is directive fact (α).
 
 /-- The `j`-th slot of the block emitted by the state `s`, pulled back to the input: this is the
 set `S n j` the coupling refers to, in the shape `VandeheyS7Pull` proves bounds for. -/
-def stateBlockSet (s : MobState) (w : List ℕ) (j : ℕ) : Set ℝ :=
+-- v4.36 port: `noncomputable` (the new compiler rejects this Set-valued def through `MobState.mob`).
+noncomputable def stateBlockSet (s : MobState) (w : List ℕ) (j : ℕ) : Set ℝ :=
   s.mob ⁻¹' (gaussMap^[j] ⁻¹' cfCylinder w ∩ Set.Ioo (0:ℝ) 1) ∩ Set.Ioo (0:ℝ) 1
 
 lemma measurableSet_stateBlockSet (s : MobState) (w : List ℕ) (j : ℕ) :
@@ -228,7 +229,7 @@ theorem integral_blockHitCount_le (s : MobState) {η K : ℝ} (hη : 0 < η)
   have hint : ∫ t, blockHitCount (stateBlockSet s w) L t ∂gaussMeasure
       = ∑ j ∈ Finset.range L, (gaussMeasure (stateBlockSet s w j)).toReal := by
     unfold blockHitCount blockIndic
-    rw [MeasureTheory.integral_finset_sum]
+    rw [MeasureTheory.integral_finsetSum]
     · refine Finset.sum_congr rfl fun j _ => ?_
       rw [MeasureTheory.integral_indicator_one (measurableSet_stateBlockSet s w j),
         MeasureTheory.measureReal_def]

@@ -96,7 +96,7 @@ theorem excScales_card_le (K : ℕ) :
     rw [Finset.mem_coe, hT, Finset.mem_product, Finset.mem_range, Finset.mem_range, hjk]
     exact ⟨by omega, by omega⟩
   · intro k hk k' hk' hEq
-    rw [Finset.coe_filter, Set.mem_setOf_eq] at hk hk'
+    rw [Finset.coe_filter, Set.mem_ofPred_eq] at hk hk'
     obtain ⟨j, hj, h1, h2⟩ := hk.2
     obtain ⟨j', hj', h1', h2'⟩ := hk'.2
     have hjk : Nat.sqrt (Nat.sqrt k) = j := excScales_index hj h1 h2
@@ -179,7 +179,7 @@ theorem exceptional_scales_not_tendsto :
       have h := Nat.le_self_pow (n := 4) (by norm_num) (M + 1)
       omega
     have := hM _ hMle
-    rw [if_pos hbig] at this
+    rw [ite_eq_left hbig] at this
     norm_num at this
 
 #print axioms excScales_long_runs

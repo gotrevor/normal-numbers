@@ -64,7 +64,7 @@ theorem tailLarge_eq_tsum {b : ℕ} (hb : 2 ≤ b) (P n : ℕ) :
     have hc : ¬ (P < p ∧ p.Prime ∧ p ∣ (n + i + 1)) := by
       rintro ⟨h1, h2, h3⟩
       exact hp (Finset.mem_filter.2 ⟨Nat.mem_primeFactors.2 ⟨h2, h3, by omega⟩, by omega⟩)
-    simp only [hf, cellTail]; exact if_neg hc
+    simp only [hf, cellTail]; exact ite_eq_right hc
   have hrowS : ∀ i, Summable (f i) := fun i => summable_of_ne_finset_zero (hrowsupp i)
   have hrow : ∀ i, ∑' p, f i p = (omegaLarge P (n + i + 1) : ℝ) / (b : ℝ) ^ (i + 1) := by
     intro i
@@ -74,7 +74,7 @@ theorem tailLarge_eq_tsum {b : ℕ} (hb : 2 ≤ b) (P n : ℕ) :
       intro p hp
       simp only [Finset.mem_filter, Nat.mem_primeFactors] at hp
       simp only [hf, cellTail]
-      exact if_pos ⟨by omega, hp.1.1, hp.1.2.1⟩
+      exact ite_eq_left ⟨by omega, hp.1.1, hp.1.2.1⟩
     rw [Finset.sum_congr rfl hval, Finset.sum_const, nsmul_eq_mul, ← omegaLarge, div_eq_mul_inv]
   -- columns: a geometric series in the residue class `i + 1 ≡ −n (mod p)`
   have hcolS : ∀ p, Summable (fun i => f i p) := by
@@ -90,7 +90,7 @@ theorem tailLarge_eq_tsum {b : ℕ} (hb : 2 ≤ b) (P n : ℕ) :
   have hcol : ∀ p : ℕ, ∑' i, f i p = if P < p ∧ p.Prime then tailPrimeTerm b p n else 0 := by
     intro p
     by_cases hp : P < p ∧ p.Prime
-    · rw [if_pos hp]
+    · rw [ite_eq_left hp]
       obtain ⟨hPp, hpp⟩ := hp
       have hp0 : 0 < p := hpp.pos
       set d : ℕ := p - n % p with hd
@@ -133,7 +133,7 @@ theorem tailLarge_eq_tsum {b : ℕ} (hb : 2 ≤ b) (P n : ℕ) :
           have h5 : (n / p + 1) * p = p * (n / p) + p := by ring
           have h6 : c * p = p * c := mul_comm c p
           omega
-        simp only [hf, cellTail]; exact if_neg hc
+        simp only [hf, cellTail]; exact ite_eq_right hc
       have hcomp : ∀ k : ℕ, f (d - 1 + k * p) p = ((b : ℝ) ^ d)⁻¹ * r ^ k := by
         intro k
         have hdvd : p ∣ (n + (d - 1 + k * p) + 1) := by
@@ -143,7 +143,7 @@ theorem tailLarge_eq_tsum {b : ℕ} (hb : 2 ≤ b) (P n : ℕ) :
           have h3 : k * p = p * k := mul_comm k p
           omega
         simp only [hf, cellTail]
-        rw [if_pos ⟨hPp, hpp, hdvd⟩, hrdef, inv_pow, ← pow_mul, ← mul_inv, ← pow_add]
+        rw [ite_eq_left ⟨hPp, hpp, hdvd⟩, hrdef, inv_pow, ← pow_mul, ← mul_inv, ← pow_add]
         have h3 : k * p = p * k := mul_comm k p
         congr 2
         omega
@@ -151,11 +151,11 @@ theorem tailLarge_eq_tsum {b : ℕ} (hb : 2 ≤ b) (P n : ℕ) :
         (Function.Injective.hasSum_iff (f := fun i => f i p) hinj hzero).1
           (hgeo.congr_fun (fun k => hcomp k))
       exact hHS.tsum_eq
-    · rw [if_neg hp]
+    · rw [ite_eq_right hp]
       have hz : ∀ i, f i p = 0 := by
         intro i
         simp only [hf, cellTail]
-        exact if_neg (fun hc => hp ⟨hc.1, hc.2.1⟩)
+        exact ite_eq_right (fun hc => hp ⟨hc.1, hc.2.1⟩)
       simp [hz]
   have huncurry : Summable (Function.uncurry f) := by
     have huc : Function.uncurry f = fun x : ℕ × ℕ => f x.1 x.2 := rfl
@@ -284,12 +284,12 @@ theorem sum_tailPrimeSummand_range (b P n K : ℕ) :
       simp only [Finset.mem_Ioc] at hp
       rw [tailPrimeSummand]
       by_cases hpp : p.Prime
-      · rw [if_pos ⟨hp.1, hpp⟩, if_pos hpp]
-      · rw [if_neg (fun hc => hpp hc.2), if_neg hpp]
+      · rw [ite_eq_left ⟨hp.1, hpp⟩, ite_eq_left hpp]
+      · rw [ite_eq_right (fun hc => hpp hc.2), ite_eq_right hpp]
   · intro p hp hnot
     simp only [Finset.mem_range] at hp
     simp only [Finset.mem_Ioc] at hnot
-    rw [tailPrimeSummand, if_neg]
+    rw [tailPrimeSummand, ite_eq_right]
     rintro ⟨h1, -⟩
     exact hnot ⟨h1, by omega⟩
 

@@ -54,7 +54,7 @@ theorem KB_small : ∀ b ∈ Finset.Ico 3 100, KB b ^ 25 ≤ b ^ 124 ∧ 173 ≤
   native_decide
 
 theorem KB_big {b : ℕ} (hb : 100 ≤ b) : KB b = b ^ 4 := by
-  unfold KB; rw [if_neg (by omega)]
+  unfold KB; rw [ite_eq_right (by omega)]
 
 theorem KB_pow_le {b : ℕ} (hb : 3 ≤ b) : KB b ^ 25 ≤ b ^ 124 := by
   rcases Nat.lt_or_ge b 100 with h | h
@@ -103,7 +103,7 @@ theorem L4_spec {b n : ℕ} (hb : 3 ≤ b) :
       _ ≤ P := Nat.mul_le_mul_right _ hbn
   set c := Nat.clog 2 (3 * P) with hc
   have h1 : 3 * P ≤ 2 ^ c := Nat.le_pow_clog (by norm_num) _
-  have h2 : 2 ^ c.pred < 3 * P := Nat.pow_pred_clog_lt_self (by norm_num) (by omega)
+  have h2 : 2 ^ c.pred < 3 * P := Nat.pow_pred_clog_lt_self 2 (by omega)
   have hc2 : 2 ≤ c := by
     by_contra h
     have : 2 ^ c ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -448,7 +448,7 @@ theorem prod_g4_ge : ∀ d j : ℕ, ((F5 d : ℚ) : ℝ) ≤ ∏ i ∈ Finset.Ic
     · rw [Nat.div_eq_of_lt hd, Nat.mod_eq_of_lt hd, pow_zero, one_mul]
       calc (33 / 20 : ℝ) ^ d = ∏ _i ∈ Finset.Ico j (j + d), (33 / 20 : ℝ) := by
             rw [Finset.prod_const, Nat.card_Ico]; congr 1; omega
-        _ ≤ _ := Finset.prod_le_prod (fun _ _ => by norm_num) fun i _ => g4_ge i
+        _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => by norm_num) fun i _ => g4_ge i
     · have h := ih (d - 3) (by omega) (j + 3)
       rw [F5_cast, show j + 3 + (d - 3) = j + d by omega] at h
       rw [← Finset.prod_Ico_consecutive _ (show j ≤ j + 3 by omega) (show j + 3 ≤ j + d by omega)]
@@ -640,7 +640,7 @@ theorem card_kill4_le (k : ℕ)
     simp only [hW0 (by omega), hP0 (by omega), Finset.card_empty, Nat.cast_zero,
       Finset.sum_const_zero, add_zero] at hK
     have hg : g4 k = 181 / 100 := by
-      unfold g4; rw [if_neg (not_K3'_lt (by omega))]
+      unfold g4; rw [ite_eq_right (not_K3'_lt (by omega))]
     rw [hg]
     rcases Nat.lt_or_ge k 4 with hk4 | hk4
     · have : (Finset.range (2 ^ (k + 1))).filter
@@ -656,7 +656,7 @@ theorem card_kill4_le (k : ℕ)
       have hp : ∏ i ∈ Finset.Ico 0 4, g4 i = (181 / 100 : ℝ) ^ 4 := by
         have : ∀ i ∈ Finset.Ico 0 4, g4 i = 181 / 100 := fun i hi => by
           have := (Finset.mem_Ico.1 hi).2
-          unfold g4; rw [if_neg (not_K3'_lt (by omega))]
+          unfold g4; rw [ite_eq_right (not_K3'_lt (by omega))]
         rw [Finset.prod_congr rfl this, Finset.prod_const]; simp
       rw [hp] at h2
       norm_num at h1 h2 ⊢
@@ -690,7 +690,7 @@ theorem card_kill4_le (k : ℕ)
           have ha : ∏ i ∈ Finset.Ico 0 7, g4 i = (181 / 100 : ℝ) ^ 7 := by
             have : ∀ i ∈ Finset.Ico 0 7, g4 i = 181 / 100 := fun i hi => by
               have := (Finset.mem_Ico.1 hi).2
-              unfold g4; rw [if_neg (not_K3'_lt (by omega))]
+              unfold g4; rw [ite_eq_right (not_K3'_lt (by omega))]
             rw [Finset.prod_congr rfl this, Finset.prod_const]; simp
           have hb : (33 / 20 : ℝ) ^ 2 ≤ ∏ i ∈ Finset.Ico 7 9, g4 i := by
             rw [show Finset.Ico 7 9 = {7, 8} by decide, Finset.prod_pair (by norm_num), sq]
@@ -748,10 +748,10 @@ theorem card_kill4_le (k : ℕ)
         simp only [hv]
         by_cases h3b : b = 3
         · subst h3b
-          rw [if_pos rfl, if_pos ⟨n₀, hn₀⟩, lag4_three]
-        · rw [if_neg h3b]
+          rw [ite_eq_left rfl, ite_eq_left ⟨n₀, hn₀⟩, lag4_three]
+        · rw [ite_eq_right h3b]
           unfold w4
-          rw [if_neg (by have := hB.2; omega)]
+          rw [ite_eq_right (by have := hB.2; omega)]
           push_cast; rfl
       rw [hvb]; linarith
     have hsum := Finset.sum_le_sum hwin
@@ -765,7 +765,7 @@ theorem card_kill4_le (k : ℕ)
       congr 2
       refine Finset.sum_congr rfl fun b hb => ?_
       have := (Finset.mem_Ioc.1 hb).1
-      simp only [hv, if_neg (show b ≠ 3 by omega)]
+      simp only [hv, ite_eq_right (show b ≠ 3 by omega)]
     have hT := sum_w4_le (2 ^ (k + 3))
     have hT' := mul_le_mul_of_nonneg_right hT hck
     rw [hsplit, add_mul] at hsum
@@ -776,12 +776,12 @@ theorem card_kill4_le (k : ℕ)
     unfold g4
     by_cases hk3 : K3' (k + 1)
     · have hv3 : v 3 = 4 / ((F5 6 : ℚ) : ℝ) := by simp [hv, hk3]
-      rw [if_pos hk3]
+      rw [ite_eq_left hk3]
       have h6 : v 3 * cnt bad4 k ≤ 16473 / 100000 * cnt bad4 k := by
         rw [hv3]; exact mul_le_mul_of_nonneg_right e6 hck
       linarith
     · have hv3 : v 3 = 0 := by simp [hv, hk3]
-      rw [if_neg hk3]
+      rw [ite_eq_right hk3]
       have h6 : v 3 * cnt bad4 k = 0 := by rw [hv3, zero_mul]
       linarith
 

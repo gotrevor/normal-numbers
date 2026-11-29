@@ -105,8 +105,8 @@ theorem isCoprimeMultiplicativeInt_zOmegaInt (z : ℂ) :
 theorem norm_zOmegaInt_le_one {z : ℂ} (hz : ‖z‖ = 1) (n : ℤ) : ‖zOmegaInt z n‖ ≤ 1 := by
   rw [zOmegaInt, Erdos67b.positiveIntExtension]
   by_cases h : 0 < n
-  · rw [if_pos h, norm_pow, hz, one_pow]
-  · rw [if_neg h, norm_zero]; norm_num
+  · rw [ite_eq_left h, norm_pow, hz, one_pow]
+  · rw [ite_eq_right h, norm_zero]; norm_num
 
 /-! ## The archimedean certificate transfers verbatim
 

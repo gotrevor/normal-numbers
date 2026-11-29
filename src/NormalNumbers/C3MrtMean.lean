@@ -92,6 +92,8 @@ theorem sum_range_deep_le {b : ℕ} (hb : 2 ≤ b) (P D N : ℕ) (hN : D + 3 ≤
 
 /-! ### The reduction, parametric in the depth schedule -/
 
+-- v4.36 port: the elaborator's `whnf` calls cost more now that `Real` arithmetic is visible; proof text unchanged.
+set_option maxHeartbeats 800000 in
 /-- **The sharpened reduction.**  Any depth schedule `Dsch` along which
 (i) the twisted `Dsch N`-point correlations tend to `0`, and
 (ii) the *mean* discarded phase `LL(N)/b^{Dsch N}` tends to `0`,

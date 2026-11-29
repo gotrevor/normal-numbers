@@ -209,7 +209,7 @@ theorem pairMeanAvgZero_of_large_pairs (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ 
           + (if W < p then ((primesLe W).card : ℝ) else ((primesLe w).card : ℝ)) := by
       intro p hp
       by_cases hpW : W < p
-      · rw [if_pos hpW, if_pos hpW,
+      · rw [ite_eq_left hpW, ite_eq_left hpW,
           ← Finset.sum_filter_add_sum_filter_not (primesLe w) (fun q => W < q) (fun q => S p q N)]
         have : ∑ q ∈ (primesLe w).filter (fun q => ¬ W < q), S p q N
             ≤ ((primesLe W).card : ℝ) := by
@@ -225,7 +225,7 @@ theorem pairMeanAvgZero_of_large_pairs (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ 
                     ⟨Finset.mem_range.mpr (by omega), prime_of_mem_primesLe hq.1⟩
                 exact_mod_cast Finset.card_le_card this
         linarith
-      · rw [if_neg hpW, if_neg hpW, zero_add]
+      · rw [ite_eq_right hpW, ite_eq_right hpW, zero_add]
         calc ∑ q ∈ primesLe w, S p q N ≤ ∑ q ∈ primesLe w, (1 : ℝ) :=
               Finset.sum_le_sum fun q _ => hS1 p q N
           _ = ((primesLe w).card : ℝ) := by simp
@@ -243,7 +243,7 @@ theorem pairMeanAvgZero_of_large_pairs (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ 
           (if W < p then ((primesLe W).card : ℝ) else ((primesLe w).card : ℝ))
           ≤ ((primesLe w).card : ℝ) * ((primesLe W).card : ℝ) := by
         rw [Finset.sum_congr rfl (fun p hp => by
-          rw [if_pos (Finset.mem_filter.mp hp).2]), Finset.sum_const, nsmul_eq_mul]
+          rw [ite_eq_left (Finset.mem_filter.mp hp).2]), Finset.sum_const, nsmul_eq_mul]
         have : (((primesLe w).filter (fun p => W < p)).card : ℝ) ≤ ((primesLe w).card : ℝ) := by
           exact_mod_cast Finset.card_le_card (Finset.filter_subset _ _)
         nlinarith [Nat.cast_nonneg (α := ℝ) ((primesLe W).card)]
@@ -251,7 +251,7 @@ theorem pairMeanAvgZero_of_large_pairs (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ 
           (if W < p then ((primesLe W).card : ℝ) else ((primesLe w).card : ℝ))
           ≤ ((primesLe W).card : ℝ) * ((primesLe w).card : ℝ) := by
         rw [Finset.sum_congr rfl (fun p hp => by
-          rw [if_neg (Finset.mem_filter.mp hp).2]), Finset.sum_const, nsmul_eq_mul]
+          rw [ite_eq_right (Finset.mem_filter.mp hp).2]), Finset.sum_const, nsmul_eq_mul]
         have : (((primesLe w).filter (fun p => ¬ W < p)).card : ℝ) ≤ ((primesLe W).card : ℝ) := by
           have : (primesLe w).filter (fun p => ¬ W < p) ⊆ primesLe W := by
             intro q hq
@@ -298,7 +298,7 @@ lemma pairAvg_phase_omegaTail (b : ℕ) (t : ℝ) (w N : ℕ) :
   refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
   by_cases hpq : p = q
   · simp [hpq]
-  · simp only [if_neg hpq, heq p q]
+  · simp only [ite_eq_right hpq, heq p q]
 
 /-- **THE WEAKENED OPEN LEAF.**  Only the *average* over pairs of distinct primes `≤ w` of the
 orbit-difference means has to be small — the exact input BSZ/Kátai consume. -/
@@ -425,8 +425,8 @@ theorem pairDecorrAvgSum_le_vdC (b : ℕ) (t : ℝ) (w R K : ℕ) (hw : 2 ≤ w)
     intro p q
     have hnn : 0 ≤ Real.sqrt (A p q) + 2 * (K : ℝ) / R := by positivity
     by_cases hpq : p = q
-    · rw [if_pos hpq]; exact hnn
-    · rw [if_neg hpq]
+    · rw [ite_eq_left hpq]; exact hnn
+    · rw [ite_eq_right hpq]
       have hmain := norm_mean_le_vdC (fun i => phase (t * pairTail b p q i)) R K hR hK
         (fun n => le_of_eq (norm_phase _))
       have heq : fullMean (fun n => phase (t * (omegaTail b (p * n) - omegaTail b (q * n)))) R

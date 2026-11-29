@@ -6,6 +6,8 @@ Authors: Trevor Morris
 import NormalNumbers.SchmidtGames
 import NormalNumbers.CantorLiouvilleAll
 import NormalNumbers.EntropyProfiles
+import NormalNumbers.UniformPMF
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # `K ∩ BAD ∩ normal`: a badly approximable Cantor point normal to every base prime to 3
@@ -180,7 +182,7 @@ noncomputable def cylLeft (w : List Bool) : ℝ :=
   ∑ i ∈ Finset.range w.length, (if w.getD i false then 2 else 0) / (3 : ℝ) ^ (i + 1)
 
 /-- The closed cylinder of `w`. -/
-def cyl (w : List Bool) : Set ℝ := Set.Icc (cylLeft w) (cylLeft w + 1 / 3 ^ w.length)
+noncomputable def cyl (w : List Bool) : Set ℝ := Set.Icc (cylLeft w) (cylLeft w + 1 / 3 ^ w.length)
 
 /-- The child `w ++ u` avoids every obstacle charged to the stage with prefix `w`. -/
 def Alive (r : ℕ) (c : ℝ) (w u : List Bool) : Prop :=
@@ -214,13 +216,13 @@ theorem measurable_build (r : ℕ) (c : ℝ) (s : ℕ) : Measurable (build r c s
   | zero => exact measurable_const
   | succ s ih =>
     have hb : Measurable fun ω : ℕ → Bool => (fun i : Fin (2 * r) => ω (2 * r * s + i)) :=
-      measurable_pi_lambda _ fun i => measurable_pi_apply _
+      Measurable.of_eval fun i => measurable_pi_apply _
     have hg : Measurable fun x : List Bool × (Fin (2 * r) → Bool) =>
         x.1 ++ sel r c x.1 (List.ofFn x.2) := measurable_of_countable _
     exact hg.comp (ih.prodMk hb)
 
 theorem measurable_descent (r : ℕ) (c : ℝ) : Measurable (descent r c) := by
-  refine measurable_pi_lambda _ fun i => ?_
+  refine Measurable.of_eval fun i => ?_
   exact (measurable_from_top (f := fun l : List Bool => l.getD i false)).comp
     (measurable_build r c (i + 1))
 
@@ -646,7 +648,7 @@ noncomputable def repC (w : List Bool) : List Bool :=
   if h : ∃ v : List Bool, v.length = 2 * 5 ∧ Alive 5 c₀ w v then h.choose else []
 
 theorem repC_ok : RepOK repC := fun w => by
-  unfold repC; rw [dif_pos (exists_alive w)]; exact (exists_alive w).choose_spec
+  unfold repC; rw [dite_eq_left (exists_alive w)]; exact (exists_alive w).choose_spec
 
 theorem sel_eq_selR (w u : List Bool) : sel 5 c₀ w u = selR repC w u := by
   unfold sel selR repC; split_ifs with h1 h2 <;> first | rfl | exact absurd (exists_alive w) h2
@@ -765,7 +767,7 @@ local instance : MeasurableSingletonClass (List Bool) := ⟨fun _ => trivial⟩
 
 theorem measurable_blk (s t : ℕ) : Measurable fun ω : ℕ → Bool => blk ω s t := by
   have hb : Measurable fun ω : ℕ → Bool => (fun i : Fin 10 => ω (10 * Nat.pair s t + i)) :=
-    measurable_pi_lambda _ fun i => measurable_pi_apply _
+    Measurable.of_eval fun i => measurable_pi_apply _
   exact (measurable_of_countable (fun f : Fin 10 → Bool => List.ofFn f)).comp hb
 
 theorem measurable_selU (w : List Bool) (s : ℕ) : Measurable fun ω => selU w ω s := by
@@ -773,7 +775,11 @@ theorem measurable_selU (w : List Bool) (s : ℕ) : Measurable fun ω => selU w 
   have hset : ∀ t, MeasurableSet {ω : ℕ → Bool | Alive 5 c₀ w (blk ω s t) ∨
       ¬ ∃ t', Alive 5 c₀ w (blk ω s t')} := by
     intro t
-    refine (measurable_blk s t (MeasurableSpace.measurableSet_top (s := {v | Alive 5 c₀ w v}))).union ?_
+    -- v4.36 port: split the disjunction with `Set.setOf_or` (no longer matched definitionally).
+    rw [Set.ofPred_or]
+    refine MeasurableSet.union ?_ ?_
+    · have h := measurable_blk s t (MeasurableSpace.measurableSet_top (s := {v | Alive 5 c₀ w v}))
+      rwa [Set.preimage_ofPred_eq] at h
     have : {ω : ℕ → Bool | ¬ ∃ t', Alive 5 c₀ w (blk ω s t')} =
         ⋂ t', (fun ω => blk ω s t') ⁻¹' {v | Alive 5 c₀ w v}ᶜ := by ext; simp
     change MeasurableSet {ω : ℕ → Bool | ¬ ∃ t', Alive 5 c₀ w (blk ω s t')}
@@ -796,7 +802,7 @@ theorem measurable_buildU (s : ℕ) : Measurable (buildU s) := by
     exact h2.comp (measurable_id.prodMk ih)
 
 theorem measurable_descentU : Measurable descentU := by
-  refine measurable_pi_lambda _ fun i => ?_
+  refine Measurable.of_eval fun i => ?_
   exact (measurable_from_top (f := fun l : List Bool => l.getD i false)).comp (measurable_buildU (i + 1))
 end MeasU
 
@@ -849,7 +855,7 @@ theorem idx_key (s t : ℕ) (i : Fin 10) : Nat.unpair ((10 * Nat.pair s t + i) /
 theorem mset_coord {P : ℕ × ℕ → Prop} {s t : ℕ} (hP : P (s, t)) (i : Fin 10) (b : Bool) :
     MeasurableSet[MS P] {ω : ℕ → Bool | ω (10 * Nat.pair s t + i) = b} :=
   le_iSup₂ (f := fun j (_ : j ∈ {j : ℕ | P (Nat.unpair (j / 10))}) => mcoord j)
-    (10 * Nat.pair s t + i) (by simp only [Set.mem_setOf_eq, idx_key]; exact hP) _ ⟨{b}, trivial, rfl⟩
+    (10 * Nat.pair s t + i) (by simp only [Set.mem_ofPred_eq, idx_key]; exact hP) _ ⟨{b}, trivial, rfl⟩
 
 theorem mset_blk {P : ℕ × ℕ → Prop} {s t : ℕ} (hP : P (s, t)) (X : Set (List Bool)) :
     MeasurableSet[MS P] {ω : ℕ → Bool | blk ω s t ∈ X} := by
@@ -857,7 +863,7 @@ theorem mset_blk {P : ℕ × ℕ → Prop} {s t : ℕ} (hP : P (s, t)) (X : Set 
       ⋃ (f : Fin 10 → Bool) (_ : List.ofFn f ∈ X), ⋂ i : Fin 10,
         {ω : ℕ → Bool | ω (10 * Nat.pair s t + i) = f i} := by
     ext ω
-    simp only [Set.mem_setOf_eq, Set.mem_iUnion, Set.mem_iInter, exists_prop]
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_iInter, exists_prop]
     constructor
     · intro h; exact ⟨fun i => ω (10 * Nat.pair s t + i), h, fun i => rfl⟩
     · rintro ⟨f, hf, hω⟩
@@ -879,7 +885,7 @@ theorem indep_MS {P Q : ℕ × ℕ → Prop} (h : ∀ x, P x → ¬ Q x) {A B : 
     coinMeasure (A ∩ B) = coinMeasure A * coinMeasure B := by
   have hind : ProbabilityTheory.iIndep mcoord coinMeasure := by
     have := ProbabilityTheory.iIndepFun_infinitePi
-      (P := fun _ : ℕ => (PMF.uniformOfFintype Bool).toMeasure) (X := fun _ (b : Bool) => b)
+      (P := fun _ : ℕ => (uniformPMF Bool).toMeasure) (X := fun _ (b : Bool) => b)
       (fun _ => measurable_id)
     exact (ProbabilityTheory.iIndepFun_iff_iIndep _ _ _).1 this
   have hI := ProbabilityTheory.indep_iSup_of_disjoint (fun j => (measurable_pi_apply j).comap_le)
@@ -897,11 +903,11 @@ def blkVec (ω : ℕ → Bool) (s t : ℕ) : Fin 10 → Bool := fun i => ω (10 
 
 theorem coin_blkVec (s t : ℕ) (F : Finset (Fin 10 → Bool)) :
     coinMeasure {ω | blkVec ω s t ∈ F} = F.card / 1024 := by
-  have hm : Measurable fun ω => blkVec ω s t := measurable_pi_lambda _ fun i => measurable_pi_apply _
+  have hm : Measurable fun ω => blkVec ω s t := Measurable.of_eval fun i => measurable_pi_apply _
   have hinj : Function.Injective fun i : Fin 10 => 10 * Nat.pair s t + (i : ℕ) :=
     fun a b h => Fin.ext (by simpa using h)
   have hmap := Measure.map_infinitePi_infinitePi_of_inj
-    (P := fun _ : ℕ => (PMF.uniformOfFintype Bool).toMeasure) hinj
+    (P := fun _ : ℕ => (uniformPMF Bool).toMeasure) hinj
   have h1 : coinMeasure {ω | blkVec ω s t ∈ F} = (coinMeasure.map fun ω => blkVec ω s t) ↑F := by
     rw [Measure.map_apply hm F.finite_toSet.measurableSet]; rfl
   rw [h1]
@@ -909,11 +915,11 @@ theorem coin_blkVec (s t : ℕ) (F : Finset (Fin 10 → Bool)) :
   rw [show (fun ω : ℕ → Bool => blkVec ω s t) = fun ω i => ω (10 * Nat.pair s t + (i : ℕ)) from rfl,
     hmap, ← MeasureTheory.sum_measure_singleton]
   have hs : ∀ f : Fin 10 → Bool,
-      Measure.infinitePi (fun _ : Fin 10 => (PMF.uniformOfFintype Bool).toMeasure) {f} = 1 / 1024 := by
+      Measure.infinitePi (fun _ : Fin 10 => (uniformPMF Bool).toMeasure) {f} = 1 / 1024 := by
     intro f
     rw [Measure.infinitePi_singleton_of_fintype]
     simp only [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
-      PMF.uniformOfFintype_apply, Fintype.card_bool, Finset.prod_const, Finset.card_univ,
+      uniformPMF_apply, Fintype.card_bool, Finset.prod_const, Finset.card_univ,
       Fintype.card_fin]
     rw [← ENNReal.inv_pow]; norm_num
   simp only [hs, Finset.sum_const, nsmul_eq_mul]
@@ -924,7 +930,7 @@ theorem coin_blk_eq (s t : ℕ) (f : Fin 10 → Bool) :
   have := coin_blkVec s t {f}
   rw [Finset.card_singleton, Nat.cast_one] at this
   rw [← this]; congr 1; ext ω
-  simp only [Set.mem_setOf_eq, Finset.mem_singleton, blk]
+  simp only [Set.mem_ofPred_eq, Finset.mem_singleton, blk]
   exact ⟨fun h => List.ofFn_injective h, fun h => by rw [← h]; rfl⟩
 
 theorem coin_dead (w : List Bool) (s t : ℕ) :
@@ -955,7 +961,7 @@ theorem selU_eq_iff {w v : List Bool} (hv : Alive 5 c₀ w v) (ω : ℕ → Bool
   · have hspec := Nat.find_spec (p := fun t => Alive 5 c₀ w (blk ω s t) ∨
         ¬ ∃ t', Alive 5 c₀ w (blk ω s t')) (firstAlive._proof_1 w ω s)
     have hT : Alive 5 c₀ w (blk ω s (firstAlive w ω s)) := hspec.resolve_right (not_not.2 hex)
-    have hsel : selU w ω s = blk ω s (firstAlive w ω s) := by unfold selU; rw [if_pos hT]
+    have hsel : selU w ω s = blk ω s (firstAlive w ω s) := by unfold selU; rw [ite_eq_left hT]
     have hmin : ∀ t' < firstAlive w ω s, ¬ Alive 5 c₀ w (blk ω s t') := fun t' ht' h =>
       Nat.find_min (firstAlive._proof_1 w ω s) ht' (Or.inl h)
     rw [hsel]
@@ -971,7 +977,7 @@ theorem selU_eq_iff {w v : List Bool} (hv : Alive 5 c₀ w v) (ω : ℕ → Bool
         rw [this, hb]
       · exact absurd hex (by push Not; exact hn)
   · push Not at hex
-    have hsel : selU w ω s = repC w := by unfold selU; rw [if_neg (hex _)]
+    have hsel : selU w ω s = repC w := by unfold selU; rw [ite_eq_right (hex _)]
     rw [hsel]
     constructor
     · intro h; exact Or.inr ⟨hex, h⟩
@@ -988,7 +994,7 @@ theorem selU_eq_iff' (w v : List Bool) (ω : ℕ → Bool) (s : ℕ) :
   · have hspec := Nat.find_spec (p := fun t => Alive 5 c₀ w (blk ω s t) ∨
         ¬ ∃ t', Alive 5 c₀ w (blk ω s t')) (firstAlive._proof_1 w ω s)
     have hT : Alive 5 c₀ w (blk ω s (firstAlive w ω s)) := hspec.resolve_right (not_not.2 hex)
-    have hsel : selU w ω s = blk ω s (firstAlive w ω s) := by unfold selU; rw [if_pos hT]
+    have hsel : selU w ω s = blk ω s (firstAlive w ω s) := by unfold selU; rw [ite_eq_left hT]
     have hmin : ∀ t' < firstAlive w ω s, ¬ Alive 5 c₀ w (blk ω s t') := fun t' ht' h =>
       Nat.find_min (firstAlive._proof_1 w ω s) ht' (Or.inl h)
     rw [hsel]
@@ -1003,7 +1009,7 @@ theorem selU_eq_iff' (w v : List Bool) (ω : ℕ → Bool) (s : ℕ) :
         rw [this, hb]
       · exact absurd hex (by push Not; exact hn)
   · push Not at hex
-    have hsel : selU w ω s = repC w := by unfold selU; rw [if_neg (hex _)]
+    have hsel : selU w ω s = repC w := by unfold selU; rw [ite_eq_right (hex _)]
     rw [hsel]
     constructor
     · intro h; exact Or.inr ⟨hex, h⟩
@@ -1034,8 +1040,8 @@ theorem mset_selU (w v : List Bool) (s : ℕ) :
   · refine (MeasurableSet.iInter fun t =>
       mset_blk (P := fun x => x.1 = s) (s := s) (t := t) rfl (deadL w)).inter ?_
     by_cases h : repC w = v
-    · simp only [h, Set.setOf_true]; exact @MeasurableSet.univ _ (MS _)
-    · simp only [h, Set.setOf_false]; exact @MeasurableSet.empty _ (MS _)
+    · simp only [h, Set.ofPred_true]; exact @MeasurableSet.univ _ (MS _)
+    · simp only [h, Set.ofPred_false]; exact @MeasurableSet.empty _ (MS _)
 
 theorem mset_buildU (s : ℕ) (w : List Bool) :
     MeasurableSet[MS fun x => x.1 < s] {ω | buildU s ω = w} := by
@@ -1043,14 +1049,14 @@ theorem mset_buildU (s : ℕ) (w : List Bool) :
   | zero =>
     show MeasurableSet[MS _] {_ω : ℕ → Bool | ([] : List Bool) = w}
     by_cases h : ([] : List Bool) = w
-    · simp only [h, Set.setOf_true]; exact @MeasurableSet.univ _ (MS _)
-    · simp only [h, Set.setOf_false]; exact @MeasurableSet.empty _ (MS _)
+    · simp only [h, Set.ofPred_true]; exact @MeasurableSet.univ _ (MS _)
+    · simp only [h, Set.ofPred_false]; exact @MeasurableSet.empty _ (MS _)
   | succ s ih =>
     by_cases hw : w.length = 10 * (s + 1)
     · have : {ω | buildU (s + 1) ω = w} =
           {ω | buildU s ω = w.take (10 * s)} ∩ {ω | selU (w.take (10 * s)) ω s = w.drop (10 * s)} := by
         ext ω
-        simp only [Set.mem_setOf_eq, Set.mem_inter_iff, buildU]
+        simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, buildU]
         constructor
         · intro h
           have hl := length_buildU ω s
@@ -1060,7 +1066,7 @@ theorem mset_buildU (s : ℕ) (w : List Bool) :
       exact (MS_mono (fun x (hx : x.1 < s) => by omega) _ (ih _)).inter
         (MS_mono (fun x (hx : x.1 = s) => by omega) _ (mset_selU _ _ s))
     · have : {ω | buildU (s + 1) ω = w} = ∅ := by
-        ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+        ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
         intro h; apply hw; rw [← h, length_buildU]
       rw [this]; exact @MeasurableSet.empty _ (MS _)
 
@@ -1078,7 +1084,7 @@ theorem coin_deadRun (w : List Bool) (s t : ℕ) :
   | zero => simp [deadRun]
   | succ t ih =>
     have : deadRun w s (t + 1) = deadRun w s t ∩ {ω | blk ω s t ∈ deadL w} := by
-      ext ω; simp only [deadRun, Set.mem_iInter, Set.mem_inter_iff, Set.mem_setOf_eq]
+      ext ω; simp only [deadRun, Set.mem_iInter, Set.mem_inter_iff, Set.mem_ofPred_eq]
       constructor
       · intro h; exact ⟨fun t' ht' => h t' (by omega), h t (by omega)⟩
       · rintro ⟨h1, h2⟩ t' ht'
@@ -1161,7 +1167,7 @@ theorem buildU_succ_uniform (s : ℕ) (w v : List Bool) (hv : v.length = 10 ∧ 
   · have hset : {ω | buildU (s + 1) ω = w ++ v} =
         {ω | buildU s ω = w} ∩ {ω | selU w ω s = v} := by
       ext ω
-      simp only [Set.mem_setOf_eq, Set.mem_inter_iff, buildU]
+      simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, buildU]
       constructor
       · intro h
         have h1 := (List.append_inj h (by rw [length_buildU, hw])).1
@@ -1171,10 +1177,10 @@ theorem buildU_succ_uniform (s : ℕ) (w v : List Bool) (hv : v.length = 10 ∧ 
     rw [hset, indep_MS (P := fun x => x.1 < s) (Q := fun x => x.1 = s) (fun x hP hQ => by omega)
       (mset_buildU s w) (mset_selU w v s), mul_assoc, coin_selU s w v hv, mul_one]
   · have h1 : {ω | buildU s ω = w} = ∅ := by
-      ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+      ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
       intro h; exact hw (h ▸ length_buildU ω s)
     have h2 : {ω | buildU (s + 1) ω = w ++ v} = ∅ := by
-      ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+      ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
       intro h
       have := congrArg List.length h
       rw [length_buildU, List.length_append, hv.1] at this
@@ -1392,7 +1398,7 @@ theorem tailProd_nonneg (ξ : ℝ) (a M : ℕ) : 0 ≤ tailProd ξ a M :=
   Finset.prod_nonneg fun _ _ => abs_nonneg _
 
 theorem tailProd_le_one (ξ : ℝ) (a M : ℕ) : tailProd ξ a M ≤ 1 :=
-  Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+  Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
 
 theorem tailProd_mul (ξ : ℝ) {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
     tailProd ξ a b * tailProd ξ b c = tailProd ξ a c :=
@@ -1429,7 +1435,7 @@ theorem integral_buildU (S : ℕ) (G : List Bool → ℂ) :
     · intro w _ hw; simp [Set.indicator, Ne.symm hw]
     · intro h; exact absurd (buildU_mem_LS ω S) h
   simp_rw [hpt]
-  rw [integral_finset_sum _ fun w _ => (integrable_const _).indicator (mset_buildU' S w)]
+  rw [integral_finsetSum _ fun w _ => (integrable_const _).indicator (mset_buildU' S w)]
   exact Finset.sum_congr rfl fun w _ => integral_indicator_const _ (mset_buildU' S w)
 
 theorem integral_buildU_succ (S : ℕ) (G : List Bool → ℂ) :
@@ -1449,24 +1455,24 @@ theorem integral_buildU_succ (S : ℕ) (G : List Bool → ℂ) :
     rw [Finset.sum_eq_single w0, Finset.sum_eq_single f0]
     · simp [Set.indicator, hb]
     · intro f _ hf
-      simp only [Set.indicator, Set.mem_setOf_eq, hb]
-      rw [if_neg]; intro h
+      simp only [Set.indicator, Set.mem_ofPred_eq, hb]
+      rw [ite_eq_right]; intro h
       exact hf (List.ofFn_injective (List.append_cancel_left h)).symm
     · intro h; exact absurd (Finset.mem_univ _) h
     · intro w hw hne
       refine Finset.sum_eq_zero fun f _ => ?_
-      simp only [Set.indicator, Set.mem_setOf_eq, hb]
-      rw [if_neg]; intro h
+      simp only [Set.indicator, Set.mem_ofPred_eq, hb]
+      rw [ite_eq_right]; intro h
       exact hne (List.append_inj h (by rw [length_buildU, length_of_mem_LS hw])).1.symm
     · intro h; exact absurd (buildU_mem_LS ω S) h
   simp_rw [hpt]
   have hm : ∀ (w : List Bool) (f : Fin 10 → Bool),
       MeasurableSet {ω | buildU (S + 1) ω = w ++ List.ofFn f} := fun w f =>
     mset_buildU' _ _
-  rw [integral_finset_sum _ fun w _ => integrable_finset_sum _ fun f _ =>
+  rw [integral_finsetSum _ fun w _ => integrable_finsetSum _ fun f _ =>
     (integrable_const _).indicator (hm w f)]
   refine Finset.sum_congr rfl fun w _ => ?_
-  rw [integral_finset_sum _ fun f _ => (integrable_const _).indicator (hm w f)]
+  rw [integral_finsetSum _ fun f _ => (integrable_const _).indicator (hm w f)]
   exact Finset.sum_congr rfl fun f _ => integral_indicator_const _ (hm w f)
 
 /-- The alive average of the child characters is `ρ − deadErr`.  Proved. -/
@@ -1519,7 +1525,7 @@ theorem prefChar_succ (ξ : ℝ) (S : ℕ) :
       rw [eq_div_iff hc]; exact h2
     · have : {ω | buildU (S + 1) ω = w ++ List.ofFn f} = ∅ := by
         ext ω
-        simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+        simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
         intro h
         change buildU S ω ++ selU (buildU S ω) ω S = w ++ List.ofFn f at h
         have h1 := (List.append_inj h (by rw [length_buildU, hl])).1
@@ -2092,11 +2098,11 @@ theorem measurable_descentG (A : List Bool → List Bool → Prop) (R : ℕ) : M
     | zero => exact measurable_const
     | succ s ih =>
       have hb : Measurable fun ω : ℕ → Bool => (fun i : Fin R => ω (R * s + i)) :=
-        measurable_pi_lambda _ fun i => measurable_pi_apply _
+        Measurable.of_eval fun i => measurable_pi_apply _
       have hg : Measurable fun x : List Bool × (Fin R → Bool) =>
           x.1 ++ selG A R x.1 (List.ofFn x.2) := measurable_of_countable _
       exact hg.comp (ih.prodMk hb)
-  refine measurable_pi_lambda _ fun i => ?_
+  refine Measurable.of_eval fun i => ?_
   exact (measurable_from_top (f := fun l : List Bool => l.getD i false)).comp (hb (i + 1))
 end MeasG
 
@@ -2457,7 +2463,7 @@ theorem integral_eq_sum_atoms (S : ℕ) (F : (ℕ → Bool) → ℂ) (hF : Integ
     · intro w _ hw; simp [Set.indicator, Ne.symm hw]
     · intro h; exact absurd (buildU_mem_LS ω S) h
   conv_lhs => rw [hpt]
-  rw [integral_finset_sum _ fun w _ => hF.indicator (mset_buildU' S w)]
+  rw [integral_finsetSum _ fun w _ => hF.indicator (mset_buildU' S w)]
   exact Finset.sum_congr rfl fun w _ => integral_indicator (mset_buildU' S w)
 
 theorem condChar_mul (ξ : ℝ) (s : ℕ) (w : List Bool) :
@@ -2494,7 +2500,7 @@ theorem integral_orth (S : ℕ) (ξ : ℝ) (G : List Bool → ℂ) :
   refine Finset.sum_eq_zero fun w _ => ?_
   rw [setIntegral_congr_fun (mset_buildU' S w)
     (g := fun ω => G w * (starRingEnd ℂ) (ee (ξ * cpt (descentU ω)) - condChar ξ S w))
-    (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω])]
+    (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω])]
   rw [integral_const_mul, integral_conj, integral_sub hie.integrableOn (integrable_const _),
     setIntegral_const, ← condChar_mul]
   simp
@@ -2684,7 +2690,7 @@ theorem condDiff_secondMoment_le {b : ℕ} (hb : 2 ≤ b) (h : ℤ) (C : ℕ) :
           ∑ n ∈ Finset.range N, ∫ ω, condDiff b C h n ω * (starRingEnd ℂ) (condDiff b C h N ω)
             ∂coinMeasure := by
         simp only [S, Finset.sum_mul]
-        refine integral_finset_sum _ fun n _ => ?_
+        refine integral_finsetSum _ fun n _ => ?_
         exact integrable_of_bdd ((hYm n).mul (Complex.continuous_conj.measurable.comp
           (hYm N))).aestronglyMeasurable (2 * 2) fun ω => by
             rw [norm_mul, Complex.norm_conj]
@@ -2792,7 +2798,7 @@ noncomputable def GC (h : ℤ) (C : ℕ) (Y : ℝ) : ℝ := ∏ k ∈ Finset.ran
 theorem GC_nonneg (h : ℤ) (C : ℕ) (Y : ℝ) : 0 ≤ GC h C Y := Finset.prod_nonneg fun _ _ => abs_nonneg _
 
 theorem GC_le_one (h : ℤ) (C : ℕ) (Y : ℝ) : GC h C Y ≤ 1 :=
-  Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+  Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
 
 theorem tendsto_GC {h : ℤ} {Y : ℝ} (hY : ∀ K : ℕ, (2 * h * 3 ^ K * Y : ℝ) ≠ round (2 * h * 3 ^ K * Y)) :
     Tendsto (fun C => GC h C Y) atTop (𝓝 0) := by
@@ -2825,7 +2831,7 @@ theorem tendsto_GC {h : ℤ} {Y : ℝ} (hY : ∀ K : ℕ, (2 * h * 3 ^ K * Y : �
       have hIco : ∏ i ∈ Finset.Ico Cj C, |Real.cos (2 * Real.pi * (h * 3 ^ i * Y))| ≤ θ := by
         rw [← Finset.mul_prod_erase _ _ hmem]
         have : ∏ i ∈ (Finset.Ico Cj C).erase k, |Real.cos (2 * Real.pi * (h * 3 ^ i * Y))| ≤ 1 :=
-          Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+          Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
         have h0 : 0 ≤ ∏ i ∈ (Finset.Ico Cj C).erase k, |Real.cos (2 * Real.pi * (h * 3 ^ i * Y))| :=
           Finset.prod_nonneg fun _ _ => abs_nonneg _
         nlinarith [abs_nonneg (Real.cos (2 * Real.pi * (h * 3 ^ k * Y)))]
@@ -2858,7 +2864,7 @@ theorem countable_exc {h : ℤ} (hh : h ≠ 0) :
     exact Set.mem_iUnion.2 ⟨K, Set.mem_iUnion.2 ⟨_, hK⟩⟩
   refine Set.Countable.mono this (Set.countable_iUnion fun K => Set.countable_iUnion fun m => ?_)
   refine Set.Subsingleton.countable fun v₁ h₁ v₂ h₂ => ?_
-  simp only [Set.mem_setOf_eq] at h₁ h₂
+  simp only [Set.mem_ofPred_eq] at h₁ h₂
   have hc : (2 * h * 3 ^ K : ℝ) ≠ 0 := by
     have : (h : ℝ) ≠ 0 := by exact_mod_cast hh
     positivity
@@ -2885,7 +2891,7 @@ theorem tendsto_integral_GC {h : ℤ} (hh : h ≠ 0) :
   have hnull := (countable_exc hh).measure_zero volume
   rw [ae_iff]
   refine measure_mono_null (fun v hv => ?_) hnull
-  simp only [Set.mem_setOf_eq] at hv ⊢
+  simp only [Set.mem_ofPred_eq] at hv ⊢
   by_contra hcon
   push Not at hcon
   exact hv fun _ => tendsto_GC hcon
@@ -3173,14 +3179,14 @@ theorem integral_comp_mul_condMean (s : ℕ) (G : List Bool → ℂ) {F : (ℕ �
       G w * (starRingEnd ℂ) (∫ ω in {ω | buildU s ω = w}, F ω ∂coinMeasure) := by
     rw [setIntegral_congr_fun (mset_buildU' s w)
       (g := fun ω => G w * (starRingEnd ℂ) (F ω))
-      (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]),
+      (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]),
       integral_const_mul, integral_conj]
   have eR : ∫ ω in {ω | buildU s ω = w}, G (buildU s ω) *
       (starRingEnd ℂ) (condMean F s (buildU s ω)) ∂coinMeasure =
       coinMeasure.real {ω | buildU s ω = w} • (G w * (starRingEnd ℂ) (condMean F s w)) := by
     rw [setIntegral_congr_fun (mset_buildU' s w)
       (g := fun _ => G w * (starRingEnd ℂ) (condMean F s w))
-      (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]), setIntegral_const]
+      (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]), setIntegral_const]
   rw [eL, eR, ← condMean_mul]
   simp only [map_mul, Complex.conj_ofReal, Complex.real_smul]
   ring
@@ -3201,7 +3207,7 @@ theorem condMean_condMean {s S : ℕ} (hsS : s ≤ S) {F : (ℕ → Bool) → �
   set ind : List Bool → ℂ := fun v => if v.take (10 * s) = w then 1 else 0
   have hind : ∀ ω, {ω | buildU s ω = w}.indicator (fun _ => (1 : ℂ)) ω = ind (buildU S ω) := by
     intro ω
-    simp only [Set.indicator, Set.mem_setOf_eq, ind, buildU_take hsS]
+    simp only [Set.indicator, Set.mem_ofPred_eq, ind, buildU_take hsS]
   have hFi : Integrable F coinMeasure := integrable_of_bdd hFm.aestronglyMeasurable B hFb
   have hGm : Measurable fun ω => condMean F S (buildU S ω) := measurable_comp_buildU S _
   have hGi : Integrable (fun ω => condMean F S (buildU S ω)) coinMeasure :=
@@ -3225,11 +3231,11 @@ theorem condMean_condMean {s S : ℕ} (hsS : s ≤ S) {F : (ℕ → Bool) → �
   have eL : ∫ ω in {ω | buildU S ω = v}, ind (buildU S ω) * condMean F S (buildU S ω) ∂coinMeasure =
       coinMeasure.real {ω | buildU S ω = v} • (ind v * condMean F S v) := by
     rw [setIntegral_congr_fun (mset_buildU' S v) (g := fun _ => ind v * condMean F S v)
-      (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]), setIntegral_const]
+      (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]), setIntegral_const]
   have eR : ∫ ω in {ω | buildU S ω = v}, ind (buildU S ω) * F ω ∂coinMeasure =
       ind v * ∫ ω in {ω | buildU S ω = v}, F ω ∂coinMeasure := by
     rw [setIntegral_congr_fun (mset_buildU' S v) (g := fun ω => ind v * F ω)
-      (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]), integral_const_mul]
+      (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]), integral_const_mul]
   rw [eL, eR, ← condMean_mul, Complex.real_smul]
   ring
 
@@ -3324,7 +3330,7 @@ theorem real_child (S : ℕ) (w : List Bool) (hl : w.length = 10 * S) (f : Fin 1
     rw [eq_div_iff hc]; exact h2
   · have : {ω | buildU (S + 1) ω = w ++ List.ofFn f} = ∅ := by
       ext ω
-      simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
       intro h
       change buildU S ω ++ selU (buildU S ω) ω S = w ++ List.ofFn f at h
       have h1 := (List.append_inj h (by rw [length_buildU, hl])).1
@@ -3344,7 +3350,7 @@ theorem setIntegral_buildU_succ (S : ℕ) {w : List Bool} (hw : w ∈ LS S) (G :
   have hind : {ω | buildU S ω = w}.indicator (fun ω => G (buildU (S + 1) ω)) =
       fun ω => H (buildU (S + 1) ω) := by
     funext ω
-    simp only [Set.indicator, Set.mem_setOf_eq, H, buildU_take (Nat.le_succ S)]
+    simp only [Set.indicator, Set.mem_ofPred_eq, H, buildU_take (Nat.le_succ S)]
   rw [← integral_indicator (mset_buildU' S w), hind, integral_buildU_succ S H]
   rw [Finset.sum_eq_single w]
   · refine Finset.sum_congr rfl fun f _ => ?_
@@ -3353,7 +3359,7 @@ theorem setIntegral_buildU_succ (S : ℕ) {w : List Bool} (hw : w ∈ LS S) (G :
   · intro w' hw' hne
     refine Finset.sum_eq_zero fun f _ => ?_
     simp only [H]
-    rw [List.take_left' (by rw [length_of_mem_LS hw']), if_neg hne, smul_zero]
+    rw [List.take_left' (by rw [length_of_mem_LS hw']), ite_eq_right hne, smul_zero]
   · intro h; exact absurd hw h
 
 /-- **One stage of the Cantor-continued character.**  On a stage-`S` atom, the next stage's
@@ -3496,7 +3502,7 @@ theorem localBiasRate_of_mixing {b : ℕ} (hM : LocalBiasMixing b) : LocalBiasRa
             ∑ n ∈ Finset.range N, ∫ ω, localBias b C h n ω * (starRingEnd ℂ) (localBias b C h N ω)
               ∂coinMeasure := by
           simp only [S, Finset.sum_mul]
-          refine integral_finset_sum _ fun n _ => ?_
+          refine integral_finsetSum _ fun n _ => ?_
           exact integrable_of_bdd ((hYm n).mul (Complex.continuous_conj.measurable.comp
             (hYm N))).aestronglyMeasurable (2 * 2) fun ω => by
               rw [norm_mul, Complex.norm_conj]
@@ -3561,7 +3567,7 @@ theorem setIntegral_eq_of_atoms {s S : ℕ} (hsS : s ≤ S) {F G : (ℕ → Bool
       ind v * ∫ ω in {ω | buildU S ω = v}, X ω ∂coinMeasure := by
     intro X
     rw [setIntegral_congr_fun (mset_buildU' S v) (g := fun ω => ind v * X ω)
-      (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]), integral_const_mul]
+      (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]), integral_const_mul]
   rw [e, e, h v hv]
 
 /-- **One stage of the conditional Cantor-continued character** (uses the uniformity of the
@@ -3577,7 +3583,7 @@ theorem condMean_contChar_succ (ξ : ℝ) {s t : ℕ} (hst : s ≤ t) (w : List 
     ((integrable_comp_buildU t _).sub (integrable_comp_buildU t _)) (fun v hv => ?_) w
   rw [setIntegral_contChar_succ ξ t hv]
   rw [setIntegral_congr_fun (mset_buildU' t v) (g := fun _ => contChar ξ v - deadCorr ξ v)
-    (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [Pi.sub_apply, hω]),
+    (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [Pi.sub_apply, hω]),
     setIntegral_const,
     Complex.real_smul]
   rfl
@@ -3709,12 +3715,12 @@ theorem biasMix_le_deadMix (b C : ℕ) (hb : 1 ≤ b) (h : ℤ) {n m : ℕ} (hnm
     (integrable_comp_buildU s (D t)).norm
   have hsum : Integrable (fun ω => ∑ t ∈ Finset.Ico (stageOf b C m) (stageOf b C m + k),
       ‖D t (buildU s ω)‖ + E) coinMeasure :=
-    (integrable_finset_sum _ fun t _ => hint t).add (integrable_const E)
+    (integrable_finsetSum _ fun t _ => hint t).add (integrable_const E)
   unfold biasMix
   refine (integral_mono (integrable_comp_buildU s (condMean (localBias b C h m) s)).norm
     hsum hpt).trans (le_of_eq ?_)
-  rw [integral_add (integrable_finset_sum _ fun t _ => hint t) (integrable_const E),
-    integral_finset_sum _ fun t _ => hint t]
+  rw [integral_add (integrable_finsetSum _ fun t _ => hint t) (integrable_const E),
+    integral_finsetSum _ fun t _ => hint t]
   simp [deadMix, D, s]
 
 /-- **Obstacle-phase node ⇒ mixing node.**  Proved (telescope, then `k → ∞`). -/
@@ -3912,6 +3918,16 @@ noncomputable def cExt (G : List Bool → ℂ) : ℕ → List Bool → ℂ
   | 0 => G
   | k + 1 => cExt (unifAvg G) k
 
+-- v4.36 port: the defining equations of `cExt`, checked after `delta` so that neither the elaborator
+-- nor the kernel compares `G` with `unifAvg G` (which now unfolds the 1024-term complex sum).
+theorem cExt_zero_eq (G : List Bool → ℂ) : cExt G 0 = G := by
+  delta cExt
+  rfl
+
+theorem cExt_succ_eq (G : List Bool → ℂ) (k : ℕ) : cExt G (k + 1) = cExt (unifAvg G) k := by
+  delta cExt
+  rfl
+
 /-- **One `resLaw` transition** (uniform resampling: `real_child`). -/
 theorem condMean_succ_alive (H : List Bool → ℂ) {s r : ℕ} (hsr : s ≤ r) (w : List Bool) :
     condMean (fun ω => H (buildU (r + 1) ω)) s w =
@@ -3923,7 +3939,7 @@ theorem condMean_succ_alive (H : List Bool → ℂ) {s r : ℕ} (hsr : s ≤ r) 
     (integrable_comp_buildU r _) (fun v hv => ?_) w
   rw [setIntegral_buildU_succ r hv]
   rw [setIntegral_congr_fun (mset_buildU' r v) (g := fun _ => aliveAvg H v)
-    (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]), setIntegral_const]
+    (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]), setIntegral_const]
   simp only [real_child r v (length_of_mem_LS hv), ite_smul, zero_smul]
   rw [Finset.sum_ite_mem, Finset.univ_inter]
   unfold aliveAvg
@@ -3940,7 +3956,7 @@ theorem condMean_cExt_telescope (s : ℕ) (w : List Bool) (k : ℕ) :
         ∑ j ∈ Finset.range k,
           condMean (fun ω => aliveDefect (cExt G j) (buildU (s + k - 1 - j) ω)) s w := by
   induction k with
-  | zero => intro G; simp [cExt]
+  | zero => intro G; simp [cExt_zero_eq]
   | succ k ih =>
     intro G
     have hstep : condMean (fun ω => G (buildU (s + (k + 1)) ω)) s w =
@@ -3948,9 +3964,9 @@ theorem condMean_cExt_telescope (s : ℕ) (w : List Bool) (k : ℕ) :
           condMean (fun ω => aliveDefect G (buildU (s + k) ω)) s w := by
       rw [show s + (k + 1) = s + k + 1 from rfl, condMean_succ_alive G (Nat.le_add_right s k),
         ← condMean_sub (integrable_comp_buildU _ _) (integrable_comp_buildU _ _)]
-      congr 1; funext ω; simp [aliveDefect]
+      refine congrArg (fun f => condMean f s w) (funext fun ω => ?_); simp [aliveDefect]
     rw [hstep, ih (unifAvg G), Finset.sum_range_succ']
-    simp only [cExt]
+    simp only [cExt_succ_eq, cExt_zero_eq]
     have e : ∀ j ∈ Finset.range k, condMean (fun ω => aliveDefect (cExt (unifAvg G) j)
         (buildU (s + k - 1 - j) ω)) s w = condMean (fun ω => aliveDefect (cExt (unifAvg G) j)
         (buildU (s + (k + 1) - 1 - (j + 1)) ω)) s w := fun j _ => by
@@ -4371,11 +4387,11 @@ theorem deadMix_le_first_add_defect (b C : ℕ) (h : ℤ) (n m t : ℕ) (ht : st
   have hB : ∀ j, Integrable (fun ω => ‖B j (buildU s ω)‖) coinMeasure := fun j =>
     (integrable_comp_buildU s (B j)).norm
   have hsum : Integrable (fun ω => ‖A (buildU s ω)‖ + ∑ j ∈ Finset.range k, ‖B j (buildU s ω)‖)
-      coinMeasure := hA.add (integrable_finset_sum _ fun j _ => hB j)
+      coinMeasure := hA.add (integrable_finsetSum _ fun j _ => hB j)
   unfold deadMix
   refine (integral_mono (integrable_comp_buildU s _).norm hsum hpt).trans (le_of_eq ?_)
-  rw [integral_add hA (integrable_finset_sum _ fun j _ => hB j),
-    integral_finset_sum _ fun j _ => hB j]
+  rw [integral_add hA (integrable_finsetSum _ fun j _ => hB j),
+    integral_finsetSum _ fun j _ => hB j]
   rfl
 
 /-- **First-order obstacle node.**  Believed 50% for `3 ∤ b`.  The uniform-continuation part:
@@ -4502,11 +4518,11 @@ theorem gMix_le (G : List Bool → ℂ) {s t : ℕ} (ht : s ≤ t) :
   have hB : ∀ j, Integrable (fun ω => ‖B j (buildU s ω)‖) coinMeasure := fun j =>
     (integrable_comp_buildU s (B j)).norm
   have hsum : Integrable (fun ω => ‖A (buildU s ω)‖ + ∑ j ∈ Finset.range k, ‖B j (buildU s ω)‖)
-      coinMeasure := hA.add (integrable_finset_sum _ fun j _ => hB j)
+      coinMeasure := hA.add (integrable_finsetSum _ fun j _ => hB j)
   unfold gMix
   refine (integral_mono (integrable_comp_buildU s _).norm hsum hpt).trans (le_of_eq ?_)
-  rw [integral_add hA (integrable_finset_sum _ fun j _ => hB j),
-    integral_finset_sum _ fun j _ => hB j]
+  rw [integral_add hA (integrable_finsetSum _ fun j _ => hB j),
+    integral_finsetSum _ fun j _ => hB j]
   refine congrArg _ (Finset.sum_congr rfl fun j _ => ?_)
   simp only [B, show s + k - 1 - j = t - 1 - j by omega]
 
@@ -4533,17 +4549,17 @@ def catB (w : List Bool) : (k : ℕ) → (Fin k → (Fin 10 → Bool)) → List 
 
 theorem cExt_unifAvg (k : ℕ) : ∀ G : List Bool → ℂ, cExt (unifAvg G) k = unifAvg (cExt G k) := by
   induction k with
-  | zero => intro G; rfl
-  | succ k ih => intro G; show cExt (unifAvg (unifAvg G)) k = _; rw [ih]; rfl
+  | zero => intro G; simp only [cExt_zero_eq]
+  | succ k ih => intro G; simp only [cExt_succ_eq]; rw [ih]
 
 /-- **The uniform continuation is the uniform average over the `k`-block completions.** -/
 theorem cExt_eq_sum (G : List Bool → ℂ) (k : ℕ) : ∀ w : List Bool,
     cExt G k w = (1 / 1024 ^ k : ℂ) * ∑ F : Fin k → (Fin 10 → Bool), G (catB w k F) := by
   induction k with
-  | zero => intro w; simp [cExt, catB]
+  | zero => intro w; simp [cExt_zero_eq, catB]
   | succ k ih =>
     intro w
-    rw [show cExt G (k + 1) = cExt (unifAvg G) k from rfl, cExt_unifAvg, unifAvg]
+    rw [cExt_succ_eq, cExt_unifAvg, unifAvg]
     simp_rw [ih]
     rw [← (Fin.consEquiv (fun _ : Fin (k + 1) => Fin 10 → Bool)).sum_comp
       (fun F => G (catB w (k + 1) F)), Fintype.sum_prod_type]
@@ -4610,7 +4626,7 @@ theorem norm_condMean_self_le (s : ℕ) (G : List Bool → ℂ) (w : List Bool) 
   have hI : ∫ ω in {ω | buildU s ω = w}, G (buildU s ω) ∂coinMeasure =
       ∫ ω in {ω | buildU s ω = w}, G w ∂coinMeasure :=
     setIntegral_congr_fun (mset_buildU' s w) fun ω hω => by
-      simp only [Set.mem_setOf_eq] at hω; simp only [hω]
+      simp only [Set.mem_ofPred_eq] at hω; simp only [hω]
   unfold condMean
   rw [hI, setIntegral_const, norm_div, Complex.norm_real, Real.norm_of_nonneg measureReal_nonneg]
   rcases eq_or_lt_of_le (measureReal_nonneg (μ := coinMeasure) (s := {ω | buildU s ω = w}))
@@ -5019,15 +5035,15 @@ theorem unifAvg_sub (H₁ H₂ : List Bool → ℂ) : unifAvg (H₁ - H₂) = un
 
 theorem cExt_sub (k : ℕ) : ∀ H₁ H₂ : List Bool → ℂ, cExt (H₁ - H₂) k = cExt H₁ k - cExt H₂ k := by
   induction k with
-  | zero => intro H₁ H₂; rfl
-  | succ k ih => intro H₁ H₂; show cExt (unifAvg (H₁ - H₂)) k = _; rw [unifAvg_sub, ih]; rfl
+  | zero => intro H₁ H₂; simp only [cExt_zero_eq]
+  | succ k ih => intro H₁ H₂; simp only [cExt_succ_eq]; rw [unifAvg_sub, ih]
 
 /-- **The uniform continuation of a defect.**  `cExt (aliveDefect H) k = cExt H (k+1) − cExt (aliveAvg H) k`:
 the first-order part of each defect term is a difference of two cylinder averages, one of the
 uniform and one of the alive next-block average of `H`.  Proved. -/
 theorem cExt_aliveDefect (H : List Bool → ℂ) (k : ℕ) :
     cExt (aliveDefect H) k = cExt H (k + 1) - cExt (aliveAvg H) k := by
-  rw [show aliveDefect H = unifAvg H - aliveAvg H from rfl, cExt_sub]; rfl
+  rw [show aliveDefect H = unifAvg H - aliveAvg H from rfl, cExt_sub, cExt_succ_eq]
 
 /-! ### The `resLaw`-native route (no defect split) -/
 
@@ -5343,7 +5359,8 @@ theorem aliveObstacleMix_of_off {b : ℕ} (hb : 2 ≤ b) (hO : AliveOffMix b) : 
   intro h hh C
   obtain ⟨K, W, hW, hK⟩ := hO h hh C
   refine ⟨1, fun N => 2048 * ((16 : ℝ) ^ C * 16 * 2 * 32) * (N : ℝ) ^ (-(1 : ℝ)) + K * W N,
-    ((summable_sched_rpow one_pos).mul_left _).add (hW.mul_left K), fun N hN => ?_⟩
+    ((summable_sched_rpow (δ := 1) one_pos).mul_left (2048 * ((16 : ℝ) ^ C * 16 * 2 * 32))).add
+      (hW.mul_left K), fun N hN => ?_⟩
   have hN0 : (0 : ℝ) < N := by exact_mod_cast hN
   calc _ ≤ ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range m,
         ∑ t ∈ Finset.Ico (stageOf b C m) (stageOf b C m + (Nat.log 3 N + 1)),
@@ -5415,7 +5432,8 @@ theorem aliveObstacleMix_of_sib {b : ℕ} (hb : 2 ≤ b) (hO : AliveSibMix b) : 
   intro h hh C
   obtain ⟨K, W, hW, hK⟩ := hO h hh C
   refine ⟨1, fun N => 2048 * ((16 : ℝ) ^ C * 16 * 2 * 32) * (N : ℝ) ^ (-(1 : ℝ)) + K * W N,
-    ((summable_sched_rpow one_pos).mul_left _).add (hW.mul_left K), fun N hN => ?_⟩
+    ((summable_sched_rpow (δ := 1) one_pos).mul_left (2048 * ((16 : ℝ) ^ C * 16 * 2 * 32))).add
+      (hW.mul_left K), fun N hN => ?_⟩
   have hN0 : (0 : ℝ) < N := by exact_mod_cast hN
   calc _ ≤ ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range m,
         ∑ t ∈ Finset.Ico (stageOf b C m) (stageOf b C m + (Nat.log 3 N + 1)),

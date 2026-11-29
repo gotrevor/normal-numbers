@@ -71,7 +71,7 @@ theorem norm_dilatedPairTwistedMean_le_largeFrequencies_snd {H T α D : ℕ} [Ne
         ‖blockFourier T b ((x.1 : ℤ) + (x.2 : ℤ) * D)‖ * ‖blockFourier T c' (x.1 : ℤ)‖ :=
       norm_dilatedBlockPairing T D b c _ _
     by_cases htlarge : θ ≤ ‖dilatedTwistedMultiplier T D h c₁ s w (x.1 : ℤ) (x.2 : ℤ)‖
-    · rw [if_pos htlarge, hnorm]
+    · rw [ite_eq_left htlarge, hnorm]
       have hkey : ‖blockFourier T b ((x.1 : ℤ) + (x.2 : ℤ) * D)‖ *
           ‖blockFourier T c' (x.1 : ℤ)‖ *
           ‖dilatedTwistedMultiplier T D h c₁ s w (x.1 : ℤ) (x.2 : ℤ)‖ ≤
@@ -91,7 +91,7 @@ theorem norm_dilatedPairTwistedMean_le_largeFrequencies_snd {H T α D : ℕ} [Ne
         sq_nonneg ‖blockFourier T c' (x.1 : ℤ)‖, mul_nonneg hθ
           (add_nonneg (sq_nonneg ‖blockFourier T b ((x.1 : ℤ) + (x.2 : ℤ) * D)‖)
             (sq_nonneg ‖blockFourier T c' (x.1 : ℤ)‖))]
-    · rw [if_neg htlarge, add_zero, hnorm]
+    · rw [ite_eq_right htlarge, add_zero, hnorm]
       have hlt := le_of_not_ge htlarge
       have hamgm : ‖blockFourier T b ((x.1 : ℤ) + (x.2 : ℤ) * D)‖ *
           ‖blockFourier T c' (x.1 : ℤ)‖ ≤

@@ -96,7 +96,7 @@ theorem sum_powerset_orth (L : ℕ) {T W : Finset ℕ} (hT : T ⊆ range L) (hW 
   by_cases hTW : T = W
   · subst hTW
     simp [Finset.card_powerset]
-  · rw [if_neg hTW]
+  · rw [ite_eq_right hTW]
     refine NormalNumbers.Walsh.sum_neg_one_pow_inter_eq_zero ?_ ?_
     · rw [Finset.nonempty_iff_ne_empty]
       intro h
@@ -160,7 +160,7 @@ theorem sum_kraw_mul_sum (L w : ℕ) {W : Finset ℕ} (hW : W ⊆ range L) :
   rw [Finset.sum_congr rfl h3, Finset.sum_ite_eq' ((range L).powersetCard w) W
     (fun _ => (2 : ℝ) ^ L)]
   by_cases h : W.card = w
-  · rw [if_pos (Finset.mem_powersetCard.mpr ⟨hW, h⟩), if_pos h]
-  · rw [if_neg (fun hm => h (Finset.mem_powersetCard.mp hm).2), if_neg h]
+  · rw [ite_eq_left (Finset.mem_powersetCard.mpr ⟨hW, h⟩), ite_eq_left h]
+  · rw [ite_eq_right (fun hm => h (Finset.mem_powersetCard.mp hm).2), ite_eq_right h]
 
 end NormalNumbers.Abelian

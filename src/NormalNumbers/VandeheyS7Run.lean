@@ -71,14 +71,14 @@ noncomputable def step (t : MapState) : MapState × List ℕ :=
   if h : Emittable t then (h.choose_spec.choose, [h.choose]) else (t, [])
 
 lemma step_of_not_emittable {t : MapState} (h : ¬ Emittable t) : step t = (t, []) := by
-  rw [step, dif_neg h]
+  rw [step, dite_eq_right h]
 
 lemma step_emitStep {t : MapState} (h : Emittable t) :
     ∃ b : ℕ, EmitStep t b (step t).1 ∧ (step t).2 = [b] := by
   refine ⟨h.choose, ?_, ?_⟩
-  · rw [step, dif_pos h]
+  · rw [step, dite_eq_left h]
     exact h.choose_spec.choose_spec
-  · rw [step, dif_pos h]
+  · rw [step, dite_eq_left h]
 
 lemma step_snd_length_le (t : MapState) : ((step t).2).length ≤ 1 := by
   by_cases h : Emittable t
@@ -136,7 +136,7 @@ lemma gaussMap_readMap_mob {a : ℕ} (ha : 1 ≤ a) {z : ℝ} (hz : z ∈ Set.Io
   have h1 : 0 < z + ((a : ℕ) : ℝ) := by linarith [hz.1]
   rw [readMap_mob]
   have hne : (1:ℝ) / (z + ((a : ℕ) : ℝ)) ≠ 0 := by positivity
-  rw [gaussMap, if_neg hne, one_div, inv_inv]
+  rw [gaussMap, ite_eq_right hne, one_div, inv_inv]
   have hcast : ((a : ℕ) : ℝ) = (((a : ℕ) : ℤ) : ℝ) := by push_cast; ring
   rw [hcast, Int.fract_add_intCast, Int.fract_eq_self.2 ⟨hz.1.le, hz.2⟩]
 

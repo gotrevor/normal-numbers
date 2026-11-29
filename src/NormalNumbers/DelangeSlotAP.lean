@@ -129,7 +129,7 @@ theorem psiChar_littleO {q : ℕ} (hq : 0 < q) (χ : ℕ → ℂ)
       · exact (Complex.continuous_ofReal.continuousAt.tendsto.comp
           (psiAP_tendsto hq hco (mem_range.1 ha))).const_mul _
       · simp [hzero a hco]
-    have := tendsto_finset_sum _ hterm
+    have := tendsto_finsetSum _ hterm
     rw [← Finset.sum_mul] at this
     rw [hsum, zero_mul] at this
     simpa only [hcomp] using this

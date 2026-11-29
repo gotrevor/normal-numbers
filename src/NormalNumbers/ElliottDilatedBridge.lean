@@ -137,8 +137,8 @@ theorem genSum_natCast_sub_crtShift {H : ℕ} (w : ℕ → ℂ) (E : ℕ → Fin
       rw [← hcast, ZMod.natCast_eq_zero_iff]
     simp only [Nat.cast_add, Nat.cast_one] at hiff ⊢
     by_cases hdvd : p.1 ∣ n + (j.1 + 1) - d p.1
-    · rw [if_pos (hiff.mpr hdvd), if_pos hdvd]
-    · rw [if_neg (fun hc ↦ hdvd (hiff.mp hc)), if_neg hdvd]
+    · rw [ite_eq_left (hiff.mpr hdvd), ite_eq_left hdvd]
+    · rw [ite_eq_right (fun hc ↦ hdvd (hiff.mp hc)), ite_eq_right hdvd]
   · rfl
 
 /-! ## The *reindexed* dilated edge family — the one the residue condition wants
@@ -178,7 +178,7 @@ theorem sum_dilatedEdgeReindexed {H : ℕ} (b c : Fin H → ℂ) {α : ℕ} (hα
     simp only [Finset.mem_filter, Finset.mem_range] at hj hj'
     have hover : ¬ (α * j + r < H) := fun hlt ↦ hj' ⟨hj, hlt⟩
     simp only [blockExtend]
-    rw [dif_neg hover, zero_mul]
+    rw [dite_eq_right hover, zero_mul]
   rw [Finset.sum_subset (Finset.filter_subset _ _) hzero]
   exact Fin.sum_univ_eq_sum_range
     (fun j ↦ blockExtend b (α * j + r) * blockExtend c (α * j + r + p * h)) H
@@ -242,7 +242,7 @@ theorem blockExtend_affineBlock_mul {H : ℕ} (f₁ f₂ : ℕ → ℂ) {a : ℕ
     ring
   have hcast : ((a : ℤ)) * (d : ℤ) + (r : ℤ) = ((q * c₁ : ℕ) : ℤ) := by exact_mod_cast hrd
   simp only [blockExtend]
-  rw [dif_pos hlt1, dif_pos hlt, affineBlock, affineBlock, pairObservable]
+  rw [dite_eq_left hlt1, dite_eq_left hlt, affineBlock, affineBlock, pairObservable]
   congr 1
   · congr 1
     simp only [integerAffine]
@@ -276,7 +276,7 @@ theorem genSum_dilatedEdgeReindexed_affineBlock {H : ℕ} (w : ℕ → ℂ) (f�
   split_ifs with hp
   · refine Finset.sum_congr rfl fun j _ ↦ ?_
     by_cases hlt : a * j.1 + (p.1 * c₁) % a + p.1 * h < H
-    · rw [if_pos hlt]
+    · rw [ite_eq_left hlt]
       have hpt := blockExtend_affineBlock_mul f₁ f₂ ha n p.1 c₁ h j.1
         ((hd p).trans (by omega)) hlt
       have hidx : n + 1 + j.1 - p.1 * c₁ / a = n + (j.1 + 1) - p.1 * c₁ / a := by
@@ -284,17 +284,17 @@ theorem genSum_dilatedEdgeReindexed_affineBlock {H : ℕ} (w : ℕ → ℂ) (f�
       rw [hidx] at hpt
       unfold affineTwistedObservable
       by_cases hdvd : p.1 ∣ n + (j.1 + 1) - p.1 * c₁ / a
-      · rw [if_pos hdvd, if_pos hdvd]
+      · rw [ite_eq_left hdvd, ite_eq_left hdvd]
         have e1 : ((p.1 * c₁ : ℕ) : ℤ) = (p.1 : ℤ) * (c₁ : ℤ) := by push_cast; ring
         have e2 : ((p.1 * (c₁ + h) : ℕ) : ℤ) = (p.1 : ℤ) * ((c₁ + h : ℕ) : ℤ) := by
           push_cast; ring
         rw [dilatedEdgeReindexed, hpt, e1, e2]
-      · rw [if_neg hdvd, if_neg hdvd]
-    · rw [if_neg hlt]
+      · rw [ite_eq_right hdvd, ite_eq_right hdvd]
+    · rw [ite_eq_right hlt]
       have hzero : dilatedEdgeReindexed (affineBlock f₁ a n H) (affineBlock f₂ a n H) a c₁ h
           p.1 j = 0 := by
         unfold dilatedEdgeReindexed blockExtend
-        rw [dif_neg hlt, mul_zero]
+        rw [dite_eq_right hlt, mul_zero]
       rw [hzero]
       simp
   · rfl

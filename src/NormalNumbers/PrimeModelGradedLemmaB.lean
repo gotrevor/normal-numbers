@@ -101,11 +101,11 @@ theorem graded_brun_lower
       rw [hlamdef]; push_cast; rfl
     rw [hcast]
     by_cases hBe : B = ∅
-    · rw [if_pos hBe]
-      rw [if_pos hBe] at hZ
+    · rw [ite_eq_left hBe]
+      rw [ite_eq_left hBe] at hZ
       exact_mod_cast hZ
-    · rw [if_neg hBe]
-      rw [if_neg hBe] at hZ
+    · rw [ite_eq_right hBe]
+      rw [ite_eq_right hBe] at hZ
       exact_mod_cast hZ
   have hlam : ∀ E ⊆ W, |lam E| ≤ 1 ∧ (lam E ≠ 0 → ((∏ p ∈ E, p : ℕ) : ℝ) ≤ R) := by
     intro E hE

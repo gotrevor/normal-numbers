@@ -319,6 +319,8 @@ private lemma tendsto_depthErr {b : ℕ} (hb : 3 ≤ b) (C : ℝ) :
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hnn, habs]
   exact mul_le_mul_of_nonneg_left hle (abs_nonneg C)
 
+-- v4.36 port: the elaborator's `whnf` calls cost more now that `Real` arithmetic is visible; proof text unchanged.
+set_option maxHeartbeats 800000 in
 /-- **The reduction.**  `DepthElliott b` implies the C3 crux `WeylLambertTwist b`. -/
 theorem weylLambertTwist_of_depthElliott {b : ℕ} (hb : 3 ≤ b) (H : DepthElliott b) :
     WeylLambertTwist b := by

@@ -260,7 +260,7 @@ theorem blockIndic_pairSet_le {w : List ℕ} (hw : w ≠ []) {d B : ℕ} {y : �
       have hpos : (1:ℝ) ≤ ∑ j ∈ range d,
           (if B < cfDigit y (m + (w.length + j)) then (1:ℝ) else 0) := by
         have hterm : (if B < cfDigit y (m + (w.length + j)) then (1:ℝ) else 0) = 1 := by
-          rw [if_pos]
+          rw [ite_eq_left]
           rw [← hdshift j]; exact hjb
         calc (1:ℝ) = (if B < cfDigit y (m + (w.length + j)) then (1:ℝ) else 0) := hterm.symm
           _ ≤ ∑ j ∈ range d, (if B < cfDigit y (m + (w.length + j)) then (1:ℝ) else 0) := by

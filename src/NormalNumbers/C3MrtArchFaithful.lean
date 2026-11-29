@@ -853,7 +853,7 @@ theorem exists_uniform_narrow_const {b : ℕ} (hb : 2 ≤ b) {κ : ℝ}
     obtain ⟨C, hC⟩ := hpt h' hnd
     exact ⟨C, by rwa [heq] at hC⟩
   have hFr : NarrowTwistSmall (depthRoot b (r : ℤ) 0) κ (F r) := by
-    simp only [hF, dif_pos hPr]
+    simp only [hF, dite_eq_left hPr]
     exact hPr.choose_spec
   have hle : F r ≤ (Finset.range b).sup' hne F :=
     Finset.le_sup' F (Finset.mem_range.mpr hrlt)

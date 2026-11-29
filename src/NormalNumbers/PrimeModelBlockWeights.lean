@@ -46,7 +46,7 @@ theorem sum_powerset_coefU (x : α → ℤ) (B : Finset α) (r : ℕ) :
   classical
   have hzero : ∀ E ∈ B.powerset, ¬ (E.card ≤ r) → coefU r E * ∏ p ∈ E, x p = 0 := by
     intro E _ hE
-    rw [coefU, if_neg hE, zero_mul]
+    rw [coefU, ite_eq_right hE, zero_mul]
   rw [← Finset.sum_filter_of_ne (fun E hE h => by
     by_contra hc
     exact h (hzero E hE hc))]
@@ -67,7 +67,7 @@ theorem sum_powerset_coefU (x : α → ℤ) (B : Finset α) (r : ℕ) :
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun E hE => ?_
     rw [Finset.mem_powersetCard] at hE
-    rw [coefU, if_pos (by omega : E.card ≤ r), hE.2]
+    rw [coefU, ite_eq_left (by omega : E.card ≤ r), hE.2]
   · intro i _ j _ hij
     simp only [Function.onFun]
     rw [Finset.disjoint_left]
@@ -80,7 +80,7 @@ theorem sum_powerset_coefD (x : α → ℤ) (B : Finset α) (r : ℕ) :
   classical
   have hzero : ∀ E ∈ B.powerset, ¬ (E.card = r + 1) → coefD r E * ∏ p ∈ E, x p = 0 := by
     intro E _ hE
-    rw [coefD, if_neg hE, zero_mul]
+    rw [coefD, ite_eq_right hE, zero_mul]
   rw [← Finset.sum_filter_of_ne (fun E hE h => by
     by_contra hc
     exact h (hzero E hE hc))]
@@ -91,7 +91,7 @@ theorem sum_powerset_coefD (x : α → ℤ) (B : Finset α) (r : ℕ) :
   unfold defectPoly
   refine Finset.sum_congr rfl fun E hE => ?_
   rw [Finset.mem_powersetCard] at hE
-  rw [coefD, if_pos hE.2, one_mul]
+  rw [coefD, ite_eq_left hE.2, one_mul]
 
 /-! ### The weight function -/
 
@@ -130,18 +130,18 @@ theorem blockLam_expand (s : Finset ι) (B : ι → Finset α) (r : ι → ℕ)
         = defectPoly x (B i₀) (r i₀) * ∏ i ∈ s.erase i₀, bonfPoly x (B i) (r i) := by
       rw [← Finset.mul_prod_erase s _ hi₀]
       congr 1
-      · rw [hc]; simp only [if_pos rfl]; exact sum_powerset_coefD x (B i₀) (r i₀)
+      · rw [hc]; simp only [ite_eq_left rfl]; exact sum_powerset_coefD x (B i₀) (r i₀)
       · refine Finset.prod_congr rfl fun i hi => ?_
         have hne : i ≠ i₀ := Finset.ne_of_mem_erase hi
-        rw [hc]; simp only [if_neg hne]; exact sum_powerset_coefU x (B i) (r i)
+        rw [hc]; simp only [ite_eq_right hne]; exact sum_powerset_coefU x (B i) (r i)
     have hcoef : ∀ E : Finset α, (∏ i ∈ s, c i (E ∩ B i)) = lamDef s B r i₀ E := by
       intro E
       rw [← Finset.mul_prod_erase s _ hi₀, lamDef, hc]
-      simp only [if_pos rfl]
+      simp only [ite_eq_left rfl]
       congr 1
       refine Finset.prod_congr rfl fun i hi => ?_
       have hne : i ≠ i₀ := Finset.ne_of_mem_erase hi
-      simp only [if_neg hne]
+      simp only [ite_eq_right hne]
     calc ∑ E ∈ (s.biUnion B).powerset, lamDef s B r i₀ E * ∏ p ∈ E, x p
         = ∑ E ∈ (s.biUnion B).powerset, (∏ i ∈ s, c i (E ∩ B i)) * ∏ p ∈ E, x p :=
           Finset.sum_congr rfl fun E _ => by rw [hcoef E]
@@ -162,22 +162,22 @@ theorem blockLam_expand (s : Finset ι) (B : ι → Finset α) (r : ι → ℕ)
 
 theorem lamMain_eq_zero_of {s : Finset ι} {B : ι → Finset α} {r : ι → ℕ} {E : Finset α}
     {i : ι} (hi : i ∈ s) (hcard : ¬ (E ∩ B i).card ≤ r i) : lamMain s B r E = 0 :=
-  Finset.prod_eq_zero hi (by rw [coefU, if_neg hcard])
+  Finset.prod_eq_zero hi (by rw [coefU, ite_eq_right hcard])
 
 theorem lamDef_eq_zero_of {s : Finset ι} {B : ι → Finset α} {r : ι → ℕ} {E : Finset α}
     {i₀ i : ι} (hi : i ∈ s.erase i₀) (hcard : ¬ (E ∩ B i).card ≤ r i) :
     lamDef s B r i₀ E = 0 := by
-  rw [lamDef, Finset.prod_eq_zero hi (by rw [coefU, if_neg hcard]), mul_zero]
+  rw [lamDef, Finset.prod_eq_zero hi (by rw [coefU, ite_eq_right hcard]), mul_zero]
 
 theorem lamDef_eq_zero_of_card_ne {s : Finset ι} {B : ι → Finset α} {r : ι → ℕ} {E : Finset α}
     {i₀ : ι} (hcard : (E ∩ B i₀).card ≠ r i₀ + 1) : lamDef s B r i₀ E = 0 := by
-  rw [lamDef, coefD, if_neg hcard, zero_mul]
+  rw [lamDef, coefD, ite_eq_right hcard, zero_mul]
 
 theorem abs_lamMain_le_one (s : Finset ι) (B : ι → Finset α) (r : ι → ℕ) (E : Finset α) :
     |lamMain s B r E| ≤ 1 := by
   rw [lamMain, abs_prod]
   calc ∏ i ∈ s, |coefU (r i) (E ∩ B i)| ≤ ∏ _i ∈ s, (1:ℤ) :=
-        Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => coefU_abs_le _ _)
+        Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => coefU_abs_le _ _)
     _ = 1 := by simp
 
 theorem abs_lamDef_le_one (s : Finset ι) (B : ι → Finset α) (r : ι → ℕ) (i₀ : ι)
@@ -185,7 +185,7 @@ theorem abs_lamDef_le_one (s : Finset ι) (B : ι → Finset α) (r : ι → ℕ
   rw [lamDef, abs_mul, abs_prod]
   have h1 : ∏ i ∈ s.erase i₀, |coefU (r i) (E ∩ B i)| ≤ 1 := by
     calc ∏ i ∈ s.erase i₀, |coefU (r i) (E ∩ B i)| ≤ ∏ _i ∈ s.erase i₀, (1:ℤ) :=
-          Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => coefU_abs_le _ _)
+          Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => coefU_abs_le _ _)
       _ = 1 := by simp
   have h2 : (0:ℤ) ≤ ∏ i ∈ s.erase i₀, |coefU (r i) (E ∩ B i)| :=
     Finset.prod_nonneg fun i _ => abs_nonneg _
@@ -265,11 +265,11 @@ theorem indic_zero_or_one (S : Finset α) (p : α) : indic S p = 0 ∨ indic S p
 theorem prod_indic (S E : Finset α) : (∏ p ∈ E, indic S p) = if E ⊆ S then 1 else 0 := by
   classical
   by_cases h : E ⊆ S
-  · rw [if_pos h]
-    exact Finset.prod_eq_one fun p hp => by rw [indic, if_pos (h hp)]
-  · rw [if_neg h]
+  · rw [ite_eq_left h]
+    exact Finset.prod_eq_one fun p hp => by rw [indic, ite_eq_left (h hp)]
+  · rw [ite_eq_right h]
     obtain ⟨p, hpE, hpS⟩ := Finset.not_subset.1 h
-    exact Finset.prod_eq_zero hpE (by rw [indic, if_neg hpS])
+    exact Finset.prod_eq_zero hpE (by rw [indic, ite_eq_right hpS])
 
 theorem hitCount_indic (S B : Finset α) : hitCount (indic S) B = (B ∩ S).card := by
   classical
@@ -281,10 +281,10 @@ theorem hitCount_indic (S B : Finset α) : hitCount (indic S) B = (B ∩ S).card
   · rintro ⟨hpB, hp⟩
     refine ⟨hpB, ?_⟩
     by_contra hc
-    rw [indic, if_neg hc] at hp
+    rw [indic, ite_eq_right hc] at hp
     exact zero_ne_one hp
   · rintro ⟨hpB, hpS⟩
-    exact ⟨hpB, by rw [indic, if_pos hpS]⟩
+    exact ⟨hpB, by rw [indic, ite_eq_left hpS]⟩
 
 /-- **Lemma B property 2 for the explicit weights**: `∑_{E ⊆ S} λ(E) ≤ [S = ∅]` for every
 subset `S` of the sieve primes.  Evaluate the expansion at the indicator of `S`. -/
@@ -302,27 +302,27 @@ theorem blockLam_minorant (s : Finset ι) (B : ι → Finset α) (r : ι → ℕ
         = blockLam s B r E * (if E ⊆ S then 1 else 0))]
     rw [← Finset.sum_filter_of_ne (fun E hE h => by
       by_contra hc
-      rw [if_neg hc, mul_zero] at h
+      rw [ite_eq_right hc, mul_zero] at h
       exact h rfl)]
     have hset : (s.biUnion B).powerset.filter (fun E => E ⊆ S) = S.powerset := by
       ext E
       simp only [Finset.mem_filter, Finset.mem_powerset]
       exact ⟨fun h => h.2, fun h => ⟨h.trans hS, h⟩⟩
     rw [hset]
-    exact Finset.sum_congr rfl fun E _ => by rw [if_pos (Finset.mem_powerset.1 ‹_›), mul_one]
+    exact Finset.sum_congr rfl fun E _ => by rw [ite_eq_left (Finset.mem_powerset.1 ‹_›), mul_one]
   -- the pointwise minorant
   have hright := blockMinorant_le s B r hr x (fun p => by rw [hx]; exact indic_zero_or_one S p)
   have hind : (∏ i ∈ s, bonfIndic (hitCount x (B i))) = if S = ∅ then 1 else 0 := by
     by_cases hSe : S = ∅
-    · rw [if_pos hSe]
+    · rw [ite_eq_left hSe]
       refine Finset.prod_eq_one fun i _ => ?_
       rw [hx, hitCount_indic, hSe]
       simp [bonfIndic]
-    · rw [if_neg hSe]
+    · rw [ite_eq_right hSe]
       obtain ⟨p, hp⟩ := Finset.nonempty_iff_ne_empty.2 hSe
       obtain ⟨i, hi, hpi⟩ := Finset.mem_biUnion.1 (hS hp)
       refine Finset.prod_eq_zero hi ?_
-      rw [hx, hitCount_indic, bonfIndic, if_neg]
+      rw [hx, hitCount_indic, bonfIndic, ite_eq_right]
       intro hc
       have hemp : B i ∩ S = ∅ := Finset.card_eq_zero.1 hc
       exact Finset.notMem_empty p (hemp ▸ Finset.mem_inter.2 ⟨hpi, hp⟩)

@@ -164,8 +164,8 @@ theorem corrQ_le {Q : ℕ} (hQ : Q ≠ 0) (X : ℕ) :
       have hle : d.minFac ^ (Nat.log d.minFac d) ≤ X := by rw [hpow]; exact (mem_Ioc.1 hd1).2
       have h2 : 2 ≤ d.minFac := hp.two_le
       rw [hGdef]
-      simp only [hle, h2, and_self, if_pos]
-      rw [vonMangoldt_apply, if_pos hdp])
+      simp only [hle, h2, and_self, ite_eq_left]
+      rw [vonMangoldt_apply, ite_eq_left hdp])
   refine hrect.trans ?_
   rw [Finset.sum_product]
   calc ∑ p ∈ Q.primeFactors, ∑ i ∈ Icc 1 (Nat.log 2 X), G p i

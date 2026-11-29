@@ -48,9 +48,9 @@ theorem largeLambert_eq_tsum {b : ℕ} (hb : 2 ≤ b) (P : ℕ) :
   rw [largeLambert_eq_tailLarge_zero hb P, tailLarge_eq_tsum hb P 0]
   refine tsum_congr fun p => ?_
   by_cases hp : P < p ∧ p.Prime
-  · rw [if_pos hp, if_pos hp, tailPrimeTerm]
+  · rw [ite_eq_left hp, ite_eq_left hp, tailPrimeTerm]
     norm_num
-  · rw [if_neg hp, if_neg hp]
+  · rw [ite_eq_right hp, ite_eq_right hp]
 
 /-- **The crux's exponential is the `×b` orbit of the explicit constant.**  `tailLarge P b n` and
 `b^n · largeLambert P b` differ by an integer, so the twisted Weyl sum of `AddCharTail` is the
@@ -93,7 +93,7 @@ theorem addCharTail_of_weylLambertTwist {b : ℕ} (hb : 2 ≤ b) (H : WeylLamber
   intro P Q j h hQ hj0 hjQ
   have := H P Q j h hQ hj0 hjQ
   refine this.congr fun N => ?_
-  congr 1
+  refine congrArg (· / _) ?_
   exact Finset.sum_congr rfl fun n _ => by rw [ee_tailLarge_eq_ee_orbit hb P n h]
 
 /-- **`ConjC3` from a single Weyl-type statement about the explicit constants `L_P`.** -/

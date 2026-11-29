@@ -278,9 +278,9 @@ lemma card_even_ge (T : ℕ) : 2 * ((range T).filter fun j => j % 2 = 0).card �
   | succ n ih =>
       rw [Finset.range_add_one, Finset.filter_insert]
       by_cases h : n % 2 = 0
-      · rw [if_pos h, Finset.card_insert_of_notMem (by simp)]
+      · rw [ite_eq_left h, Finset.card_insert_of_notMem (by simp)]
         omega
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         have hn : n % 2 = 1 := by omega
         -- when `n` is odd the count is already `(n+1)/2`
         have : 2 * ((range n).filter fun j => j % 2 = 0).card ≠ n := by

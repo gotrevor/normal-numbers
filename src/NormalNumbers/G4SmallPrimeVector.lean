@@ -242,7 +242,7 @@ theorem norm_sampleAvg_torusChar_Sval_le (bb : ℕ) (X P₀ a : ℕ) (hP₀ : 0 
   have h := norm_sampleAvg_ee_phase_le X P₀ a hP₀ ha hne sm hs hsP hR1 hR ρ (coeffAL bb q) hk hθ0
     hsep hM hlam' hlam
   have hgood' : ∀ p ∈ sm, (if GoodPrime ρ p then θ₀ else 0) = θ₀ :=
-    fun p hp => if_pos (hgood p hp)
+    fun p hp => ite_eq_left (hgood p hp)
   rw [Finset.sum_congr rfl (fun p hp => by rw [hgood' p hp])] at h
   unfold sampleAvg at h ⊢
   simp only [id] at h

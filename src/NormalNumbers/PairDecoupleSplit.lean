@@ -438,11 +438,11 @@ theorem prod_pairLocalFactor_Ioc_tendsto_zero (b : ℕ) (hb : 2 ≤ b) (t : ℝ)
     intro r hr
     rw [hF]
     by_cases h : P < r
-    · simp only [if_pos h]; exact norm_pairLocalFactor_le_one b t r p q hr
+    · simp only [ite_eq_left h]; exact norm_pairLocalFactor_le_one b t r p q hr
     · simp [h]
   have hFev : ∀ᶠ r : ℕ in atTop, r.Prime → ‖F r‖ ≤ 1 - c / r := by
     filter_upwards [hev, Filter.eventually_gt_atTop P] with r hr hrP hrp
-    rw [hF]; simp only [if_pos hrP]; exact hr hrp
+    rw [hF]; simp only [ite_eq_left hrP]; exact hr hrp
   have hmain := prod_tendsto_zero_of_norm_le F hF1 hc hFev
   refine (hmain.congr' ?_)
   filter_upwards [Filter.eventually_ge_atTop P] with y hy
@@ -845,9 +845,9 @@ theorem meanSq_progMean_le (W : ℕ → ℂ) (M S : ℕ) (hM : 0 < M) (hS : 0 < 
         + (if s = s' then 0 else ‖C s s'‖) := by
     intro s _ s' _
     by_cases h : s = s'
-    · simp only [if_pos h, add_zero]
+    · simp only [ite_eq_left h, add_zero]
       exact le_trans (Complex.re_le_norm _) (hCnorm s s')
-    · simp only [if_neg h, zero_add]
+    · simp only [ite_eq_right h, zero_add]
       exact Complex.re_le_norm _
   have hfin : ∑ s ∈ range S, ∑ s' ∈ range S, (C s s').re ≤ (S : ℝ) * M + offDiagCorr W M S := by
     calc ∑ s ∈ range S, ∑ s' ∈ range S, (C s s').re
@@ -861,7 +861,7 @@ theorem meanSq_progMean_le (W : ℕ → ℂ) (M S : ℕ) (hM : 0 < M) (hS : 0 < 
               = (S : ℝ) * M := by
             rw [Finset.sum_congr rfl
               (fun s _ => Finset.sum_ite_eq (range S) s (fun _ => (M : ℝ)))]
-            rw [Finset.sum_congr rfl (fun x hx => if_pos hx)]
+            rw [Finset.sum_congr rfl (fun x hx => ite_eq_left hx)]
             rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
           rw [hd, hC]
   have hmain : ∑ d ∈ range M, ‖progMean W M S d‖ ^ 2

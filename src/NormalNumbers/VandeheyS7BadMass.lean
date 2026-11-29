@@ -38,7 +38,7 @@ open MeasureTheory NormalNumbers
 theorem nearInv_eq_iUnion (η : ℝ) :
     nearInv η = ⋃ k ∈ {k : ℕ | 1 ≤ k}, Set.Ioo (1 / (k : ℝ) - η) (1 / (k : ℝ) + η) := by
   ext t
-  simp only [nearInv, Set.mem_setOf_eq, Set.mem_iUnion, Set.mem_Ioo, exists_prop]
+  simp only [nearInv, Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_Ioo, exists_prop]
   constructor
   · rintro ⟨k, hk, habs⟩
     exact ⟨k, hk, by have := abs_lt.1 habs; constructor <;> linarith [this.1, this.2]⟩

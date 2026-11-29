@@ -70,7 +70,7 @@ theorem mdf_of_balanced {ρ : (Fin K → Fin (s + 1)) → ℤ} (h : Balanced ρ)
   calc ∑ T : Finset (Fin K), (-1 : ℤ) ^ T.card * ρ (corner c T)
       = ∑ T : Finset (Fin K), (-1 : ℤ) ^ T.card * ∑ v ∈ S, (if ρ (corner c T) = v then v else 0) := by
         refine Finset.sum_congr rfl fun T _ => ?_
-        rw [Finset.sum_ite_eq, if_pos (Finset.mem_image_of_mem _ (Finset.mem_univ T))]
+        rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_image_of_mem _ (Finset.mem_univ T))]
     _ = ∑ v ∈ S, v * ∑ T : Finset (Fin K), (-1 : ℤ) ^ T.card *
           (if ρ (corner c T) = v then 1 else 0) := by
         simp_rw [Finset.mul_sum]
@@ -156,7 +156,7 @@ theorem mdf_eq_zero_of_skel {ρ : (Fin K → Fin (s + 1)) → ℤ} (h : MDF ρ)
     have hlt : ∑ k, ((corner c T k : Fin (s + 1)) : ℕ) < n := by
       rw [← hα]
       refine Finset.sum_lt_sum (fun k _ => hle T k) ⟨i, Finset.mem_univ _, ?_⟩
-      rw [corner_val, if_neg hi]; simp only [c]; have := hpos i; omega
+      rw [corner_val, ite_eq_right hi]; simp only [c]; have := hpos i; omega
     exact ih _ hlt _ rfl
   have hsum := h c
   rw [Finset.sum_eq_single Finset.univ (fun T _ hT => by rw [hsmall T hT, mul_zero])
@@ -312,8 +312,8 @@ theorem balanced_of_update_invariant {ρ : (Fin K → Fin (s + 1)) → ℤ} (i :
     · rw [Finset.card_insert_of_notMem hi] at this; omega
   · by_cases hi : i ∈ T
     · have h2 : i ∉ T.erase i := fun h => (Finset.mem_erase.1 h).1 rfl
-      simp only [g, if_pos hi, if_neg h2, Finset.insert_erase hi]
-    · simp only [g, if_neg hi, if_pos (Finset.mem_insert_self i T), Finset.erase_insert hi]
+      simp only [g, ite_eq_left hi, ite_eq_right h2, Finset.insert_erase hi]
+    · simp only [g, ite_eq_right hi, ite_eq_left (Finset.mem_insert_self i T), Finset.erase_insert hi]
 
 /-- Coordinatewise cancellation of layer `i+1` (`CoordCancelUpTo`) makes that layer balanced. -/
 theorem balanced_layer_of_coordCancel {K' : ℕ} {d t : (Fin K → Fin (s + 1)) → ℤ}
@@ -457,29 +457,29 @@ theorem ignores_coord_of_balanced_two {ρ : (Fin 2 → Fin (s + 1)) → ℤ} (h 
       norm_num [hx, hy, hz, hw, hf] at hsum ⊢
       split_ifs at hsum ⊢ <;> omega
     have hx1 := hval x
-    rw [if_pos rfl] at hx1
+    rw [ite_eq_left rfl] at hx1
     by_cases hwx : w = x
-    · rw [if_pos hwx] at hx1
-      have hyx : y = x := by by_contra hc; rw [if_neg hc] at hx1; split_ifs at hx1 <;> omega
-      have hzx : z = x := by by_contra hc; rw [if_neg hc] at hx1; split_ifs at hx1 <;> omega
+    · rw [ite_eq_left hwx] at hx1
+      have hyx : y = x := by by_contra hc; rw [ite_eq_right hc] at hx1; split_ifs at hx1 <;> omega
+      have hzx : z = x := by by_contra hc; rw [ite_eq_right hc] at hx1; split_ifs at hx1 <;> omega
       exact Or.inl ⟨hyx.symm, by rw [hwx, hzx]⟩
-    · rw [if_neg hwx] at hx1
+    · rw [ite_eq_right hwx] at hx1
       have hw1 := hval w
-      rw [if_pos rfl, if_neg (fun hcc => hwx hcc.symm)] at hw1
+      rw [ite_eq_left rfl, ite_eq_right (fun hcc => hwx hcc.symm)] at hw1
       by_cases hyx : y = x
       · have hzw : z = w := by
           by_contra hcc
-          rw [if_neg hcc] at hw1
+          rw [ite_eq_right hcc] at hw1
           have hnyw : ¬ (y = w) := fun he => hwx (by rw [← he, hyx])
-          rw [if_neg hnyw] at hw1; omega
+          rw [ite_eq_right hnyw] at hw1; omega
         exact Or.inl ⟨hyx.symm, hzw.symm⟩
       · have hzx : z = x := by
-          rw [if_neg hyx] at hx1
-          by_contra hcc; rw [if_neg hcc] at hx1; omega
+          rw [ite_eq_right hyx] at hx1
+          by_contra hcc; rw [ite_eq_right hcc] at hx1; omega
         have hyw : y = w := by
           have hnzw : ¬ (z = w) := fun he => hwx (by rw [← he, hzx])
-          rw [if_neg hnzw] at hw1
-          by_contra hcc; rw [if_neg hcc] at hw1; omega
+          rw [ite_eq_right hnzw] at hw1
+          by_contra hcc; rw [ite_eq_right hcc] at hw1; omega
         exact Or.inr ⟨hzx.symm, hyw.symm⟩
   rcases two_dim_rigidity f hsq with hA | hB
   · refine Or.inl fun α c => ?_
@@ -526,15 +526,15 @@ theorem not_mdf_prod (hK : 0 < K) (hs : 0 < s) :
     simp_rw [hentry]
     by_cases hT : T = Finset.univ
     · subst hT; simp
-    · rw [if_neg hT]
+    · rw [ite_eq_right hT]
       obtain ⟨i, hi⟩ : ∃ i, i ∉ T := by
         by_contra hall; push_neg at hall
         exact hT (Finset.eq_univ_iff_forall.2 hall)
-      exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [if_neg hi])
+      exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [ite_eq_right hi])
   have hsum := h c
   simp only [hval] at hsum
-  rw [Finset.sum_eq_single Finset.univ (fun T _ hT => by rw [if_neg hT, mul_zero])
-    (fun hn => absurd (Finset.mem_univ _) hn), if_pos rfl, mul_one] at hsum
+  rw [Finset.sum_eq_single Finset.univ (fun T _ hT => by rw [ite_eq_right hT, mul_zero])
+    (fun hn => absurd (Finset.mem_univ _) hn), ite_eq_left rfl, mul_one] at hsum
   exact (pow_ne_zero (Finset.univ : Finset (Fin K)).card (by norm_num : (-1 : ℤ) ≠ 0)) hsum
 
 /-- **One balanced layer imposes nothing on the multipliers.**  For every `j` there is a sampler
@@ -651,7 +651,7 @@ theorem ex_balanced : Balanced (K := 3) (s := 2) ex := by
   · refine Finset.sum_eq_zero fun T _ => ?_
     have : ex (corner c T) ≠ v := by
       rcases ex_mem (corner c T) with h | h <;> rw [h] <;> exact Ne.symm ‹_›
-    rw [if_neg this, mul_zero]
+    rw [ite_eq_right this, mul_zero]
 
 /-- `ex` ignores no coordinate: for each `i` some update along `i` changes the value. -/
 theorem ex_not_ignoring : ∀ i : Fin 3, ∃ (α : Fin 3 → Fin 3) (c : Fin 3),

@@ -82,7 +82,7 @@ lemma norm_wMean_le {W : ℝ} (u w : ℕ → ℝ) (hw : ∀ k, |w k| ≤ W)
 lemma wMean_eq_wFourierMean (u w : ℕ → ℝ) (h : ℤ) (n : ℕ) :
     wMean u w (fourier h) n = wFourierMean u w h n := by
   rw [wMean, wFourierMean]
-  congr 1
+  refine congrArg (· / _) ?_
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [fourier_coe_apply]
   norm_num

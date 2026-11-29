@@ -247,7 +247,7 @@ theorem isDisjunctive_log_two_of_hypothesisLambda
 /-! ## The per-word `D_w` hypotheses for `ln 2` -/
 
 /-- The open base-`b` cylinder determined by a finite digit word. -/
-def openWordCylinder (b : ℕ) (w : List ℕ) : Set ℝ :=
+noncomputable def openWordCylinder (b : ℕ) (w : List ℕ) : Set ℝ :=
   Set.Ioo ((blockNatVal b w : ℝ) / (b : ℝ) ^ w.length)
     (((blockNatVal b w : ℝ) + 1) / (b : ℝ) ^ w.length)
 

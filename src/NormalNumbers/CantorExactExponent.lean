@@ -355,7 +355,7 @@ theorem ae_frequently_two (μ₀ : ℚ) (hμ : 1 < μ₀) :
       intro ω hω i hi
       simp only [S, Finset.mem_image, Finset.mem_Ico] at hi
       obtain ⟨k, hk, rfl⟩ := hi
-      simp only [E, Set.mem_setOf_eq, not_exists, not_and] at hω
+      simp only [E, Set.mem_ofPred_eq, not_exists, not_and] at hω
       have := hω (p k) ((hpn k).trans' hk.1) (hpf k)
       simpa using this
     refine (measure_mono hsub).trans (le_of_eq ?_)
@@ -1218,7 +1218,7 @@ theorem ae_not_liouvilleWith (μ₀ : ℚ) (hμ : threshold < μ₀) (τ : ℝ) 
       rw [← ofReal_measureReal]
       exact ENNReal.ofReal_le_ofReal (hJ₀ m hm)
     · simp [hm]
-  have h0 := measure_setOf_frequently_eq_zero hfin
+  have h0 := measure_setOfPred_frequently_eq_zero hfin
   have hae : ∀ᵐ ω ∂coins, ¬ ∃ᶠ m in atTop, J₀ ≤ m ∧ expTest μ₀ m (pre ω (expL μ₀ m + 1)) = true :=
     measure_eq_zero_iff_ae_notMem.1 h0
   filter_upwards [hae] with ω hω
@@ -1594,7 +1594,7 @@ theorem exists_exponent_tests (μ₀ : ℚ) (hμ : threshold < μ₀) :
       (primrec_expTest μ₀), Primrec.succ.comp (primrec_expL μ₀), fun j => ?_, ?_⟩
   · by_cases hj : J₀ ≤ j
     · simpa [hj] using hJ₀ j hj
-    · simp only [hj, decide_false, Bool.false_and, Bool.false_eq_true, Set.setOf_false,
+    · simp only [hj, decide_false, Bool.false_and, Bool.false_eq_true, Set.ofPred_false,
         measureReal_empty]
       positivity
   · rintro e ⟨j₁, hj₁⟩

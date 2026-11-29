@@ -245,7 +245,7 @@ theorem measurable_cfCoin' : Measurable cfCoin := by
     have h : Measurable fun v : Fin n → Bool =>
         (((cfVal (bWord (List.ofFn v))) : ℚ) : ℝ) := measurable_of_countable _
     have h2 : Measurable fun ω : ℕ → Bool => fun i : Fin n => ω i :=
-      measurable_pi_lambda _ fun i => measurable_pi_apply _
+      Measurable.of_eval fun i => measurable_pi_apply _
     convert h.comp h2 using 2 with ω
     simp only [Function.comp, conv, pre]
     congr 3
@@ -369,7 +369,7 @@ theorem cfDigit_cfCoin' (ω : ℕ → Bool) (n : ℕ) : cfDigit (cfCoin ω) n = 
     rw [cfDigit_succ]
     have hx : gaussMap (cfCoin ω) = cfCoin fun i => ω (i + 1) := by
       have hpos : cfCoin ω ≠ 0 := (lt_of_lt_of_le (by norm_num) (third_le_cfCoin ω)).ne'
-      rw [gaussMap, if_neg hpos, cfCoin_shift ω, one_div, inv_inv, Int.fract_eq_iff]
+      rw [gaussMap, ite_eq_right hpos, cfCoin_shift ω, one_div, inv_inv, Int.fract_eq_iff]
       refine ⟨cfCoin_nonneg _, cfCoin_lt_one _, dig (ω 0), ?_⟩
       push_cast; ring
     rw [hx, ih]

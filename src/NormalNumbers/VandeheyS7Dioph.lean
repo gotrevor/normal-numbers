@@ -473,9 +473,9 @@ lemma countP_digitWord_eq_card (y : ℝ) (T p : ℕ) :
   | succ p ih =>
       rw [digitWord_succ, List.countP_append, ih, Finset.range_add_one, Finset.filter_insert]
       by_cases h : T ≤ cfDigit y p
-      · rw [if_pos h, Finset.card_insert_of_notMem (by simp)]
+      · rw [ite_eq_left h, Finset.card_insert_of_notMem (by simp)]
         simp [h]
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         simp [h]
 
 /-- **The reduction.**  Unconditionally, the number of large digits in the first `p` digits of an
@@ -495,7 +495,7 @@ theorem largeDigitCount_le_goodDenCount {y : ℝ} (hy : Irrational y)
     · exact Finset.mem_insert_of_mem (Finset.mem_filter.2 ⟨hi, hpos⟩)
   have hinj : Set.InjOn (fun i => cfK (digitWord y i)) (S.filter (fun i => 1 ≤ i) : Finset ℕ) := by
     intro a ha b hb hab
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, hS, Finset.mem_filter] at ha hb
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, hS, Finset.mem_filter] at ha hb
     rcases lt_trichotomy a b with h | h | h
     · exact absurd hab (ne_of_lt (cfK_digitWord_lt hy hmem ha.2 h))
     · exact h
@@ -765,7 +765,7 @@ theorem largeDigitCount_le_goodDenCountPrim {y : ℝ} (hy : Irrational y)
     · exact Finset.mem_union_right _ (Finset.mem_filter.2 ⟨hi, h⟩)
   have hinj : Set.InjOn (fun i => cfK (digitWord y i)) (S.filter (fun i => 3 ≤ i) : Finset ℕ) := by
     intro a ha b hb hab
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, hS, Finset.mem_filter] at ha hb
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, hS, Finset.mem_filter] at ha hb
     rcases lt_trichotomy a b with h | h | h
     · exact absurd hab (ne_of_lt (cfK_digitWord_lt hy hmem (by omega) h))
     · exact h

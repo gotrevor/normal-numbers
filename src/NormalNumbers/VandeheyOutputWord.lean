@@ -84,9 +84,9 @@ lemma countOccurrences_append_le (v l r : List ℕ) :
       have h2 : v <+: a :: (t ++ r) := h1.trans ⟨r, by simp⟩
       exact List.isPrefixOf_iff_prefix.mpr h2
     by_cases hv : v.isPrefixOf (a :: t) = true
-    · rw [if_pos hv, if_pos (hpref hv)]
+    · rw [ite_eq_left hv, ite_eq_left (hpref hv)]
       omega
-    · rw [if_neg hv]
+    · rw [ite_eq_right hv]
       split_ifs <;> omega
 
 lemma countOccurrences_le_of_prefix {v l l' : List ℕ} (h : l <+: l') :

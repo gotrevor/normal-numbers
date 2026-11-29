@@ -252,7 +252,7 @@ theorem tsum_base_cube_le :
     | succ n ih =>
       rw [show n + 1 + 3 = (n + 3) + 1 by ring, Finset.sum_range_succ]
       have hgn : g (n + 3) = 3886 / ((n : ℝ) + 3) ^ 3 := by
-        simp only [hg, if_pos (by omega : 2 ≤ n + 3)]; push_cast; ring
+        simp only [hg, ite_eq_left (by omega : 2 ≤ n + 3)]; push_cast; ring
       rw [hgn]
       have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
       have key : 1 / ((n : ℝ) + 3) ^ 3 ≤ 1 / (2 * ((n : ℝ) + 2) ^ 2) -
@@ -332,9 +332,9 @@ theorem tsum_W12_le (k b : ℕ) (hb : 2 ≤ b) :
   classical
   set N := (Finset.range (12 * k + 12)).filter (fun n => 1 ≤ n ∧ Nat.log 4096 (8 * b ^ n) = k)
   rw [tsum_eq_sum (s := N) (fun n hn => by
-    rw [if_neg]; intro h; exact hn (Finset.mem_filter.2
+    rw [ite_eq_right]; intro h; exact hn (Finset.mem_filter.2
       ⟨Finset.mem_range.2 (level_facts hb h.2).2, h⟩))]
-  rw [Finset.sum_congr rfl (fun n hn => if_pos (Finset.mem_filter.1 hn).2),
+  rw [Finset.sum_congr rfl (fun n hn => ite_eq_left (Finset.mem_filter.1 hn).2),
     ← ENNReal.ofReal_sum_of_nonneg (fun n _ => W12_nonneg k b n)]
   refine ENNReal.ofReal_le_ofReal ?_
   have hb' : (2 : ℝ) ≤ b := by exact_mod_cast hb
@@ -398,7 +398,7 @@ theorem newCost12_le (k : ℕ) (x : ℝ) :
               _ = ENNReal.ofReal (F.card : ℝ) := by simp
               _ ≤ _ := ENNReal.ofReal_le_ofReal hFcard
         _ = φ (b, n) := by
-            simp only [hφ, if_pos hc]
+            simp only [hφ, ite_eq_left hc]
             rw [← ENNReal.ofReal_mul (by positivity)]
             simp only [W12, hA, hℓ]; ring_nf
     · have hempty : π ⁻¹' {(b, n)} = ∅ := by
@@ -417,13 +417,13 @@ theorem newCost12_le (k : ℕ) (x : ℝ) :
     _ ≤ ∑' b : ℕ, ENNReal.ofReal (if 2 ≤ b then 3886 / (b : ℝ) ^ 3 else 0) := by
         refine ENNReal.tsum_le_tsum fun b => ?_
         by_cases hb : 2 ≤ b
-        · rw [if_pos hb]
+        · rw [ite_eq_left hb]
           refine le_trans (le_of_eq ?_) (tsum_W12_le k b hb)
           refine tsum_congr fun n => ?_
           simp only [hφ, hb, true_and]
-        · rw [if_neg hb, ENNReal.ofReal_zero]
+        · rw [ite_eq_right hb, ENNReal.ofReal_zero]
           refine le_of_eq (ENNReal.tsum_eq_zero.2 fun n => ?_)
-          simp only [hφ]; rw [if_neg (fun h => hb h.1)]
+          simp only [hφ]; rw [ite_eq_right (fun h => hb h.1)]
     _ = ENNReal.ofReal (∑' b : ℕ, if 2 ≤ b then 3886 / (b : ℝ) ^ 3 else 0) :=
         (ENNReal.ofReal_tsum_of_nonneg (fun b => by split_ifs <;> positivity)
           tsum_base_cube_le.2).symm

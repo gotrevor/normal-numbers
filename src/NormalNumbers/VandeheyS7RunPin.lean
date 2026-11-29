@@ -29,7 +29,8 @@ open Set Filter MeasureTheory NormalNumbers
 namespace MapState
 
 /-- The pullback of the `j`-th output slot, for a `MapState`. -/
-def mapBlockSet (s : MapState) (w : List ℕ) (j : ℕ) : Set ℝ :=
+-- v4.36 port: `noncomputable` (the new compiler rejects this Set-valued def through `mob`).
+noncomputable def mapBlockSet (s : MapState) (w : List ℕ) (j : ℕ) : Set ℝ :=
   s.mob ⁻¹' (gaussMap^[j] ⁻¹' cfCylinder w ∩ Set.Ioo (0:ℝ) 1) ∩ Set.Ioo (0:ℝ) 1
 
 /-- **The clock ratio is automatic.** -/

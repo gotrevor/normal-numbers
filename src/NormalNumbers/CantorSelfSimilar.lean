@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.ExplicitSquareNonNormal
+import NormalNumbers.UniformPMF
 
 /-!
 # Self-similarity of the quarter-Cantor law
@@ -27,18 +28,18 @@ open Classical in
 def consB (c : Bool) (ω : ℕ → Bool) : ℕ → Bool := fun i => Nat.casesOn i c ω
 
 theorem measurable_consB (c : Bool) : Measurable (consB c) := by
-  refine measurable_pi_lambda _ fun i => ?_
+  refine Measurable.of_eval fun i => ?_
   cases i with
   | zero => exact measurable_const
   | succ j => exact measurable_pi_apply j
 
 open Classical in
 theorem uniform_apply (A : Set Bool) :
-    (PMF.uniformOfFintype Bool).toMeasure A =
+    (uniformPMF Bool).toMeasure A =
       2⁻¹ * (if true ∈ A then 1 else 0) + 2⁻¹ * (if false ∈ A then 1 else 0) := by
   classical
   rw [PMF.toMeasure_apply_fintype]
-  simp [Set.indicator, PMF.uniformOfFintype_apply, Fintype.card_bool]
+  simp [Set.indicator, uniformPMF_apply, Fintype.card_bool]
 
 open Classical in
 theorem preimage_consB_pi (c : Bool) (s : Finset ℕ) (t : ℕ → Set Bool) :
@@ -87,18 +88,18 @@ theorem coinMeasure_eq :
   symm
   refine Measure.eq_infinitePi _ fun s t ht => ?_
   have hpi : MeasurableSet (Set.pi (↑s) t) := MeasurableSet.pi s.countable_toSet fun i _ => ht i
-  simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+  simp only [add_apply, smul_apply, smul_eq_mul]
   rw [Measure.map_apply (measurable_consB true) hpi, Measure.map_apply (measurable_consB false) hpi,
     preimage_consB_pi, preimage_consB_pi, prod_split]
   have hc : coinMeasure (Set.pi ↑(s.preimage Nat.succ (Nat.succ_injective.injOn))
       (fun j => t (j + 1))) =
       ∏ j ∈ s.preimage Nat.succ (Nat.succ_injective.injOn),
-        (PMF.uniformOfFintype Bool).toMeasure (t (j + 1)) := by
+        (uniformPMF Bool).toMeasure (t (j + 1)) := by
     unfold coinMeasure
     exact Measure.infinitePi_pi _ fun j _ => ht (j + 1)
   rw [apply_ite coinMeasure, apply_ite coinMeasure, measure_empty, hc, uniform_apply]
   generalize (∏ j ∈ s.preimage Nat.succ (Nat.succ_injective.injOn),
-    (PMF.uniformOfFintype Bool).toMeasure (t (j + 1))) = X
+    (uniformPMF Bool).toMeasure (t (j + 1))) = X
   have h2 : (2⁻¹ : ENNReal) * X + 2⁻¹ * X = X := by
     rw [← add_mul, ENNReal.inv_two_add_inv_two, one_mul]
   split_ifs <;> simp only [mul_one, mul_zero, add_zero, zero_add, zero_mul, ← add_mul,
@@ -122,12 +123,12 @@ theorem cantorReal_consB (c : Bool) (ω : ℕ → Bool) :
     intro i
     have hd : cantorDigits (consB c ω) (i + 3) = cantorDigits ω (i + 1) := by
       unfold cantorDigits
-      rw [if_neg (show i + 3 ≠ 0 by omega), if_neg (show i + 1 ≠ 0 by omega)]
+      rw [ite_eq_right (show i + 3 ≠ 0 by omega), ite_eq_right (show i + 1 ≠ 0 by omega)]
       have hpar : (i + 3) % 2 = (i + 1) % 2 := by omega
       rw [hpar]
       by_cases h : (i + 1) % 2 = 0
-      · rw [if_pos h, if_pos h, show (i + 3) / 2 - 1 = ((i + 1) / 2 - 1) + 1 by omega]; rfl
-      · rw [if_neg h, if_neg h]
+      · rw [ite_eq_left h, ite_eq_left h, show (i + 3) / 2 - 1 = ((i + 1) / 2 - 1) + 1 by omega]; rfl
+      · rw [ite_eq_right h, ite_eq_right h]
     rw [hd]; ring
   unfold cantorReal realOfDigits
   simp only [Nat.cast_ofNat]

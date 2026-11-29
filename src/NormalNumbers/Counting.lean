@@ -53,6 +53,9 @@ theorem countOccurrences_eq_card (w l : List ℕ) :
       by_cases h : w <+: List.drop n l <;>
         simp [List.isPrefixOf_iff_prefix, h]
 
+-- v4.36 port: `LawfulBEq ℕ` now resolves through `Std.LawfulBEqOrd`, which uses `Classical.choice`;
+-- prefer the `DecidableEq` instance, as before the bump.
+attribute [local instance high] instLawfulBEq in
 /-- Window match through `map` over `range`: `w` is a prefix of the digits
 from position `i` iff the window fits and matches pointwise. -/
 theorem isPrefixOf_range_map {s : ℕ → ℕ} {w : List ℕ} {n i : ℕ} (hi : i ≤ n) :

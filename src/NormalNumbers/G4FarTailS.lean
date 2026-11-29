@@ -97,7 +97,7 @@ lemma sum_two_pow_omegaSN_le (N : ℕ) :
         rw [Real.exp_sum]
         have hs : sPrimesLe S N = (N + 1).primesBelow.filter S := rfl
         rw [hs]
-        refine Finset.prod_le_prod (fun p _ => by positivity) fun p _ => ?_
+        refine Finset.prod_le_prod₀ (fun p _ => by positivity) fun p _ => ?_
         have := Real.add_one_le_exp ((p : ℝ)⁻¹)
         linarith
 

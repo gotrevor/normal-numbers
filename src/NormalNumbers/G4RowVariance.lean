@@ -194,8 +194,8 @@ theorem avg_centred_mul_of_disjoint (P : Finset ℕ) (hP : P.Nonempty)
     by_cases hAn : A n
     · by_cases hBn : B n
       · exact absurd ⟨hAn, hBn⟩ (hdisj n)
-      · rw [if_neg hBn, mul_zero]
-    · rw [if_neg hAn, zero_mul]
+      · rw [ite_eq_right hBn, mul_zero]
+    · rw [ite_eq_right hAn, zero_mul]
   have hpt : ∀ n, ((if A n then (1 : ℝ) else 0) - a) * ((if B n then (1 : ℝ) else 0) - b)
       = -(b * (if A n then (1 : ℝ) else 0)) + (-(a * (if B n then (1 : ℝ) else 0)) + a * b) := by
     intro n
@@ -279,16 +279,16 @@ theorem avg_sq_centred_sum (P : Finset ℕ) (hP : P.Nonempty) (S : Finset ι)
       hfreq i hi, hfreq j hj]
     by_cases hij : i = j
     · subst hij
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       have : avg P (fun n => X i n * X i n) = a i := by
         rw [show (fun n => X i n * X i n) = X i from funext fun n => hidem i hi n]
         exact hfreq i hi
       rw [this]; ring
-    · rw [if_neg hij, hpair i hi j hj hij]; ring
+    · rw [ite_eq_right hij, hpair i hi j hj hij]; ring
   rw [Finset.sum_congr rfl fun i hi =>
     Finset.sum_congr rfl fun j hj => hentry i hi j hj]
   refine Finset.sum_congr rfl fun i hi => ?_
-  rw [Finset.sum_ite_eq S i (fun _ => a i - (a i) ^ 2), if_pos hi]
+  rw [Finset.sum_ite_eq S i (fun _ => a i - (a i) ^ 2), ite_eq_left hi]
 
 omit [Fintype ι] in
 /-- The packaged non-degeneracy: with pairwise-independent centred indicators, the per-term second
@@ -410,13 +410,13 @@ theorem avg_sq_centred_sum_approx (P : Finset ℕ) (hP : P.Nonempty) (S : Finset
     obtain ⟨hai0, hai1⟩ := ha i hi
     by_cases hij : i = j
     · subst hij
-      rw [if_pos rfl,
+      rw [ite_eq_left rfl,
         show avg P (fun n => X i n * X i n) = avg P (X i) from by
           rw [show (fun n => X i n * X i n) = X i from funext fun n => hidem i hi n]]
       have h1 := hfreq i hi
       rw [abs_le] at h1
       nlinarith [h1.1, h1.2]
-    · rw [if_neg hij]
+    · rw [ite_eq_right hij]
       obtain ⟨haj0, haj1⟩ := ha j hj
       have h1 := hfreq i hi
       have h2 := hfreq j hj
@@ -435,7 +435,7 @@ theorem avg_sq_centred_sum_approx (P : Finset ℕ) (hP : P.Nonempty) (S : Finset
         = (-(3 * δ)) + (if i = j then (a i - (a i) ^ 2 - δ) - (-(3 * δ)) else 0) := by
       intro j; split_ifs <;> ring
     rw [Finset.sum_congr rfl (fun j _ => hre j), Finset.sum_add_distrib, Finset.sum_const,
-      Finset.sum_ite_eq S i (fun _ => (a i - (a i) ^ 2 - δ) - (-(3 * δ))), if_pos hi,
+      Finset.sum_ite_eq S i (fun _ => (a i - (a i) ^ 2 - δ) - (-(3 * δ))), ite_eq_left hi,
       nsmul_eq_mul]
     ring
   rw [Finset.sum_congr rfl hinner, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
@@ -515,8 +515,8 @@ theorem avg_indicator_dvd_progression {p Q : ℕ} (hp : 0 < p) (hQ : 0 < Q)
       rw [show (((c + Q * k : ℕ) : ℤ) + r) = ((c : ℤ) + Q * k + r) from by push_cast; ring]
       exact hw k
     by_cases h : k ≡ w [MOD p]
-    · rw [if_pos (this.2 h), if_pos h]
-    · rw [if_neg (fun hc => h (this.1 hc)), if_neg h]
+    · rw [ite_eq_left (this.2 h), ite_eq_left h]
+    · rw [ite_eq_right (fun hc => h (this.1 hc)), ite_eq_right h]
   rw [hre]
   exact avg_indicator_modEq_sub_le hp hN w
 
@@ -568,9 +568,9 @@ theorem rough_variance_lower {Q c N : ℕ} (hQ : 0 < Q) (hN : 0 < N) (r : ℤ)
           exact ⟨dvd_trans (Dvd.intro _ rfl) h, dvd_trans (Dvd.intro_left _ rfl) h⟩
       by_cases h1 : (p : ℤ) ∣ ((n : ℤ) + r)
       · by_cases h2 : (q : ℤ) ∣ ((n : ℤ) + r)
-        · rw [if_pos h1, if_pos h2, if_pos (hiff.1 ⟨h1, h2⟩)]; norm_num
-        · rw [if_pos h1, if_neg h2, if_neg (fun hc => h2 (hiff.2 hc).2)]; norm_num
-      · rw [if_neg h1, if_neg (fun hc => h1 (hiff.2 hc).1)]; norm_num
+        · rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left (hiff.1 ⟨h1, h2⟩)]; norm_num
+        · rw [ite_eq_left h1, ite_eq_right h2, ite_eq_right (fun hc => h2 (hiff.2 hc).2)]; norm_num
+      · rw [ite_eq_right h1, ite_eq_right (fun hc => h1 (hiff.2 hc).1)]; norm_num
     rw [show (fun n : ℕ => (if (p : ℤ) ∣ ((n : ℤ) + r) then (1 : ℝ) else 0)
         * (if (q : ℤ) ∣ ((n : ℤ) + r) then (1 : ℝ) else 0))
         = (fun n : ℕ => if ((p * q : ℕ) : ℤ) ∣ ((n : ℤ) + r) then (1 : ℝ) else 0) from
@@ -626,10 +626,10 @@ theorem avg_indicator_dvd_two_progression {p q Q : ℕ} (hp : 0 < p) (hq : 0 < q
       exact hw' k
     by_cases h1 : k ≡ w [MOD p]
     · by_cases h2 : k ≡ w' [MOD q]
-      · rw [if_pos (e1.2 h1), if_pos (e2.2 h2), if_pos ((hw'' k).1 ⟨h1, h2⟩)]; norm_num
-      · rw [if_pos (e1.2 h1), if_neg (fun hc => h2 (e2.1 hc)),
-          if_neg (fun hc => h2 ((hw'' k).2 hc).2)]; norm_num
-    · rw [if_neg (fun hc => h1 (e1.1 hc)), if_neg (fun hc => h1 ((hw'' k).2 hc).1)]; norm_num
+      · rw [ite_eq_left (e1.2 h1), ite_eq_left (e2.2 h2), ite_eq_left ((hw'' k).1 ⟨h1, h2⟩)]; norm_num
+      · rw [ite_eq_left (e1.2 h1), ite_eq_right (fun hc => h2 (e2.1 hc)),
+          ite_eq_right (fun hc => h2 ((hw'' k).2 hc).2)]; norm_num
+    · rw [ite_eq_right (fun hc => h1 (e1.1 hc)), ite_eq_right (fun hc => h1 ((hw'' k).2 hc).1)]; norm_num
   rw [hre]
   exact avg_indicator_modEq_sub_le (Nat.mul_pos hp hq) hN w''
 
@@ -727,7 +727,7 @@ theorem cross_shift_corr_le {Q c N : ℕ} (hQ : 0 < Q) (hN : 0 < N) (r r' : ℤ)
     rw [hexp]
     by_cases hpq : p = q
     · subst hpq
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       -- products, with the diagonal square as a single atom
       have hqA1 : (1 / (p : ℝ)) * avg P (I p r)
           ≤ (1 / (p : ℝ)) * (1 / (p : ℝ)) + 1 / (N : ℝ) := by
@@ -759,7 +759,7 @@ theorem cross_shift_corr_le {Q c N : ℕ} (hQ : 0 < Q) (hN : 0 < N) (r r' : ℤ)
       have hsq : (1 / (p : ℝ)) ^ 2 ≤ 1 / (p : ℝ) := by nlinarith
       have hsq0 : (0 : ℝ) ≤ (1 / (p : ℝ)) ^ 2 := by positivity
       by_cases hdvd : (p : ℤ) ∣ (r - r')
-      · rw [if_pos hdvd]
+      · rw [ite_eq_left hdvd]
         have hsame : ∀ n : ℕ, I p r n * I p r' n = I p r n := by
           intro n
           have hiff : ((p : ℤ) ∣ ((n : ℤ) + r)) ↔ ((p : ℤ) ∣ ((n : ℤ) + r')) := by
@@ -772,8 +772,8 @@ theorem cross_shift_corr_le {Q c N : ℕ} (hQ : 0 < Q) (hN : 0 < N) (r r' : ℤ)
               exact dvd_add h hdvd
           simp only [hI]
           by_cases h1 : (p : ℤ) ∣ ((n : ℤ) + r)
-          · rw [if_pos h1, if_pos (hiff.1 h1)]; norm_num
-          · rw [if_neg h1]; norm_num
+          · rw [ite_eq_left h1, ite_eq_left (hiff.1 h1)]; norm_num
+          · rw [ite_eq_right h1]; norm_num
         rw [show (fun n => I p r n * I p r' n) = I p r from funext hsame]
         have hsq' : (1 / (p : ℝ)) * (1 / (p : ℝ)) ≤ 1 / (p : ℝ) := by rw [hsqe]; exact hsq
         have hsq0' : (0 : ℝ) ≤ (1 / (p : ℝ)) * (1 / (p : ℝ)) := by rw [hsqe]; exact hsq0
@@ -784,14 +784,14 @@ theorem cross_shift_corr_le {Q c N : ℕ} (hQ : 0 < Q) (hN : 0 < N) (r r' : ℤ)
               + (-(1 / (p : ℝ)) * avg P (I p r') + 1 / (p : ℝ) * (1 / (p : ℝ))))|
             ≤ 4 * (1 / (p : ℝ)) + 3 * (1 / (N : ℝ)) := this
           _ = 4 * (1 / (p : ℝ)) + 3 / (N : ℝ) := by ring
-      · rw [if_neg hdvd]
+      · rw [ite_eq_right hdvd]
         have hzero : ∀ n : ℕ, I p r n * I p r' n = 0 := by
           intro n
           have hd := not_both_dvd (p := p) (r := r) (r' := r') hdvd (n : ℤ)
           simp only [hI]
           by_cases h1 : (p : ℤ) ∣ ((n : ℤ) + r)
-          · rw [if_pos h1, if_neg (fun hc => hd ⟨h1, hc⟩)]; norm_num
-          · rw [if_neg h1]; norm_num
+          · rw [ite_eq_left h1, ite_eq_right (fun hc => hd ⟨h1, hc⟩)]; norm_num
+          · rw [ite_eq_right h1]; norm_num
         rw [show (fun n => I p r n * I p r' n) = (fun _ => (0 : ℝ)) from funext hzero,
           avg_const P hPne]
         have hsq0' : (0 : ℝ) ≤ (1 / (p : ℝ)) * (1 / (p : ℝ)) := by rw [hsqe]; exact hsq0
@@ -801,7 +801,7 @@ theorem cross_shift_corr_le {Q c N : ℕ} (hQ : 0 < Q) (hN : 0 < N) (r r' : ℤ)
               + (-(1 / (p : ℝ)) * avg P (I p r') + 1 / (p : ℝ) * (1 / (p : ℝ))))|
             ≤ 3 * ((1 / (p : ℝ)) * (1 / (p : ℝ))) + 3 * (1 / (N : ℝ)) := this
           _ = 3 * (1 / (p : ℝ)) ^ 2 + 3 / (N : ℝ) := by rw [hsqe]; ring
-    · rw [if_neg hpq, zero_add]
+    · rw [ite_eq_right hpq, zero_add]
       have hC := avg_indicator_dvd_two_progression (hpos p hp) (hpos q hq) hQ
         (hcop p hp q hq hpq) (hQcop p hp) (hQcop q hq) c r r' hN
       rw [abs_le] at hC
@@ -863,7 +863,7 @@ theorem cross_shift_corr_le {Q c N : ℕ} (hQ : 0 < Q) (hN : 0 < N) (r r' : ℤ)
     intro p hp
     rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
       Finset.sum_ite_eq S p (fun _ => (if (p : ℤ) ∣ (r - r') then 4 * (1 / (p : ℝ))
-        else 3 * (1 / (p : ℝ)) ^ 2)), if_pos hp]
+        else 3 * (1 / (p : ℝ)) ^ 2)), ite_eq_left hp]
   rw [Finset.sum_congr rfl hinner, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
     show (S.card : ℝ) * ((S.card : ℝ) * (3 / N)) = 3 * (S.card : ℝ) ^ 2 / N from by ring]
 
@@ -1014,12 +1014,12 @@ lemma table_le_split (S : Finset ℕ) (Δ : ℤ) :
       (if (p : ℤ) ∣ Δ then 4 * (1 / (p : ℝ)) else 3 * (1 / (p : ℝ)) ^ 2)
       = ∑ p ∈ S.filter (fun p : ℕ => (p : ℤ) ∣ Δ), 4 * (1 / (p : ℝ)) :=
     Finset.sum_congr rfl fun p hp => by
-      rw [if_pos (Finset.mem_filter.1 hp).2]
+      rw [ite_eq_left (Finset.mem_filter.1 hp).2]
   have h2 : ∑ p ∈ S.filter (fun p : ℕ => ¬ (p : ℤ) ∣ Δ),
       (if (p : ℤ) ∣ Δ then 4 * (1 / (p : ℝ)) else 3 * (1 / (p : ℝ)) ^ 2)
       = ∑ p ∈ S.filter (fun p : ℕ => ¬ (p : ℤ) ∣ Δ), 3 * (1 / (p : ℝ)) ^ 2 :=
     Finset.sum_congr rfl fun p hp => by
-      rw [if_neg (Finset.mem_filter.1 hp).2]
+      rw [ite_eq_right (Finset.mem_filter.1 hp).2]
   rw [h1, h2]
   have h3 : ∑ p ∈ S.filter (fun p : ℕ => ¬ (p : ℤ) ∣ Δ), 3 * (1 / (p : ℝ)) ^ 2
       ≤ ∑ p ∈ S, 3 * (1 / (p : ℝ)) ^ 2 :=
@@ -1395,7 +1395,7 @@ theorem exists_rough_primes (T : ℕ) (hT : 2 ≤ T) (V : ℝ) :
   have hprimes : ∑ n ∈ Finset.range M, f n = ∑ n ∈ A, (1 : ℝ) / n := by
     rw [hA, Finset.sum_filter]
     exact Finset.sum_congr rfl fun n _ => by
-      simp [hf, Set.indicator_apply, Set.mem_setOf_eq]
+      simp [hf, Set.indicator_apply, Set.mem_ofPred_eq]
   have hSeq : S = A.filter (fun n => T ≤ n) := by
     ext n
     simp only [hS, hA, Finset.mem_filter, Finset.mem_range]
@@ -1761,8 +1761,8 @@ lemma toggle_toggle {K : ℕ} (i : Fin K) (T : Finset (Fin K)) : toggle i (toggl
   classical
   by_cases hi : i ∈ T
   · have h2 : i ∉ T.erase i := fun h => (Finset.mem_erase.1 h).1 rfl
-    simp only [toggle, if_pos hi, if_neg h2, Finset.insert_erase hi]
-  · simp only [toggle, if_neg hi, if_pos (Finset.mem_insert_self i T), Finset.erase_insert hi]
+    simp only [toggle, ite_eq_left hi, ite_eq_right h2, Finset.insert_erase hi]
+  · simp only [toggle, ite_eq_right hi, ite_eq_left (Finset.mem_insert_self i T), Finset.erase_insert hi]
 
 lemma card_toggle {K : ℕ} (i : Fin K) (T : Finset (Fin K)) :
     (-1 : ℤ) ^ (toggle i T).card = -(-1 : ℤ) ^ T.card := by
@@ -1872,8 +1872,8 @@ theorem ptrFun_balanced {K s : ℕ} (hK0 : 0 < K) (hK : 4 ≤ K) :
       · simp [Finset.mem_insert, hj]
     unfold corner
     by_cases hjT : j ∈ T
-    · rw [if_pos (hmem.2 hjT), if_pos hjT]
-    · rw [if_neg (fun h => hjT (hmem.1 h)), if_neg hjT]
+    · rw [ite_eq_left (hmem.2 hjT), ite_eq_left hjT]
+    · rw [ite_eq_right (fun h => hjT (hmem.1 h)), ite_eq_right hjT]
   have h0 : corner c (toggle i T) i₀ = corner c T i₀ := hoff i₀ (Ne.symm hne0)
   unfold ptrFun
   rw [h0]
@@ -2065,7 +2065,7 @@ theorem balance_not_determined_by_axes {K s : ℕ} (h1 : 1 < K) (h2 : 2 < K) (hs
     unfold pairWit
     by_cases hcase : α i₁ = one ∧ α i₂ = one
     swap
-    · exact if_neg hcase
+    · exact ite_eq_right hcase
     exfalso
     obtain ⟨ha1, ha2⟩ := hcase
     have hi : i₁ ≠ i₂ := by rw [hi₁, hi₂, Ne, Fin.mk.injEq]; omega
@@ -2085,7 +2085,7 @@ theorem balance_not_determined_by_axes {K s : ℕ} (h1 : 1 < K) (h2 : 2 < K) (hs
     intro hzero
     have h := congrFun hzero (fun x => if x = i₁ ∨ x = i₂ then one else ⟨0, by omega⟩)
     simp only [pairWit] at h
-    rw [if_pos] at h
+    rw [ite_eq_left] at h
     · exact absurd h (by norm_num)
     · refine ⟨?_, ?_⟩ <;> simp [hi₁, hi₂, hone]
 

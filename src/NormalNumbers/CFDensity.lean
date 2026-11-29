@@ -44,13 +44,13 @@ value `0` at the empty word (uniform density). -/
 noncomputable def tParam (w : List ℕ) : ℝ :=
   if w = [] then 0 else (cfK w.dropLast : ℝ) / (cfK w : ℝ)
 
-lemma tParam_nil : tParam [] = 0 := if_pos rfl
+lemma tParam_nil : tParam [] = 0 := ite_eq_left rfl
 
 lemma tParam_mem_Icc (w : List ℕ) (hpos : ∀ a ∈ w, 1 ≤ a) :
     tParam w ∈ Set.Icc (0 : ℝ) 1 := by
   rcases eq_or_ne w [] with rfl | hw
   · rw [tParam_nil]; constructor <;> norm_num
-  · rw [tParam, if_neg hw]
+  · rw [tParam, ite_eq_right hw]
     have h1 : (1 : ℕ) ≤ cfK w := one_le_cfK w hpos
     have h2 : cfK w.dropLast ≤ cfK w := cfK_dropLast_le w hpos
     have h1R : (0 : ℝ) < (cfK w : ℝ) := by exact_mod_cast h1
@@ -66,7 +66,7 @@ lemma tParam_concat (w : List ℕ) (b : ℕ) (hb : 1 ≤ b)
     tParam (w ++ [b]) = ((b : ℝ) + tParam w)⁻¹ := by
   rcases eq_or_ne w [] with rfl | hw
   · simp only [List.nil_append, tParam_nil, add_zero]
-    rw [tParam, if_neg (by simp)]
+    rw [tParam, ite_eq_right (by simp)]
     simp [cfK]
   · have hK : (1 : ℕ) ≤ cfK w := one_le_cfK w hpos
     have hKR : (0 : ℝ) < (cfK w : ℝ) := by exact_mod_cast hK
@@ -77,7 +77,7 @@ lemma tParam_concat (w : List ℕ) (b : ℕ) (hb : 1 ≤ b)
     have hden2 : (0 : ℝ) < (b : ℝ) + (cfK w.dropLast : ℝ) / (cfK w : ℝ) := by
       have h0 : (0 : ℝ) ≤ (cfK w.dropLast : ℝ) / (cfK w : ℝ) := by positivity
       linarith
-    rw [tParam, if_neg (by simp), tParam, if_neg hw]
+    rw [tParam, ite_eq_right (by simp), tParam, ite_eq_right hw]
     rw [List.dropLast_concat, cfK_concat w b hw]
     have h1 : (cfK w : ℝ) ≠ 0 := hKR.ne'
     have h2 : (b : ℝ) + (cfK w.dropLast : ℝ) / (cfK w : ℝ) ≠ 0 := hden2.ne'
@@ -128,7 +128,7 @@ lemma cfDigit_branchMap {b : ℕ} (hb : 1 ≤ b) {y : ℝ}
 lemma gaussMap_branchMap {b : ℕ} (hb : 1 ≤ b) {y : ℝ}
     (hy : y ∈ Set.Ioo (0 : ℝ) 1) : gaussMap (branchMap b y) = y := by
   have hx := branchMap_mem_Ioo hb hy
-  rw [gaussMap, if_neg hx.1.ne', branchMap, inv_inv]
+  rw [gaussMap, ite_eq_right hx.1.ne', branchMap, inv_inv]
   rw [show (b : ℝ) + y = y + ((b : ℕ) : ℝ) by push_cast; ring,
     Int.fract_add_natCast]
   exact Int.fract_eq_self.mpr ⟨hy.1.le, hy.2⟩
@@ -315,7 +315,7 @@ lemma volume_cfCylinder_concat (w : List ℕ) (b : ℕ) (hb : 1 ≤ b)
       exact_mod_cast cfK_dropLast_le w hpos
     rw [volume_cfCylinder (w ++ [b]) (by simp) hpos',
       volume_cfCylinder w hw hpos,
-      List.dropLast_concat, cfK_concat w b hw, tParam, if_neg hw]
+      List.dropLast_concat, cfK_concat w b hw, tParam, ite_eq_right hw]
     rw [← ENNReal.ofReal_mul (by positivity)]
     congr 1
     have hbK : (0 : ℝ) < (b : ℝ) * (cfK w : ℝ) + (cfK w.dropLast : ℝ) := by

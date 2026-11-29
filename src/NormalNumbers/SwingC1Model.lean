@@ -71,8 +71,8 @@ lemma truncTail_eq_sum_primesLe (b P N : ℕ) :
   rw [truncTail, primesLe, Finset.sum_filter]
   refine Finset.sum_congr rfl fun p _ => ?_
   by_cases hp : p.Prime
-  · rw [if_pos hp]
-  · rw [if_neg hp]; unfold primePeriodicTerm; rw [if_neg hp]
+  · rw [ite_eq_left hp]
+  · rw [ite_eq_right hp]; unfold primePeriodicTerm; rw [ite_eq_right hp]
 
 /-- `θ^{(P)}` is `primorialLe P`-periodic. -/
 theorem truncTail_add_primorial (b P N : ℕ) :
@@ -247,7 +247,7 @@ theorem norm_localFactor_le (b : ℕ) (hb : 2 ≤ b) (h : ℝ) (hh : h ≠ 0) :
   have hs1ne : (0 : ℕ) ≠ s₁ := by omega
   have hterm : ∀ s : ℕ, s < p → primePeriodicTerm b p s = (b : ℝ) ^ s / K := by
     intro s hs
-    rw [primePeriodicTerm, if_pos hpp, Nat.mod_eq_of_lt hs, hK_def]
+    rw [primePeriodicTerm, ite_eq_left hpp, Nat.mod_eq_of_lt hs, hK_def]
   -- the top term is close to `e(t)`
   have hpowsplit : (b : ℝ) ^ s₁ = (b : ℝ) ^ p / (b : ℝ) ^ (1 + i) := by
     rw [eq_div_iff (ne_of_gt hbiPos), ← pow_add]
@@ -382,15 +382,15 @@ theorem prod_tendsto_zero_of_norm_le (F : ℕ → ℂ) (hF1 : ∀ p : ℕ, 0 < p
     have hstep : ‖∏ p ∈ primesLe P, F p‖
         ≤ ∏ p ∈ primesLe P, Real.exp (v p) := by
       rw [norm_prod]
-      refine Finset.prod_le_prod (fun p _ => norm_nonneg _) (fun p hp => ?_)
+      refine Finset.prod_le_prod₀ (fun p _ => norm_nonneg _) (fun p hp => ?_)
       by_cases hpN : N ≤ p
       · have h1 : ‖F p‖ ≤ 1 - c / p := hN p hpN (prime_of_mem_primesLe hp)
         have h2 : 1 - c / (p : ℝ) ≤ Real.exp (-(c / p)) := by
           have := Real.add_one_le_exp (-(c / (p : ℝ)))
           linarith
-        rw [hv_def]; simp only [if_pos hpN]; linarith
+        rw [hv_def]; simp only [ite_eq_left hpN]; linarith
       · have h1 : ‖F p‖ ≤ 1 := hF1 p (prime_of_mem_primesLe hp).pos
-        rw [hv_def]; simp only [if_neg hpN, Real.exp_zero]; exact h1
+        rw [hv_def]; simp only [ite_eq_right hpN, Real.exp_zero]; exact h1
     have hprodexp : ∏ p ∈ primesLe P, Real.exp (v p) = Real.exp (∑ p ∈ primesLe P, v p) :=
       (Real.exp_sum _ _).symm
     have hsumv : ∑ p ∈ primesLe P, v p
@@ -398,15 +398,15 @@ theorem prod_tendsto_zero_of_norm_le (F : ℕ → ℂ) (hF1 : ∀ p : ℕ, 0 < p
       rw [Finset.sum_filter, Finset.mul_sum, ← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun p _ => ?_
       by_cases hpN : N ≤ p
-      · rw [hv_def]; simp only [if_pos hpN]; rw [mul_one_div]
-      · rw [hv_def]; simp only [if_neg hpN]; ring
+      · rw [hv_def]; simp only [ite_eq_left hpN]; rw [mul_one_div]
+      · rw [hv_def]; simp only [ite_eq_right hpN]; ring
     -- the small primes drop at most `C`
     have hsmall : ∑ p ∈ (primesLe P).filter (fun p => ¬ N ≤ p), (1 : ℝ) / p ≤ C := by
       have heq : ∑ p ∈ (primesLe P).filter (fun p => ¬ N ≤ p), (1 : ℝ) / p
           = ∑ p ∈ (primesLe P).filter (fun p => ¬ N ≤ p), g p := by
         refine Finset.sum_congr rfl fun x hx => ?_
         simp only [Finset.mem_filter] at hx
-        rw [hgval, if_pos (prime_of_mem_primesLe hx.1)]
+        rw [hgval, ite_eq_left (prime_of_mem_primesLe hx.1)]
       rw [heq, hC_def, hSS_def]
       refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun i _ _ => hgnn i)
       intro x hx

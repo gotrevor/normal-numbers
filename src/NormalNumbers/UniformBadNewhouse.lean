@@ -1330,7 +1330,7 @@ theorem merge_forced {B : Set ℝ} {τ : ℝ} (hB : IsCompact B) (hne : B.Nonemp
     exact ⟨a, b, hg, ha, hb'⟩
 
 /-- The open base-`b` window of order `n` around `z/bⁿ` at exponent `c`. -/
-def window (c b n : ℕ) (z : ℤ) : Set ℝ :=
+noncomputable def window (c b n : ℕ) (z : ℤ) : Set ℝ :=
   Set.Ioo ((z - ((b : ℝ) ^ c)⁻¹) / (b : ℝ) ^ n) ((z + ((b : ℝ) ^ c)⁻¹) / (b : ℝ) ^ n)
 
 /-- Base-`b` windows miss `E_b(c)`. -/

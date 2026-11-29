@@ -21,6 +21,8 @@ namespace NormalNumbers.GrowingLocalizedLog
 open Finset Filter NormalNumbers.Literature.VandeheyDiff NormalNumbers.G4
 
 set_option maxHeartbeats 1000000 in
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; `nlinarith` recurses deeper.
+set_option maxRecDepth 4000 in
 /-- The analytic core at one scale: the saving beats the cost. -/
 theorem saving_beats_cost {N L ℓ g H π k c' : ℕ} {ε δ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
     (hδ : 0 < δ) (hc' : 4 / δ ≤ (2 : ℝ) ^ c')

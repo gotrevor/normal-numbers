@@ -105,13 +105,13 @@ theorem positiveIntExtension_natMul {f : ℕ → ℂ}
         push_cast
         rw [Int.toNat_of_nonneg hqm.le, Int.toNat_of_nonneg hm.le]
       exact_mod_cast this
-    rw [positiveIntExtension, if_pos hqm, positiveIntExtension, if_pos hm, htoNat,
+    rw [positiveIntExtension, ite_eq_left hqm, positiveIntExtension, ite_eq_left hm, htoNat,
       hf.2 q m.toNat hq (by omega)]
   · have hqm : ¬ (0 < (q : ℤ) * m) := by
       have hm' : m ≤ 0 := not_lt.mp hm
       have hq' : (0 : ℤ) ≤ (q : ℤ) := by positivity
       exact not_lt.mpr (mul_nonpos_of_nonneg_of_nonpos hq' hm')
-    rw [positiveIntExtension, if_neg hqm, positiveIntExtension, if_neg hm, mul_zero]
+    rw [positiveIntExtension, ite_eq_right hqm, positiveIntExtension, ite_eq_right hm, mul_zero]
 
 /-- Multiplying the affine form `a₁ n + b₁` by `a₂` gives the common-dilation form. -/
 theorem integerAffine_mul (a₁ a₂ : ℕ) (b₁ : ℤ) (n : ℕ) :

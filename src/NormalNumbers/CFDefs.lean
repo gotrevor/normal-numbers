@@ -90,7 +90,7 @@ theorem gaussMeasure_Ioo {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) (hv : v ≤ 
     nlinarith [hx.1, hu]
   set g : ℝ → ℝ := fun x => ((1 + x) * Real.log 2)⁻¹ with hg
   have hc : ContinuousOn g (Set.Icc u v) := by
-    apply ContinuousOn.inv₀ (by fun_prop)
+    apply ContinuousOn.inv₀ (f := fun x : ℝ => (1 + x) * Real.log 2) (by fun_prop)
     intro x hx
     exact (hpos x hx).ne'
   have hIooss : Set.Ioo u v ⊆ Set.Icc u v := Set.Ioo_subset_Icc_self

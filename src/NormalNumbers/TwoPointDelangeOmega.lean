@@ -85,7 +85,7 @@ theorem delangeOmegaT_eq (z : ℂ) (N : ℕ) :
     rw [delangeKernel_prime_mul hpp hm0]
     by_cases hdvd : p ∣ m
     · simp [hdvd]
-    · simp only [hdvd, not_false_eq_true, if_true, if_neg]
+    · simp only [hdvd, not_false_eq_true, if_true, ite_eq_right]
       push_cast
       field_simp
       try ring
@@ -234,15 +234,15 @@ theorem delangeSvDeriv_eq (N : ℕ) (v : ℂ) :
     have hpc : ((p : ℂ)) ≠ 0 := Nat.cast_ne_zero.mpr hpp.pos.ne'
     have hmc : ((m : ℂ)) ≠ 0 := Nat.cast_ne_zero.mpr hm0
     by_cases hdvd : p ∣ m
-    · rw [if_neg (not_squarefree_mul_self hpp hdvd)]
+    · rw [ite_eq_right (not_squarefree_mul_self hpp hdvd)]
       simp [hdvd]
     · obtain ⟨hiff, homega⟩ := squarefree_mul_prime_iff hpp hm0 hdvd
       simp only [hdvd, not_false_eq_true, if_true]
       by_cases hsq : Squarefree m
-      · rw [if_pos (hiff.mpr hsq), if_pos hsq, homega]
+      · rw [ite_eq_left (hiff.mpr hsq), ite_eq_left hsq, homega]
         push_cast
         field_simp
-      · rw [if_neg (fun h => hsq (hiff.mp h)), if_neg hsq]
+      · rw [ite_eq_right (fun h => hsq (hiff.mp h)), ite_eq_right hsq]
         simp
   rw [Finset.sum_congr rfl hinner, ← Finset.mul_sum, ← Finset.sum_filter, delangeSvRestr]
 
@@ -304,20 +304,20 @@ theorem hasDerivAt_delangeSv' (N : ℕ) (v : ℂ) :
 
 lemma continuous_delangeSv (N : ℕ) : Continuous (delangeSv N) := by
   classical
-  refine continuous_finset_sum _ fun n _ => ?_
+  refine continuous_finsetSum _ fun n _ => ?_
   by_cases hsq : Squarefree n
   · simp only [hsq, if_true]; fun_prop
   · simp only [hsq, if_false]; fun_prop
 
 lemma continuous_delangeSvRestr (p M : ℕ) : Continuous (delangeSvRestr p M) := by
   classical
-  refine continuous_finset_sum _ fun n _ => ?_
+  refine continuous_finsetSum _ fun n _ => ?_
   by_cases hsq : Squarefree n
   · simp only [hsq, if_true]; fun_prop
   · simp only [hsq, if_false]; fun_prop
 
 lemma continuous_delangeE (N : ℕ) : Continuous (delangeE N) := by
-  refine Continuous.sub (continuous_finset_sum _ fun p _ => ?_) ?_
+  refine Continuous.sub (continuous_finsetSum _ fun p _ => ?_) ?_
   · exact continuous_const.mul (continuous_delangeSvRestr _ _)
   · exact continuous_const.mul (continuous_delangeSv N)
 
@@ -329,12 +329,25 @@ theorem hasDerivAt_integratingFactorC (N : ℕ) (ξ w : ℂ) :
       (Complex.exp (-((delangeL N : ℂ) * ξ * w)) * ξ * delangeE N (w * ξ)) w := by
   have hray := (hasDerivAt_id w).mul_const ξ
   have hF := (hasDerivAt_delangeSv' N (w * ξ)).comp w hray
-  have hlin := ((hasDerivAt_id w).const_mul ((delangeL N : ℂ) * ξ)).neg
-  have hexp := (Complex.hasDerivAt_exp (-((delangeL N : ℂ) * ξ * w))).comp w hlin
+  -- v4.36 port: build the exponential factor with `HasDerivAt.cexp` on a lambda.  The old
+  -- `(Complex.hasDerivAt_exp _).comp w hlin` picks up the C⋆-algebra `NormedAlgebra ℂ ℂ` instance,
+  -- and matching it against the statement's instances unfolds complex arithmetic (timeout).
+  have hlin : HasDerivAt (fun x : ℂ => -((delangeL N : ℂ) * ξ * x)) (-((delangeL N : ℂ) * ξ)) w := by
+    have h1 : HasDerivAt (fun x : ℂ => x * ((delangeL N : ℂ) * ξ)) ((delangeL N : ℂ) * ξ) w :=
+      hasDerivAt_mul_const _
+    convert h1.neg using 1
+    funext x
+    simp only [Pi.neg_apply]
+    ring
+  have hexp := hlin.cexp
   have hprod := hexp.mul hF
-  refine hprod.congr_deriv ?_
-  simp only [Function.comp_apply, Pi.neg_apply, id_eq, one_mul, mul_one]
-  ring
+  -- v4.36 port: `convert` compares the functions at reducible transparency; `congr_deriv` made
+  -- the elaborator unfold complex multiplication to check them definitionally.
+  convert hprod using 1
+  · funext x
+    simp only [Function.comp_apply, Pi.mul_apply, id_eq]
+  · simp only [Function.comp_apply, Pi.neg_apply, id_eq, one_mul, mul_one]
+    ring
 
 /-- The same, restricted to the real ray `r ↦ r·ξ`. -/
 theorem hasDerivAt_integratingFactor (N : ℕ) (ξ : ℂ) (r : ℝ) :
@@ -586,12 +599,12 @@ theorem tendsto_delangeL_atTop : Tendsto delangeL atTop atTop := by
   classical
   have hf : ∀ n : ℕ, 0 ≤ Set.indicator {p : ℕ | p.Prime} (fun n : ℕ => (1 : ℝ) / n) n := by
     intro n
-    simp only [Set.indicator_apply, Set.mem_setOf_eq]
+    simp only [Set.indicator_apply, Set.mem_ofPred_eq]
     split <;> positivity
   have hg := (not_summable_iff_tendsto_nat_atTop_of_nonneg hf).mp not_summable_one_div_on_primes
   have hcomp := hg.comp (Filter.tendsto_add_atTop_nat 1)
   refine hcomp.congr fun N => ?_
-  simp only [Function.comp_apply, Set.indicator_apply, Set.mem_setOf_eq]
+  simp only [Function.comp_apply, Set.indicator_apply, Set.mem_ofPred_eq]
   rw [← Finset.sum_filter, delangeL, primesLe]
 
 /-- **THE REDUCTION.**  If the scale-comparison error is bounded along the ray `[0,1]·v`,

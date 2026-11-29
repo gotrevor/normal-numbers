@@ -94,9 +94,9 @@ def cert : NumCert p where
 variable {p D c₀ b c₀' b'}
 
 theorem num_far (c : ℕ) (hD : 0 < D) : num p D c₀ b c₀' b' (far D c) = (c % D) * p ^ 3 := by
-  unfold num; rw [far_val c hD]; rw [if_pos (Nat.mod_lt _ hD)]
+  unfold num; rw [far_val c hD]; rw [ite_eq_left (Nat.mod_lt _ hD)]
 theorem dig_far (c : ℕ) (hD : 0 < D) : dig p D c₀ b c₀' b' (far D c) = (c % D) * p / D := by
-  unfold dig; rw [far_val c hD]; rw [if_pos (Nat.mod_lt _ hD)]
+  unfold dig; rw [far_val c hD]; rw [ite_eq_left (Nat.mod_lt _ hD)]
 theorem num_nm1 : num p D c₀ b c₀' b' (nm1 D) = (c₁ p D c₀ * p ^ 2 + b) * p := by
   unfold num nm1; simp
 theorem dig_nm1 : dig p D c₀ b c₀' b' (nm1 D) = c₁ p D c₀ * p / D := by
@@ -118,7 +118,7 @@ theorem nxt_far (c : ℕ) (hD : 0 < D) :
     nxt p D c₀ b c₀' b' (far D c) =
       [far D (c % D * p)] ++ (if c % D = c₀ % D then [nm1 D] else [])
         ++ (if c % D = c₀' % D then [nm1' D] else []) := by
-  unfold nxt; rw [far_val c hD, if_pos (Nat.mod_lt _ hD)]
+  unfold nxt; rw [far_val c hD, ite_eq_left (Nat.mod_lt _ hD)]
 theorem nxt_nm1 : nxt p D c₀ b c₀' b' (nm1 D) = [n0 D] := by unfold nxt nm1; simp
 theorem nxt_n0 : nxt p D c₀ b c₀' b' (n0 D) = [far D (c₂ p D c₀ * p + b)] := by
   unfold nxt n0; simp
@@ -133,11 +133,11 @@ theorem far_mul_mem (c : ℕ) (hD : 0 < D) :
   simp [e]
 
 theorem nm1_mem (hD : 0 < D) : nm1 D ∈ nxt p D c₀ b c₀' b' (far D c₀) := by
-  rw [nxt_far (c₀ := c₀) (b := b) (c₀' := c₀') (b' := b') c₀ hD, if_pos rfl]; simp
+  rw [nxt_far (c₀ := c₀) (b := b) (c₀' := c₀') (b' := b') c₀ hD, ite_eq_left rfl]; simp
 
 theorem nm1'_mem (hD : 0 < D) : nm1' D ∈ nxt p D c₀ b c₀' b' (far D c₀') := by
   rw [nxt_far (c₀ := c₀) (b := b) (c₀' := c₀') (b' := b') c₀' hD]
-  rw [if_pos rfl]; simp
+  rw [ite_eq_left rfl]; simp
 
 /-- Every state is far or one of the four near states. -/
 theorem state_cases (s : Fin (D + 4)) :
@@ -463,7 +463,7 @@ theorem walkA_one : walkA p D c₀ c₀' e j j' 1 = nm1 D := by simp [walkA]
 theorem walkA_two : walkA p D c₀ c₀' e j j' 2 = n0 D := by simp [walkA]
 theorem walkA_mid (i : ℕ) (hi : 3 ≤ i) (hi' : i ≤ T e j) :
     walkA p D c₀ c₀' e j j' i = far D (c₀' * p ^ (j + (i - 3))) := by
-  unfold walkA; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos hi']
+  unfold walkA; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hi']
 theorem walkA_T1 : walkA p D c₀ c₀' e j j' (T e j + 1) = nm1' D := by
   unfold walkA; simp [T]
 theorem walkA_T2 : walkA p D c₀ c₀' e j j' (T e j + 2) = n0' D := by
@@ -472,8 +472,8 @@ theorem walkA_late (i : ℕ) (hi : T e j + 3 ≤ i) :
     walkA p D c₀ c₀' e j j' i = far D (c₀ * p ^ (j' + (i - T e j - 3))) := by
   unfold walkA
   have h3 : 3 ≤ T e j := by unfold T; omega
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-    if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem far_pow_e (hpow : p ^ e % D = 1) (c : ℕ) : far D (c * p ^ e) = far D c :=
   far_congr (by rw [Nat.mul_mod, hpow, mul_one, Nat.mod_mod])

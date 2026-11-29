@@ -73,9 +73,9 @@ lemma measurableSet_stateEq (δ : S → ℕ → S) (d : S) (n : ℕ) :
       intro s
       simp only [cfWord, List.range_zero, List.map_nil, runState_nil]
       by_cases h : d = s
-      · simp only [h, eq_self_iff_true, Set.setOf_true]
+      · simp only [h, eq_self_iff_true, Set.ofPred_true]
         exact MeasurableSet.univ
-      · simp only [h, Set.setOf_false]
+      · simp only [h, Set.ofPred_false]
         exact MeasurableSet.empty
   | succ n ih =>
       intro s
@@ -84,7 +84,7 @@ lemma measurableSet_stateEq (δ : S → ℕ → S) (d : S) (n : ℕ) :
               ({y : ℝ | runState δ d (cfWord y n) = p.1}
                 ∩ {y : ℝ | cfDigit y n = p.2}) else (∅ : Set ℝ)) := by
         ext y
-        simp only [Set.mem_setOf_eq, Set.mem_iUnion]
+        simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
         constructor
         · intro hy
           refine ⟨(runState δ d (cfWord y n), cfDigit y n), ?_⟩
@@ -92,31 +92,31 @@ lemma measurableSet_stateEq (δ : S → ℕ → S) (d : S) (n : ℕ) :
               = δ (runState δ d (cfWord y n)) (cfDigit y n) := by
             rw [show n + 1 = n + 1 from rfl, cfWord, List.range_succ, List.map_append]
             simp [runState, cfWord, List.foldl_append]
-          rw [if_pos (by rw [← hstep]; exact hy)]
+          rw [ite_eq_left (by rw [← hstep]; exact hy)]
           exact ⟨rfl, rfl⟩
         · rintro ⟨p, hp⟩
           by_cases hc : δ p.1 p.2 = s
-          · rw [if_pos hc] at hp
+          · rw [ite_eq_left hc] at hp
             obtain ⟨h1, h2⟩ := hp
-            simp only [Set.mem_setOf_eq] at h1 h2
+            simp only [Set.mem_ofPred_eq] at h1 h2
             have hstep : runState δ d (cfWord y (n + 1))
                 = δ (runState δ d (cfWord y n)) (cfDigit y n) := by
               rw [cfWord, List.range_succ, List.map_append]
               simp [runState, cfWord, List.foldl_append]
             rw [hstep, h1, h2]; exact hc
-          · rw [if_neg hc] at hp; exact absurd hp (Set.notMem_empty y)
+          · rw [ite_eq_right hc] at hp; exact absurd hp (Set.notMem_empty y)
       rw [hsplit]
       refine MeasurableSet.iUnion fun p => ?_
       by_cases hc : δ p.1 p.2 = s
-      · rw [if_pos hc]
+      · rw [ite_eq_left hc]
         exact (ih p.1).inter (measurable_cfDigit n (measurableSet_singleton p.2))
-      · rw [if_neg hc]; exact MeasurableSet.empty
+      · rw [ite_eq_right hc]; exact MeasurableSet.empty
 
 /-! ## The state-refined horizon set and integral -/
 
 /-- The state-refined horizon set: points of `(0,1)` whose first `n` digits drive `δ` from `d`
 to `s` and whose `n`-th iterate lands in `A`. -/
-def stateHorizonSet (δ : S → ℕ → S) (A : Set ℝ) (n : ℕ) (d s : S) : Set ℝ :=
+noncomputable def stateHorizonSet (δ : S → ℕ → S) (A : Set ℝ) (n : ℕ) (d s : S) : Set ℝ :=
   horizonSet A n ∩ {y : ℝ | runState δ d (cfWord y n) = s}
 
 lemma measurableSet_stateHorizonSet {A : Set ℝ} (hA : MeasurableSet A)
@@ -150,7 +150,7 @@ lemma stateHorizonSet_succ_ae (δ : S → ℕ → S) (A : Set ℝ) (n : ℕ) (d 
   constructor
   · rintro ⟨⟨hx, hTA⟩, hst⟩
     rw [Set.mem_preimage] at hTA
-    simp only [Set.mem_setOf_eq] at hst
+    simp only [Set.mem_ofPred_eq] at hst
     have horb := irrational_orbit x hirr hx 1
     simp only [Function.iterate_one] at horb
     have hd := one_le_cfDigit x hirr hx 0
@@ -160,7 +160,7 @@ lemma stateHorizonSet_succ_ae (δ : S → ℕ → S) (A : Set ℝ) (n : ℕ) (d 
     rw [Set.mem_preimage]
     refine ⟨⟨horb.2, ?_⟩, ?_⟩
     · rw [Set.mem_preimage, ← Function.iterate_succ_apply]; exact hTA
-    · simp only [Set.mem_setOf_eq, hd']
+    · simp only [Set.mem_ofPred_eq, hd']
       rw [← runState_cfWord_succ]; exact hst
   · intro hx
     obtain ⟨j, hcyl, hTB⟩ := Set.mem_iUnion.mp hx
@@ -170,7 +170,7 @@ lemma stateHorizonSet_succ_ae (δ : S → ℕ → S) (A : Set ℝ) (n : ℕ) (d 
     refine ⟨⟨hxIoo, ?_⟩, ?_⟩
     · rw [Set.mem_preimage, Function.iterate_succ_apply]
       exact hTA
-    · simp only [Set.mem_setOf_eq] at hst ⊢
+    · simp only [Set.mem_ofPred_eq] at hst ⊢
       rw [runState_cfWord_succ, hdig]; exact hst
 
 /-- **The refined recursion**: `F_{n+1}(d,s) = stateStepOp δ (F_n(·,s)) d` on `[0,1]`. -/
@@ -224,13 +224,13 @@ theorem sum_stateHorizonIntegral (δ : S → ℕ → S) {A : Set ℝ} (hA : Meas
   classical
   have hcover : horizonSet A n = ⋃ s : S, stateHorizonSet δ A n d s := by
     ext y
-    simp only [stateHorizonSet, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_setOf_eq]
+    simp only [stateHorizonSet, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_ofPred_eq]
     exact ⟨fun hy => ⟨runState δ d (cfWord y n), hy, rfl⟩, fun ⟨_, hy, _⟩ => hy⟩
   have hdisj : Pairwise (Function.onFun Disjoint fun s : S => stateHorizonSet δ A n d s) := by
     intro s s' hss
     rw [Function.onFun, Set.disjoint_left]
     rintro y ⟨-, hy⟩ ⟨-, hy'⟩
-    simp only [Set.mem_setOf_eq] at hy hy'
+    simp only [Set.mem_ofPred_eq] at hy hy'
     exact hss (hy ▸ hy')
   have hint : IntegrableOn (tailDensity τ) (⋃ s : S, stateHorizonSet δ A n d s) volume := by
     apply (integrableOn_tailDensity hτ).mono_set
@@ -322,10 +322,10 @@ theorem sum_over_initial_stateHorizonIntegral (δ : S → ℕ → S) {A : Set �
         by_cases h : d = s
         · have hset : stateHorizonSet δ A 0 d s = horizonSet A 0 := by
             simp [stateHorizonSet, cfWord, runState_nil, h]
-          rw [stateHorizonIntegral, hset, if_pos h, horizonIntegral]
+          rw [stateHorizonIntegral, hset, ite_eq_left h, horizonIntegral]
         · have hset : stateHorizonSet δ A 0 d s = (∅ : Set ℝ) := by
             simp [stateHorizonSet, cfWord, runState_nil, h]
-          rw [stateHorizonIntegral, hset, if_neg h, Measure.restrict_empty, integral_zero_measure]
+          rw [stateHorizonIntegral, hset, ite_eq_right h, Measure.restrict_empty, integral_zero_measure]
       simp [hpt]
   | succ n ih =>
       intro τ hτ
@@ -1264,10 +1264,10 @@ lemma stateHorizonIntegral_zero (δ : S → ℕ → S) (A : Set ℝ) (d s : S) (
   by_cases h : d = s
   · have hset : stateHorizonSet δ A 0 d s = horizonSet A 0 := by
       simp [stateHorizonSet, cfWord, runState_nil, h]
-    rw [stateHorizonIntegral, hset, if_pos h, horizonIntegral]
+    rw [stateHorizonIntegral, hset, ite_eq_left h, horizonIntegral]
   · have hset : stateHorizonSet δ A 0 d s = (∅ : Set ℝ) := by
       simp [stateHorizonSet, cfWord, runState_nil, h]
-    rw [stateHorizonIntegral, hset, if_neg h, Measure.restrict_empty, integral_zero_measure]
+    rw [stateHorizonIntegral, hset, ite_eq_right h, Measure.restrict_empty, integral_zero_measure]
 
 /-- `G₀ ≤ 4 log 2 · γ(A)`: on `[0,1]²` one has `h_t ≤ 2 ≤ 4/(1+y)`. -/
 lemma horizonIntegral_zero_le {A : Set ℝ} (hA : MeasurableSet A)
@@ -1437,9 +1437,9 @@ theorem stateHorizonIntegral_pin [Nonempty S] (δ : S → ℕ → S) {A : Set �
     rw [hΦdef]
     simp only [stateHorizonIntegral_zero]
     by_cases h : e = s
-    · rw [if_pos h, if_pos h]
+    · rw [ite_eq_left h, ite_eq_left h]
       exact horizonIntegral_zero_logLip hA hA1 hx hy
-    · rw [if_neg h, if_neg h, sub_self, abs_zero]
+    · rw [ite_eq_right h, ite_eq_right h, sub_self, abs_zero]
       positivity
   have hosc0 : famSup Φ - famInf Φ ≤ Ω₀ := by
     have hsup : famSup Φ ≤ Ω₀ := by
@@ -1448,8 +1448,8 @@ theorem stateHorizonIntegral_pin [Nonempty S] (δ : S → ℕ → S) {A : Set �
       rw [hΦdef]
       simp only [stateHorizonIntegral_zero]
       by_cases h : e = s
-      · rw [if_pos h]; exact horizonIntegral_zero_le hA hA1 hx
-      · rw [if_neg h]; exact hΩ₀
+      · rw [ite_eq_left h]; exact horizonIntegral_zero_le hA hA1 hx
+      · rw [ite_eq_right h]; exact hΩ₀
     linarith [famInf_nonneg hΦcone]
   -- ### the geometric decay of the oscillation
   have hgeom := stateStepIter_osc_geom hΦcone δ hβpos hβ8 M hM hreach' hΛ₀ hΩ₀ hlip0 hosc0
@@ -1652,9 +1652,9 @@ theorem exists_osc_geom [Nonempty S] (δ : S → ℕ → S) {A : Set ℝ}
     rw [hΦdef]
     simp only [stateHorizonIntegral_zero]
     by_cases h : e = s
-    · rw [if_pos h, if_pos h]
+    · rw [ite_eq_left h, ite_eq_left h]
       exact horizonIntegral_zero_logLip hA hA1 hx hy
-    · rw [if_neg h, if_neg h, sub_self, abs_zero]
+    · rw [ite_eq_right h, ite_eq_right h, sub_self, abs_zero]
       positivity
   have hosc0 : famSup Φ - famInf Φ ≤ Ω₀ := by
     have hsup : famSup Φ ≤ Ω₀ := by
@@ -1663,8 +1663,8 @@ theorem exists_osc_geom [Nonempty S] (δ : S → ℕ → S) {A : Set ℝ}
       rw [hΦdef]
       simp only [stateHorizonIntegral_zero]
       by_cases h : e = s
-      · rw [if_pos h]; exact horizonIntegral_zero_le hA hA1 hx
-      · rw [if_neg h]; exact hΩ₀
+      · rw [ite_eq_left h]; exact horizonIntegral_zero_le hA hA1 hx
+      · rw [ite_eq_right h]; exact hΩ₀
     linarith [famInf_nonneg hΦcone]
   have hgeom := stateStepIter_osc_geom_common hΦcone δ hβpos hβ8 M hM hreach' hΛ₀ hΩ₀ hlip0
     hosc0 (n / M)
@@ -1758,19 +1758,19 @@ theorem stateHorizonIntegral_pin_of_reach [Nonempty S] (δ : S → ℕ → S) {A
   set c : ℝ := if γA = 0 then 0 else L / γA with hc
   have hcγ : c * γA = L := by
     rcases eq_or_ne γA 0 with h | h
-    · rw [hc, if_pos h, h, mul_zero]
+    · rw [hc, ite_eq_left h, h, mul_zero]
       have : L ≤ 0 := by rw [← h]; exact hLγ
       linarith
-    · rw [hc, if_neg h, div_mul_cancel₀ _ h]
+    · rw [hc, ite_eq_right h, div_mul_cancel₀ _ h]
   have hc0 : 0 ≤ c := by
     rcases eq_or_ne γA 0 with h | h
-    · rw [hc, if_pos h]
-    · rw [hc, if_neg h]
+    · rw [hc, ite_eq_left h]
+    · rw [hc, ite_eq_right h]
       exact div_nonneg hL0 hγ0
   have hc1 : c ≤ 1 := by
     rcases eq_or_ne γA 0 with h | h
-    · rw [hc, if_pos h]; norm_num
-    · rw [hc, if_neg h, div_le_one (lt_of_le_of_ne hγ0 (Ne.symm h))]
+    · rw [hc, ite_eq_left h]; norm_num
+    · rw [hc, ite_eq_right h, div_le_one (lt_of_le_of_ne hγ0 (Ne.symm h))]
       exact hLγ
   refine ⟨c, C, θ, hc0, hc1, hC, hθ0, hθ1, ?_⟩
   intro n d τ hτ

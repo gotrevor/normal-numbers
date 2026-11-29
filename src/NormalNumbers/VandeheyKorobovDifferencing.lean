@@ -223,12 +223,12 @@ lemma sum_norm_sq_twisted_eq (z : ℕ → ℂ) (N T : ℕ) [NeZero T] :
       split
       · rename_i hzmod
         have hmod : Nat.ModEq T i j := hcond.mp hzmod
-        rw [if_pos hmod]
+        rw [ite_eq_left hmod]
         simp [Complex.mul_re]
         ring
       · rename_i hzmod
         have hmod : ¬ Nat.ModEq T i j := fun h => hzmod (hcond.mpr h)
-        rw [if_neg hmod]
+        rw [ite_eq_right hmod]
         simp
 
 /-- **Abstract Vandehey differencing inequality.**  Splitting a unimodular sequence by a

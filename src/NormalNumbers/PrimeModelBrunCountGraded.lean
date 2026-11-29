@@ -91,9 +91,9 @@ theorem weighted_counts_le_sifted_graded (lam : Finset ℕ → ℝ) (A U : Finse
       intro E hEp
       have hE : E ⊆ U := Finset.mem_powerset.1 hEp
       by_cases hsub : E ⊆ hitUD U d n
-      · rw [if_pos hsub, if_pos ((sieveCondD_iff_sub A E U d j Q r n hE).2 ⟨hbase, hsub⟩),
+      · rw [ite_eq_left hsub, ite_eq_left ((sieveCondD_iff_sub A E U d j Q r n hE).2 ⟨hbase, hsub⟩),
           mul_one]
-      · rw [if_neg hsub, if_neg (fun hc =>
+      · rw [ite_eq_right hsub, ite_eq_right (fun hc =>
           hsub ((sieveCondD_iff_sub A E U d j Q r n hE).1 hc).2), mul_zero]
     rw [Finset.sum_congr rfl h1, ← Finset.sum_filter]
     have h2 : U.powerset.filter (fun E => E ⊆ hitUD U d n) = (hitUD U d n).powerset := by
@@ -103,15 +103,15 @@ theorem weighted_counts_le_sifted_graded (lam : Finset ℕ → ℝ) (A U : Finse
     rw [h2]
     refine le_trans (hminor _ (hitUD_subset U d n)) ?_
     by_cases hemp : hitUD U d n = ∅
-    · rw [if_pos hemp, if_pos ((siftedCondD_iff_hit_empty A U d j Q r n).2 ⟨hbase, hemp⟩)]
-    · rw [if_neg hemp]
+    · rw [ite_eq_left hemp, ite_eq_left ((siftedCondD_iff_hit_empty A U d j Q r n).2 ⟨hbase, hemp⟩)]
+    · rw [ite_eq_right hemp]
       split <;> norm_num
   · have hz : ∀ E ∈ U.powerset,
         lam E * (if SieveCondD A E d j Q r n then (1 : ℝ) else 0) = 0 := by
       intro E _
-      rw [if_neg (fun hc => hbase ⟨hc.1, hc.2.1⟩), mul_zero]
+      rw [ite_eq_right (fun hc => hbase ⟨hc.1, hc.2.1⟩), mul_zero]
     rw [Finset.sum_congr rfl hz, Finset.sum_const_zero,
-      if_neg (fun hc => hbase ⟨hc.1, hc.2.1⟩)]
+      ite_eq_right (fun hc => hbase ⟨hc.1, hc.2.1⟩)]
 
 /-- **Graded remainder simplification**: `∑_{E ⊆ U} |λ E| ∏_{p ∈ E} d p ≤ R²`.
 Each `∏_{p ∈ E} d p ≤ ∏_{p ∈ E} p ≤ R` (using `d p ≤ p`), and `E ↦ ∏_{p ∈ E} p` is injective
@@ -128,7 +128,7 @@ theorem brun_remainder_le_square_graded {U : Finset ℕ} {d : ℕ → ℕ}
     refine Finset.sum_congr rfl fun E _ => ?_
     by_cases hE : lam E = 0
     · simp [hE]
-    · rw [if_pos hE]
+    · rw [ite_eq_left hE]
   have hterm : ∀ E ∈ S, |lam E| * ((∏ p ∈ E, d p : ℕ) : ℝ) ≤ R := by
     intro E hES
     rw [hS, Finset.mem_filter, Finset.mem_powerset] at hES
@@ -136,7 +136,7 @@ theorem brun_remainder_le_square_graded {U : Finset ℕ} {d : ℕ → ℕ}
     obtain ⟨hb, hsupp⟩ := hlam E hEU
     have hdle : ((∏ p ∈ E, d p : ℕ) : ℝ) ≤ ((∏ p ∈ E, p : ℕ) : ℝ) := by
       have : (∏ p ∈ E, d p) ≤ ∏ p ∈ E, p :=
-        Finset.prod_le_prod' fun p hp => (hU p (hEU hp)).2
+        Finset.prod_le_prod fun p hp => (hU p (hEU hp)).2
       exact_mod_cast this
     have hnn : (0:ℝ) ≤ ((∏ p ∈ E, d p : ℕ) : ℝ) := by positivity
     calc |lam E| * ((∏ p ∈ E, d p : ℕ) : ℝ) ≤ 1 * ((∏ p ∈ E, p : ℕ) : ℝ) :=

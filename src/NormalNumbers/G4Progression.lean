@@ -152,7 +152,7 @@ lemma dist_dvd_freezeQ {i i' : G.Idx} (h : i ≠ i') : Nat.dist (G.ρ i) (G.ρ i
   refine dvd_trans ?_ h1
   have := Finset.dvd_prod_of_mem (fun i' => if i = i' then 1 else Nat.dist (G.ρ i) (G.ρ i'))
     (Finset.mem_univ i')
-  simpa [if_neg h] using this
+  simpa [ite_eq_right h] using this
 
 /-! ### The progression modulus -/
 

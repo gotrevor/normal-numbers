@@ -76,10 +76,10 @@ theorem card_digit_fibre (q : ℕ) (hq : 1 ≤ q) (t : ZMod q) :
   have hqnot : t.val ≠ q := by have := ZMod.val_lt t; omega
   by_cases ht : t = 0
   · have hqt : ((q : ℕ) : ZMod q) = t := by rw [hq0, ht]
-    rw [if_pos hqt, hsingle, Finset.card_insert_of_notMem (by simpa using fun h => hqnot h.symm)]
+    rw [ite_eq_left hqt, hsingle, Finset.card_insert_of_notMem (by simpa using fun h => hqnot h.symm)]
     simp [ht]
   · have hqne : ¬ (((q : ℕ) : ZMod q) = t) := by rw [hq0]; exact fun h => ht h.symm
-    rw [if_neg hqne, hsingle]
+    rw [ite_eq_right hqne, hsingle]
     simp [ht]
 
 /-- **The closed count.**  `q · sumCount + 1 = b^L + q·[t = 0]`, with `b = q + 1`. -/

@@ -93,13 +93,13 @@ theorem sum_inv_char_mul_char {ζ : ℂ} (hζ : IsPrimitiveRoot ζ b) {L : ℕ} 
   rw [← Fintype.prod_sum (fun i (j : Fin b) => ((ζ ^ a i)⁻¹ * ζ ^ c i) ^ (j : ℕ))]
   by_cases h : a = c
   · subst h
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     have : ∀ i, ∑ j : Fin b, ((ζ ^ a i)⁻¹ * ζ ^ a i) ^ (j : ℕ) = (b : ℂ) := by
       intro i
       rw [inv_mul_cancel₀ (pow_ne_zero _ hζ0)]
       simp
     simp only [this, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     obtain ⟨i, hi⟩ : ∃ i, a i ≠ c i := by
       by_contra hcon
       push Not at hcon
@@ -126,8 +126,8 @@ theorem matchesAt_indicator_eq {ζ : ℂ} (hζ : IsPrimitiveRoot ζ b) (s : ℕ 
     (fun i => hw _ (getD_mem_of_lt i.isLt)) (fun i => hs _)]
   have hb : ((b : ℂ) ^ w.length) ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (NeZero.ne b))
   by_cases hm : MatchesAt s w n
-  · rw [if_pos hm, if_pos ((matchesAt_iff_window_eq s w n).mp hm).symm, inv_mul_cancel₀ hb]
-  · rw [if_neg hm, if_neg (fun h => hm ((matchesAt_iff_window_eq s w n).mpr h.symm)), mul_zero]
+  · rw [ite_eq_left hm, ite_eq_left ((matchesAt_iff_window_eq s w n).mp hm).symm, inv_mul_cancel₀ hb]
+  · rw [ite_eq_right hm, ite_eq_right (fun h => hm ((matchesAt_iff_window_eq s w n).mpr h.symm)), mul_zero]
 
 /-! ## The summed transform and inequality (A) -/
 
@@ -319,10 +319,10 @@ theorem digitChar_eq_sum (ζ : ℂ) (s : ℕ → ℕ) (hs : ∀ m, s m < b) {L :
           (if MatchesAt s (wordOf T) n then charOf ζ k (natVec T) else 0) := by
   classical
   rw [Finset.sum_eq_single (windowVec s hs L n)]
-  · rw [if_pos (matchesAt_wordOf_windowVec s hs L n), natVec_windowVec]
+  · rw [ite_eq_left (matchesAt_wordOf_windowVec s hs L n), natVec_windowVec]
     rfl
   · intro T _ hne
-    exact if_neg (fun hm => hne (eq_windowVec_of_matchesAt s hs hm))
+    exact ite_eq_right (fun hm => hne (eq_windowVec_of_matchesAt s hs hm))
   · intro h
     exact absurd (Finset.mem_univ _) h
 
@@ -450,8 +450,8 @@ theorem kOf_setOf' {L : ℕ} (k : Fin L → Fin 2) : kOf L (setOf' k) = k := by
   funext i
   rw [kOf]
   rcases fin_two_eq_zero_or_one (k i) with h | h
-  · rw [if_neg (fun hm => by rw [(mem_setOf' k i).mp hm] at h; exact absurd h (by decide)), h]
-  · rw [if_pos ((mem_setOf' k i).mpr h), h]
+  · rw [ite_eq_right (fun hm => by rw [(mem_setOf' k i).mp hm] at h; exact absurd h (by decide)), h]
+  · rw [ite_eq_left ((mem_setOf' k i).mpr h), h]
 
 theorem setOf'_nonempty_iff {L : ℕ} (k : Fin L → Fin 2) : (setOf' k).Nonempty ↔ k ≠ 0 := by
   constructor
@@ -476,7 +476,7 @@ theorem kOf_ne_zero {L : ℕ} {S : Finset ℕ} (hS : S.Nonempty) (hSL : S ⊆ ra
   have hjL : j < L := Finset.mem_range.mp (hSL hj)
   have := congrFun h ⟨j, hjL⟩
   rw [kOf] at this
-  simp only [if_pos hj, Pi.zero_apply] at this
+  simp only [ite_eq_left hj, Pi.zero_apply] at this
   exact absurd this (by decide)
 
 /-- 🔗 **Pointwise wiring.**  The parity character of `Walsh.lean` is the base-two digit

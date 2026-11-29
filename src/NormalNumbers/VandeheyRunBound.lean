@@ -92,7 +92,7 @@ theorem numAlt_le_colApp : ∀ (w : List Bool) {a c : ℤ}, 0 ≤ a → 0 ≤ c 
     have haltZ : (numAlt (b :: w) : ℤ) ≤ (numAlt w : ℤ) + 1 := by exact_mod_cast halt
     cases b with
     | true =>
-      rw [hstep, if_pos rfl, colApp_lrL]
+      rw [hstep, ite_eq_left rfl, colApp_lrL]
       simp only
       refine ⟨hp, by omega, by omega, ?_, ?_, ?_⟩
       · rcases eq_or_lt_of_le hp with h0 | h1
@@ -114,7 +114,7 @@ theorem numAlt_le_colApp : ∀ (w : List Bool) {a c : ℤ}, 0 ≤ a → 0 ≤ c 
       · intro h0
         exact absurd ⟨by omega, by omega⟩ hpq
     | false =>
-      rw [hstep, if_neg (by simp), colApp_lrR]
+      rw [hstep, ite_eq_right (by simp), colApp_lrR]
       simp only
       refine ⟨by omega, hq, by omega, ?_, ?_, ?_⟩
       · rcases eq_or_lt_of_le hq with h0 | h1

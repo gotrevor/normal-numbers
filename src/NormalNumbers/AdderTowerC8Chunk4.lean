@@ -3,16 +3,91 @@ Copyright (c) 2026 Trevor Morris. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
+import NormalNumbers.AdderEngineBlocks
 import NormalNumbers.AdderTowerC8KData
 
 /-! Chunk 4 of the C8 kernel sweep: states `[36864, 46080)`. -/
 
 namespace NormalNumbers.Adder
 
-set_option maxHeartbeats 8000000 in
+-- v4.36 port: one `decide +kernel` per 768-state block (`checkEdgesOnP_of_blocks`); a single
+-- kernel evaluation over the whole chunk exceeds the build box's memory.
+theorem c8_chunk4_b0 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 0) 768 = true := by
+  decide +kernel
+
+theorem c8_chunk4_b1 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 1) 768 = true := by
+  decide +kernel
+
+theorem c8_chunk4_b2 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 2) 768 = true := by
+  decide +kernel
+
+theorem c8_chunk4_b3 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 3) 768 = true := by
+  decide +kernel
+
+theorem c8_chunk4_b4 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 4) 768 = true := by
+  decide +kernel
+
+theorem c8_chunk4_b5 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 5) 768 = true := by
+  decide +kernel
+
+theorem c8_chunk4_b6 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 6) 768 = true := by
+  decide +kernel
+
+theorem c8_chunk4_b7 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 7) 768 = true := by
+  decide +kernel
+
+theorem c8_chunk4_b8 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 8) 768 = true := by
+  decide +kernel
+
+theorem c8_chunk4_b9 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 9) 768 = true := by
+  decide +kernel
+
+theorem c8_chunk4_b10 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 10) 768 = true := by
+  decide +kernel
+
+theorem c8_chunk4_b11 :
+    checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
+      (36864 + 768 * 11) 768 = true := by
+  decide +kernel
+
 theorem c8_chunk4 :
     checkEdgesOnP (zfamPred c8Family) c8LiveK c8RhoK c8OmegaK c8ForcedK
       36864 9216 = true := by
-  decide +kernel
+  refine checkEdgesOnP_of_blocks 36864 768 12 fun j hj => ?_
+  interval_cases j
+  · exact c8_chunk4_b0
+  · exact c8_chunk4_b1
+  · exact c8_chunk4_b2
+  · exact c8_chunk4_b3
+  · exact c8_chunk4_b4
+  · exact c8_chunk4_b5
+  · exact c8_chunk4_b6
+  · exact c8_chunk4_b7
+  · exact c8_chunk4_b8
+  · exact c8_chunk4_b9
+  · exact c8_chunk4_b10
+  · exact c8_chunk4_b11
 
 end NormalNumbers.Adder

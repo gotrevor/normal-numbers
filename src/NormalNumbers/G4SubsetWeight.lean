@@ -141,7 +141,7 @@ theorem subsetLambert_eq_tsum_inv {b : ℕ} (hb : 2 ≤ b) :
       intro hc
       exact hp (Finset.mem_filter.2 ⟨Nat.mem_primeFactors.2 ⟨hc.1, hc.2.2.1, hc.2.2.2⟩, hc.2.1⟩)
     simp only [hf]
-    exact if_neg hc
+    exact ite_eq_right hc
   have hrowS : ∀ n, Summable (f n) := fun n => summable_of_ne_finset_zero (hrowsupp n)
   have hrow : ∀ n, ∑' p, f n p = omegaS S n / (b : ℝ) ^ n := by
     intro n
@@ -150,7 +150,7 @@ theorem subsetLambert_eq_tsum_inv {b : ℕ} (hb : 2 ≤ b) :
       intro p hp
       simp only [Finset.mem_filter, Nat.mem_primeFactors] at hp
       simp only [hf]
-      exact if_pos ⟨hp.1.1, hp.2, hp.1.2.1, hp.1.2.2⟩
+      exact ite_eq_left ⟨hp.1.1, hp.2, hp.1.2.1, hp.1.2.2⟩
     rw [Finset.sum_congr rfl hval, Finset.sum_const, nsmul_eq_mul]
     rw [omegaS, omegaSN, div_eq_mul_inv]
   -- columns: fixed `p`
@@ -166,7 +166,7 @@ theorem subsetLambert_eq_tsum_inv {b : ℕ} (hb : 2 ≤ b) :
   have hcol : ∀ p : ℕ, ∑' n, f n p = if p.Prime ∧ S p then 1 / ((b : ℝ) ^ p - 1) else 0 := by
     intro p
     by_cases hp : p.Prime ∧ S p
-    · rw [if_pos hp]
+    · rw [ite_eq_left hp]
       have hp2 : 2 ≤ p := hp.1.two_le
       have hbp : (1 : ℝ) < (b : ℝ) ^ p := one_lt_pow₀ (by linarith) (by omega)
       set r : ℝ := ((b : ℝ) ^ p)⁻¹ with hrdef
@@ -196,24 +196,24 @@ theorem subsetLambert_eq_tsum_inv {b : ℕ} (hb : 2 ≤ b) :
           have hm : m ≠ 0 := by rintro rfl; exact hn0 (by ring)
           exact hn ⟨m - 1, by simp only; congr 1; omega⟩
         simp only [hf]
-        exact if_neg hc
+        exact ite_eq_right hc
       have hcomp : ∀ k : ℕ, f (p * (k + 1)) p = r ^ (k + 1) := by
         intro k
         have hne : p * (k + 1) ≠ 0 := Nat.mul_ne_zero (by omega) (Nat.succ_ne_zero k)
         simp only [hf]
-        rw [if_pos ⟨hp.1, hp.2, Dvd.intro _ rfl, hne⟩, hrdef, inv_pow, ← pow_mul]
+        rw [ite_eq_left ⟨hp.1, hp.2, Dvd.intro _ rfl, hne⟩, hrdef, inv_pow, ← pow_mul]
       have hHS : HasSum (fun n => f n p) (1 / ((b : ℝ) ^ p - 1)) :=
         (Function.Injective.hasSum_iff (f := fun n => f n p) hinj hzero).1
           (hgeo.congr_fun (fun k => hcomp k))
       exact hHS.tsum_eq
-    · rw [if_neg hp]
+    · rw [ite_eq_right hp]
       have hz : ∀ n, f n p = 0 := by
         intro n
         have hc : ¬ (p.Prime ∧ S p ∧ p ∣ n ∧ n ≠ 0) := by
           rintro ⟨h1, h2, -, -⟩
           exact hp ⟨h1, h2⟩
         simp only [hf]
-        exact if_neg hc
+        exact ite_eq_right hc
       simp [hz]
   -- the swap
   have huncurry : Summable (Function.uncurry f) := by

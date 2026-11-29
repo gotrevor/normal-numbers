@@ -754,7 +754,7 @@ lemma partialTail_tendsto (K : ℕ) {y : ℝ} (hy : y ∈ Set.Ioo (0 : ℝ) 1) :
   · obtain ⟨a₀, ha₀⟩ := Nat.exists_eq_add_of_lt hd
     refine tendsto_atTop_of_eventually_const (i₀ := a₀ + 1) (fun M hM => ?_)
     unfold partialTail logTailFn
-    rw [if_pos hd, Finset.sum_eq_single a₀]
+    rw [ite_eq_left hd, Finset.sum_eq_single a₀]
     · have hmem : y ∈ cfCylinder [K + 1 + a₀] :=
         mem_cfCylinder_singleton.mpr ⟨hy, by omega⟩
       rw [blockIndic, Set.indicator_of_mem hmem, Pi.one_apply, mul_one]
@@ -771,7 +771,7 @@ lemma partialTail_tendsto (K : ℕ) {y : ℝ} (hy : y ∈ Set.Ioo (0 : ℝ) 1) :
       exact absurd (Finset.mem_range.2 (by omega)) hcon
   · refine tendsto_atTop_of_eventually_const (i₀ := 0) (fun M _ => ?_)
     unfold partialTail logTailFn
-    rw [if_neg hd]
+    rw [ite_eq_right hd]
     refine Finset.sum_eq_zero (fun a _ => ?_)
     have hnotmem : y ∉ cfCylinder [K + 1 + a] := by
       intro hmem
@@ -966,7 +966,7 @@ lemma logTailFn_zero_ae_eq :
   filter_upwards [ae_irrational, ae_mem_Ioo] with x hirr hx
   have h1 : 1 ≤ cfDigit x 0 := one_le_cfDigit x hirr hx 0
   unfold logTailFn
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
 
 /-- **Chebyshev for the log-tail Birkhoff sum.**  `γ{ |S_n/n − μ| ≥ δ } ≤
 logVarConst K / (δ²·n)`, `μ = logTailC1 K`.  Markov on `(S_n − nμ)²` via the
@@ -988,7 +988,7 @@ theorem chebyshev_logBirkhoffSum (K n : ℕ) (hn : 0 < n) {δ : ℝ} (hδ : 0 < 
   have hset : {x | δ ≤ |logBirkhoffSum K n x / n - logTailC1 K|}
       = {x | δ * n ≤ |logBirkhoffSum K n x - ∫ y, logBirkhoffSum K n y ∂gaussMeasure|} := by
     ext x
-    simp only [Set.mem_setOf_eq, hEX]
+    simp only [Set.mem_ofPred_eq, hEX]
     rw [show logBirkhoffSum K n x / n - logTailC1 K
         = (logBirkhoffSum K n x - n * logTailC1 K) / n by field_simp,
       abs_div, abs_of_pos hnR, le_div_iff₀ hnR]
@@ -1066,7 +1066,7 @@ theorem ae_tail_average_tendsto (K : ℕ) :
     refine ⟨Kk, fun k hk => ?_⟩
     have hnot := hK k hk
     rw [hE] at hnot
-    simp only [Set.mem_setOf_eq, not_le] at hnot
+    simp only [Set.mem_ofPred_eq, not_le] at hnot
     rw [Real.dist_eq]
     calc |a k - μ|
         = |logBirkhoffSum K ((k + 1) ^ 2) y / (((k + 1) ^ 2 : ℕ) : ℝ) - μ| := by
@@ -1191,7 +1191,7 @@ theorem ae_khinchinTypical : ∀ᵐ x ∂gaussMeasure, KhinchinTypical x := by
     have hd : cfDigit (gaussMap^[k] x) 0 = cfDigit x k := by
       unfold cfDigit; rw [Function.iterate_zero_apply]
     unfold logTailFn
-    rw [hd, if_pos (by have := hpos k; omega)]
+    rw [hd, ite_eq_left (by have := hpos k; omega)]
   rw [khinchinTypical_iff_log_tendsto x hpos]
   refine htend.congr (fun n => ?_)
   rw [hbirk n, finset_sum_range_eq_list_sum]

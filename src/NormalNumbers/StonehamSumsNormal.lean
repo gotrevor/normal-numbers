@@ -7,6 +7,7 @@ import NormalNumbers.StonehamSums
 import NormalNumbers.LiteratureVandeheyDifferencing
 import NormalNumbers.GrowingLocalizedLogExponent
 import NormalNumbers.DecayAeNormal
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Sums of Stoneham constants with pairwise-coprime `c` are normal
@@ -326,7 +327,7 @@ lemma stonehamStateDen_le (L : ℕ) {r : ℕ} (c m : Fin r → ℕ) (n : ℕ)
   gcongr
   calc
     ∏ i : Fin r, c i ^ stonehamK c m i n ≤ ∏ _i : Fin r, n := by
-      exact Finset.prod_le_prod (fun _ _ => Nat.zero_le _) (fun i _ => stonehamK_pow_le c m i n hn)
+      exact Finset.prod_le_prod₀ (fun _ _ => Nat.zero_le _) (fun i _ => stonehamK_pow_le c m i n hn)
     _ = n ^ r := by simp
 
 /-! ### The reduced-denominator lower bound -/
@@ -545,8 +546,12 @@ lemma stonehamFamily_pow_dvd_den_mul_natAbs (b L : ℕ) {r : ℕ} (c m : Fin r �
   rw [Nat.factorization_pow, Nat.factorization_mul (Rat.den_nz _)
       (Int.natAbs_ne_zero.mpr hpi)]
   simp only [Finsupp.smul_apply, Finsupp.add_apply, nsmul_eq_mul]
-  rw [Nat.factorization_def _ hℓ, Nat.factorization_def _ hℓ,
-    Nat.factorization_def _ hℓ]
+  rw [factorization_def_padic _ hℓ, factorization_def_padic _ hℓ,
+    factorization_def_padic _ hℓ]
+  -- v4.36 port: `padicValInt` is no longer definitionally `padicValNat` of `natAbs`.
+  have hpv : padicValInt ℓ (p i) = padicValNat ℓ (p i).natAbs := by
+    rw [padicValInt, ← Nat.padicValNat_def]
+  rw [← hpv]
   change stonehamK c m i n * padicValNat ℓ (c i) ≤
     padicValNat ℓ (stonehamState b L c m p n).den + padicValInt ℓ (p i)
   by_cases hℓc : ℓ ∣ c i
@@ -561,7 +566,7 @@ lemma stonehamFamily_pow_dvd_den_mul_natAbs (b L : ℕ) {r : ℕ} (c m : Fin r �
         simp [this] at hneg
       have hv := padicValRat_stonehamState_le b L c m p n i ℓ hb hL hc0 hcb hcop hpi hK
         hℓ hℓc hneg
-      rw [padicValRat_def] at hv
+      rw [padicValRat_def, ← Nat.padicValNat_def] at hv
       have hnum : (0 : ℤ) ≤ padicValInt ℓ (stonehamState b L c m p n).num := by
         positivity
       exact_mod_cast (show
@@ -844,7 +849,7 @@ lemma stonehamState_den_lower_cross (b L : ℕ) {r : ℕ} (c m : Fin r → ℕ)
   calc
     n ^ r = ∏ _i : Fin r, n := by simp
     _ ≤ ∏ i, (m i * c i) * c i ^ stonehamK c m i n := by
-      apply Finset.prod_le_prod (fun _ _ => Nat.zero_le _)
+      apply Finset.prod_le_prod₀ (fun _ _ => Nat.zero_le _)
       intro i hi
       have h := lt_mul_stonehamK_succ c m i n (hc i) (hm i)
       rw [pow_succ] at h
@@ -1233,12 +1238,12 @@ lemma stonehamState_square_bound_of_linearLower
     intro j hj
     rw [mem_range] at hj
     by_cases hbad : j ∈ stonehamKickBlocks c m J
-    · rw [if_pos hbad]
+    · rw [ite_eq_left hbad]
       have htriv : ‖∑ t ∈ Icc 1 J, f (j * J + t)‖ ≤ J := by
         refine (norm_sum_le _ _).trans ?_
         simp [hf1, Nat.card_Icc]
       linarith
-    · rw [if_neg hbad, zero_add]
+    · rw [ite_eq_right hbad, zero_add]
       have hj1 : 1 ≤ j := by
         by_contra hj0
         have : j = 0 := by omega
@@ -1633,7 +1638,7 @@ lemma isNormal_stonehamCombination_int_nonzero
       (∑ n ∈ range N, ePhase ((h : ℝ) * orbit b x n)) / (N : ℂ) := by
     funext N
     rw [fourierMean]
-    congr 1
+    refine congrArg (· / _) ?_
     apply sum_congr rfl
     intro n hn
     rw [ePhase]
@@ -1643,7 +1648,7 @@ lemma isNormal_stonehamCombination_int_nonzero
   rw [heq]
   convert hmean using 1
   funext N
-  congr 1
+  refine congrArg (· / _) ?_
   apply sum_congr rfl
   intro n hn
   rw [ePhase_orbit]

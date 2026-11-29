@@ -303,7 +303,7 @@ theorem visit_deviation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsP
       {ω | t < ‖(∑ k ∈ Finset.range N, fL ((2 ^ k * G ω : ℝ) : AddCircle (1 : ℝ))) / N -
         fourierCoeff fL 0‖} := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω
+    simp only [Set.mem_ofPred_eq] at hω
     set u := orbit 2 (G ω)
     have hu : ∀ k, u k ∈ Set.Ico (0 : ℝ) 1 := fun k => ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
     have hcoe : ∀ k, ((u k : ℝ) : AddCircle (1 : ℝ)) = ((2 ^ k * G ω : ℝ) : AddCircle (1 : ℝ)) := by
@@ -323,15 +323,15 @@ theorem visit_deviation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsP
       rw [hcard]
       refine Finset.sum_le_sum fun k _ => ?_
       by_cases h : a ≤ u k ∧ u k < c
-      · rw [if_pos h]; exact trapUp_ge_indicator a c ρ (u k) hρ h
-      · rw [if_neg h]; exact trapUp_nonneg a c ρ hρ _
+      · rw [ite_eq_left h]; exact trapUp_ge_indicator a c ρ (u k) hρ h
+      · rw [ite_eq_right h]; exact trapUp_nonneg a c ρ hρ _
     have hLo : (∑ k ∈ Finset.range N, trapLo a c ρ ((u k : ℝ) : AddCircle (1 : ℝ)))
         ≤ (visitCount u a c N : ℝ) := by
       rw [hcard]
       refine Finset.sum_le_sum fun k _ => ?_
       by_cases h : a ≤ u k ∧ u k < c
-      · rw [if_pos h]; exact trapLo_le_one a c ρ _
-      · rw [if_neg h]
+      · rw [ite_eq_left h]; exact trapLo_le_one a c ρ _
+      · rw [ite_eq_right h]
         have hk := hu k
         rw [trapLo_eq_zero_outside a c ρ (u k) ha hac hc hk.1 hk.2 h hρ]
     set SU := ∑ k ∈ Finset.range N, trapUp a c ρ ((u k : ℝ) : AddCircle (1 : ℝ))
@@ -344,7 +344,7 @@ theorem visit_deviation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsP
     have heL : (∑ k ∈ Finset.range N, fL ((2 ^ k * G ω : ℝ) : AddCircle (1 : ℝ))) / N -
         fourierCoeff fL 0 = ((SL / N - IL : ℝ) : ℂ) := by
       rw [hcL]; simp only [SL, ← hcoe, plateau_coe_trapLo, fL]; push_cast; rfl
-    simp only [Set.mem_union, Set.mem_setOf_eq, heU, heL, Complex.norm_real, Real.norm_eq_abs]
+    simp only [Set.mem_union, Set.mem_ofPred_eq, heU, heL, Complex.norm_real, Real.norm_eq_abs]
     have hdU' : (visitCount u a c N : ℝ) / N ≤ SU / N := div_le_div_of_nonneg_right hUp hNR.le
     have hdL' : SL / N ≤ (visitCount u a c N : ℝ) / N := div_le_div_of_nonneg_right hLo hNR.le
     rcases lt_abs.1 hω with h | h

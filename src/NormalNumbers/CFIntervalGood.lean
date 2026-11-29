@@ -98,7 +98,7 @@ theorem volume_interval_sdiff_covered_le (a b : ℝ)
   · -- rank 0: RHS = 4, and the whole interval has mass ≤ 1
     subst hn0
     calc volume (Set.Ioo a b \ coveredByCyl a b 0)
-        ≤ volume (Set.Ioo a b) := measure_mono Set.diff_subset
+        ≤ volume (Set.Ioo a b) := measure_mono Set.sdiff_subset
       _ ≤ ENNReal.ofReal 1 := by
           rw [Real.volume_Ioo]; exact ENNReal.ofReal_le_ofReal (by linarith)
       _ ≤ ENNReal.ofReal (4 / (Nat.fib (0 + 1) : ℝ) ^ 2) := by

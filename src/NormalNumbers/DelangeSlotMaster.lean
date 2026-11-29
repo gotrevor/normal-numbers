@@ -96,8 +96,8 @@ theorem charSum_tendsto_zero {M : ℕ} {κ : ℕ → ℂ} (h : IsCharLike M κ) 
     have hκ : κ = chiZero M := by
       funext n
       by_cases hc : Nat.Coprime n M
-      · rw [hprin n hc, chiZero, if_pos hc]
-      · rw [h.zero n hc, chiZero, if_neg hc]
+      · rw [hprin n hc, chiZero, ite_eq_left hc]
+      · rw [h.zero n hc, chiZero, ite_eq_right hc]
     have := sigmaMeang_chiZero_tendsto_zero hz hz1 P (Q := M) h.pos.ne'
     simpa [hκ, sigmaMeang] using this
   · push_neg at hprin
@@ -159,8 +159,8 @@ lemma chiZero_prime_eq {p : ℕ} (hp : p.Prime) (m : ℕ) :
     rw [Nat.coprime_comm]; exact hp.coprime_iff_not_dvd
   rw [chiZero]
   by_cases h : p ∣ m
-  · rw [if_neg (fun hc => (key.1 hc) h), if_pos h]
-  · rw [if_pos (key.2 h), if_neg h]
+  · rw [ite_eq_right (fun hc => (key.1 hc) h), ite_eq_left h]
+  · rw [ite_eq_left (key.2 h), ite_eq_right h]
 
 /-- The large prime factors of `c`. -/
 noncomputable def bigPrimes (P c : ℕ) : Finset ℕ := c.primeFactors.filter (fun p => P < p)
@@ -190,15 +190,15 @@ lemma prod_chiZero {U : Finset ℕ} (m : ℕ) :
   classical
   by_cases hall : ∀ p ∈ U, Nat.Coprime m p
   · have : Nat.Coprime m (∏ p ∈ U, p) := Nat.Coprime.prod_right hall
-    rw [chiZero, if_pos this]
-    exact Finset.prod_eq_one fun p hp => by rw [chiZero, if_pos (hall p hp)]
+    rw [chiZero, ite_eq_left this]
+    exact Finset.prod_eq_one fun p hp => by rw [chiZero, ite_eq_left (hall p hp)]
   · push_neg at hall
     obtain ⟨p, hpU, hp⟩ := hall
-    have h0 : chiZero p m = 0 := by rw [chiZero, if_neg hp]
+    have h0 : chiZero p m = 0 := by rw [chiZero, ite_eq_right hp]
     have hnc : ¬ Nat.Coprime m (∏ q ∈ U, q) := by
       intro hc
       exact hp (Nat.Coprime.coprime_dvd_right (Finset.dvd_prod_of_mem _ hpU) hc)
-    rw [chiZero, if_neg hnc, Finset.prod_eq_zero hpU h0]
+    rw [chiZero, ite_eq_right hnc, Finset.prod_eq_zero hpU h0]
 
 /-- **The unfolding identity.**  `z^{ω_{>P}(c·m)}` as a finite combination of
 `χ₀^{(d)}(m) · z^{ω_{>P}(m)}` over squarefree `d ∣ c` built from the primes of `c` above `P`. -/

@@ -54,7 +54,7 @@ lemma dilationPairSum_diag (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ = 1) (w N m 
   rw [dilationPairSum, kataiCount_eq_sum, Complex.ofReal_sum]
   refine Finset.sum_congr rfl fun p _ => ?_
   by_cases h : m ∈ Finset.Ioc 0 (N / p)
-  · simp only [kataiTrunc, if_pos h, if_pos h]
+  · simp only [kataiTrunc, ite_eq_left h, ite_eq_left h]
     rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, ha]
     norm_num
   · simp [kataiTrunc, h]

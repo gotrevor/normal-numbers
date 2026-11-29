@@ -55,7 +55,7 @@ noncomputable def cylState : List ℕ → MobState
 lemma cylState_cons {a : ℕ} (ha : 0 < a) (w : List ℕ) :
     cylState (a :: w) = (readState (a : ℝ) (by exact_mod_cast ha)).comp (cylState w) := by
   rw [cylState]
-  exact dif_pos ha
+  exact dite_eq_left ha
 
 /-- **The convergent identification**, as a simultaneous induction. -/
 theorem cylState_bd : ∀ w : List ℕ, (∀ a ∈ w, 1 ≤ a) →

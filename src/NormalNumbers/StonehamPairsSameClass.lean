@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.StonehamPairsDistinct
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # Aligned arithmetic for Stoneham pairs in one multiplicative class
@@ -604,7 +605,7 @@ lemma padicValInt_sameClassClearedFamily
   unfold sameClassClearedFamily
   rw [show stonehamClearedFamily b (g ^ s) n (J / s) = A by rfl,
     padicValInt.mul hA0 hpow0, hunit, zero_add, ← Int.natCast_pow,
-    padicValInt.of_nat, padicValNat.pow, ← Nat.factorization_def g hp]
+    padicValInt.of_nat, padicValNat.pow, ← factorization_def_padic g hp]
   ac_rfl
 
 /-- If the two division remainders differ, the shallower aligned family is the unique term of
@@ -644,7 +645,7 @@ lemma padicValInt_sameClassPair_eq_min_of_remainder_ne
       zero_add, hv₂]
   have ha : 0 < g.factorization p := by
     exact Nat.pos_of_ne_zero (by
-      simpa [Nat.factorization_eq_zero_iff, hp, hpg] using hg0)
+      simpa [Nat.factorization_eq_zero_iff, hp, hpg, hp.ne_one] using hg0)
   have hval : padicValInt p A₁ ≠ padicValInt p (σ * A₂) := by
     rw [hv₁, hvσ]
     exact fun heq => hrem (Nat.eq_of_mul_eq_mul_left ha heq)
@@ -722,7 +723,7 @@ lemma padicValInt_sameClassPair_add_eq_of_remainder_eq_of_ne_two
   letI : Fact p.Prime := ⟨hp⟩
   rw [hshape, padicValInt.mul hC0 hgpow0,
     padicValInt.eq_zero_of_not_dvd hnot, zero_add, ← Int.natCast_pow,
-    padicValInt.of_nat, padicValNat.pow, ← Nat.factorization_def g hp]
+    padicValInt.of_nat, padicValNat.pow, ← factorization_def_padic g hp]
   dsimp only [r, K₁]
   ac_rfl
 
@@ -852,14 +853,14 @@ lemma padicValInt_sameClassPair_sub_eq_of_remainder_eq
   have hv₁ : padicValInt p ((T₁ : ℤ) * P₁) = g.factorization p * s₁ := by
     rw [padicValInt.mul (Int.natCast_ne_zero.mpr hT₁0) hP₁0,
       padicValInt.eq_zero_of_not_dvd hP₁unit, add_zero, padicValInt.of_nat,
-      ← Nat.factorization_def T₁ hp]
+      ← factorization_def_padic T₁ hp]
     simp only [T₁, Nat.factorization_pow]
     ac_rfl
   have hv₂ : padicValInt p (-((T₂ : ℤ) * P₂)) = g.factorization p * s₂ := by
     have hv₂raw : padicValInt p ((T₂ : ℤ) * P₂) = g.factorization p * s₂ := by
       rw [padicValInt.mul (Int.natCast_ne_zero.mpr hT₂0) hP₂0,
         padicValInt.eq_zero_of_not_dvd hP₂unit, add_zero, padicValInt.of_nat,
-        ← Nat.factorization_def T₂ hp]
+        ← factorization_def_padic T₂ hp]
       simp only [T₂, Nat.factorization_pow]
       ac_rfl
     simpa only [padicValInt, Int.natAbs_neg] using hv₂raw
@@ -867,7 +868,7 @@ lemma padicValInt_sameClassPair_sub_eq_of_remainder_eq
       padicValInt p (-((T₂ : ℤ) * P₂)) := by
     rw [hv₁, hv₂]
     have ha : 0 < g.factorization p := Nat.pos_of_ne_zero (by
-      simpa [Nat.factorization_eq_zero_iff, hp, hpg] using hg0)
+      simpa [Nat.factorization_eq_zero_iff, hp, hpg, hp.ne_one] using hg0)
     exact fun heq => hsne (Nat.eq_of_mul_eq_mul_left ha heq)
   have hvcore : padicValInt p ((T₁ : ℤ) * P₁ - (T₂ : ℤ) * P₂) =
       min (g.factorization p * s₁) (g.factorization p * s₂) := by
@@ -911,7 +912,7 @@ lemma padicValInt_sameClassPair_sub_eq_of_remainder_eq
     ring
   rw [hshape, hCdiff, padicValInt.mul hcore0 hgpow0, hvcore,
     ← Int.natCast_pow, padicValInt.of_nat, padicValNat.pow,
-    ← Nat.factorization_def g hp]
+    ← factorization_def_padic g hp]
   dsimp only [r, K₁]
   ac_rfl
 
@@ -985,7 +986,7 @@ lemma sameClassPair_sub_ne_zero
   let r₂ := J - s₂ * (J / s₂)
   have ha : 0 < a := Nat.pos_of_ne_zero (by
     dsimp only [a]
-    simpa [Nat.factorization_eq_zero_iff, hp, hpg] using hg0)
+    simpa [Nat.factorization_eq_zero_iff, hp, hpg, hp.ne_one] using hg0)
   by_cases hrem : r₁ = r₂
   · have hv := padicValInt_sameClassPair_sub_eq_of_remainder_eq
       p b g s₁ s₂ n J hp hg0 hpg hgb hsne hK₁ hK₂ hentered₁ hentered₂ (by
@@ -996,7 +997,7 @@ lemma sameClassPair_sub_ne_zero
       have h₁ : 0 < a * s₁ := Nat.mul_pos ha (by omega)
       have h₂ : 0 < a * s₂ := Nat.mul_pos ha (by omega)
       exact Nat.add_pos_right _ (lt_min h₁ h₂)
-    simp only [padicValInt, Int.natAbs_zero, padicValNat.zero] at hv
+    simp only [padicValInt, Int.natAbs_zero, padicValNat_zero_right, multiplicity_zero_right] at hv
     dsimp only [a, r₁] at hpos
     omega
   · have hA₁0 : A₁ ≠ 0 := sameClassClearedFamily_ne_zero
@@ -1075,7 +1076,7 @@ theorem prime_pow_depth_sub_bound_dvd_sameClassPair_add_den_of_ne_two
   letI : Fact p.Prime := ⟨hp⟩
   have hvD : padicValNat p D = g.factorization p * J := by
     dsimp only [D]
-    rw [padicValNat.pow, ← Nat.factorization_def g hp]
+    rw [padicValNat.pow, ← factorization_def_padic g hp]
     ac_rfl
   have hBE : g.factorization p * (s₁ + s₂) ≤ g.factorization p * J :=
     Nat.mul_le_mul_left _ (by simpa only [J] using hsumJ)
@@ -1242,7 +1243,7 @@ theorem exists_sameClassPair_add_state_den_power_lower_at_odd_prime
   have ha : 1 ≤ a := by
     dsimp only [a]
     apply Nat.one_le_iff_ne_zero.mpr
-    simpa [Nat.factorization_eq_zero_iff, hp, hpg] using (show g ≠ 0 by omega)
+    simpa [Nat.factorization_eq_zero_iff, hp, hpg, hp.ne_one] using (show g ≠ 0 by omega)
   have hdiv : ∀ᶠ n : ℕ in Filter.atTop,
       p ^ (a * Nat.log g n - B) ∣
         ((∑ j ∈ Finset.Icc 1 (Nat.log (g ^ s₁) n),
@@ -1345,7 +1346,7 @@ theorem prime_pow_depth_sub_bound_dvd_sameClassPair_sub_den
   letI : Fact p.Prime := ⟨hp⟩
   have hvD : padicValNat p D = g.factorization p * J := by
     dsimp only [D]
-    rw [padicValNat.pow, ← Nat.factorization_def g hp]
+    rw [padicValNat.pow, ← factorization_def_padic g hp]
     ac_rfl
   have htwice₁ : 2 * s₁ ≤ J := by
     exact (Nat.le_div_iff_mul_le (by omega)).mp (by simpa only [J] using hK₁)
@@ -1377,7 +1378,7 @@ theorem eventually_sameClassPair_sub_state_den_power_lower
   have ha : 1 ≤ a := by
     dsimp only [a]
     apply Nat.one_le_iff_ne_zero.mpr
-    simpa [Nat.factorization_eq_zero_iff, hp, hpg] using (show g ≠ 0 by omega)
+    simpa [Nat.factorization_eq_zero_iff, hp, hpg, hp.ne_one] using (show g ≠ 0 by omega)
   filter_upwards [Filter.eventually_ge_atTop (g ^ T)] with n hn
   have hn0 : n ≠ 0 := ne_of_gt ((pow_pos (by omega) T).trans_le hn)
   have hTlog : T ≤ Nat.log g n :=

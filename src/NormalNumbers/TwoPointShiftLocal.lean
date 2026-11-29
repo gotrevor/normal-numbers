@@ -135,8 +135,8 @@ theorem card_hit_eq {r p K : ℕ} (hr : r.Prime) (hp : ¬ (r ∣ p)) (hK : K ≤
     rw [Finset.card_filter]
     refine Finset.sum_congr rfl fun n _ => ?_
     by_cases h : ∃ k ∈ range K, r ∣ p * n + 1 + k
-    · rw [if_pos h, (hpos n).mp h]
-    · rw [if_neg h]
+    · rw [ite_eq_left h, (hpos n).mp h]
+    · rw [ite_eq_right h]
       have h2 := hle n
       have hne : ((range K).filter (fun k => r ∣ p * n + 1 + k)).card ≠ 1 :=
         fun hc => h ((hpos n).mpr hc)

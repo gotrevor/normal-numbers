@@ -122,39 +122,39 @@ def cert : NumCert p where
 variable {p k a₂}
 
 theorem num_f1 (a : ℕ) (hk : 0 < k) : num p k a₂ (f1 k a) = (a % k) * p * (k + 1) := by
-  unfold num; rw [f1_val a hk, if_pos (Nat.mod_lt _ hk)]
+  unfold num; rw [f1_val a hk, ite_eq_left (Nat.mod_lt _ hk)]
 theorem dig_f1 (a : ℕ) (hk : 0 < k) : dig p k a₂ (f1 k a) = (a % k) * p / k := by
-  unfold dig; rw [f1_val a hk, if_pos (Nat.mod_lt _ hk)]
+  unfold dig; rw [f1_val a hk, ite_eq_left (Nat.mod_lt _ hk)]
 theorem nxt_f1 (a : ℕ) (hk : 0 < k) : nxt p k a₂ (f1 k a) =
     [f1 k ((a % k) * p)] ++ (if (a % k) * p % k = 1 then [j1 k] else []) := by
-  unfold nxt; rw [f1_val a hk, if_pos (Nat.mod_lt _ hk)]
+  unfold nxt; rw [f1_val a hk, ite_eq_left (Nat.mod_lt _ hk)]
 
 theorem num_f2 (a : ℕ) : num p k a₂ (f2 k a) = (a % (k + 1)) * p * k := by
   unfold num; rw [f2_val a]
   have := Nat.mod_lt a (show 0 < k + 1 by omega)
-  rw [if_neg (by omega), if_pos (by omega)]; simp
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]; simp
 theorem dig_f2 (a : ℕ) : dig p k a₂ (f2 k a) = (a % (k + 1)) * p / (k + 1) := by
   unfold dig; rw [f2_val a]
   have := Nat.mod_lt a (show 0 < k + 1 by omega)
-  rw [if_neg (by omega), if_pos (by omega)]; simp
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]; simp
 theorem nxt_f2 (a : ℕ) : nxt p k a₂ (f2 k a) =
     [f2 k ((a % (k + 1)) * p)] ++ (if (a % (k + 1)) * p % (k + 1) = a₂ then [j2 k] else []) := by
   unfold nxt; rw [f2_val a]
   have := Nat.mod_lt a (show 0 < k + 1 by omega)
-  rw [if_neg (by omega), if_pos (by omega)]; simp
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]; simp
 
 theorem num_j1 : num p k a₂ (j1 k) = p * (k + 1) + 1 := by
-  unfold num j1; simp only; rw [if_neg (by omega), if_neg (by omega)]; simp
+  unfold num j1; simp only; rw [ite_eq_right (by omega), ite_eq_right (by omega)]; simp
 theorem dig_j1 : dig p k a₂ (j1 k) = 1 := by
-  unfold dig j1; simp only; rw [if_neg (by omega), if_neg (by omega)]; simp
+  unfold dig j1; simp only; rw [ite_eq_right (by omega), ite_eq_right (by omega)]; simp
 theorem nxt_j1 : nxt p k a₂ (j1 k) = [f2 k k] := by
-  unfold nxt j1; simp only; rw [if_neg (by omega), if_neg (by omega)]; simp
+  unfold nxt j1; simp only; rw [ite_eq_right (by omega), ite_eq_right (by omega)]; simp
 theorem num_j2 : num p k a₂ (j2 k) = a₂ * p * k + 1 := by
-  unfold num j2; simp only; rw [if_neg (by omega), if_neg (by omega)]; simp
+  unfold num j2; simp only; rw [ite_eq_right (by omega), ite_eq_right (by omega)]; simp
 theorem dig_j2 : dig p k a₂ (j2 k) = a₂ * p / (k + 1) := by
-  unfold dig j2; simp only; rw [if_neg (by omega), if_neg (by omega)]; simp
+  unfold dig j2; simp only; rw [ite_eq_right (by omega), ite_eq_right (by omega)]; simp
 theorem nxt_j2 : nxt p k a₂ (j2 k) = [f1 k 1] := by
-  unfold nxt j2; simp only; rw [if_neg (by omega), if_neg (by omega)]; simp
+  unfold nxt j2; simp only; rw [ite_eq_right (by omega), ite_eq_right (by omega)]; simp
 
 /-- Every state is `F₁(a)` (`a < k`), `F₂(a)` (`a ≤ k`), `J₁` or `J₂`. -/
 theorem state_cases (hk : 0 < k) (s : Fin (2 * k + 3)) :
@@ -518,12 +518,12 @@ theorem walkA_two : walkA p k s 2 = j1 k := by simp [walkA]
 theorem walkA_mid (i : ℕ) (hi : 3 ≤ i) (hi' : i ≤ s + 1) :
     walkA p k s i = f2 k (k * p ^ (i - 3)) := by
   unfold walkA
-  rw [if_neg (show ¬ i = 0 by omega), if_neg (show ¬ i = 1 by omega), if_neg (show ¬ i = 2 by omega),
-    if_pos hi']
+  rw [ite_eq_right (show ¬ i = 0 by omega), ite_eq_right (show ¬ i = 1 by omega), ite_eq_right (show ¬ i = 2 by omega),
+    ite_eq_left hi']
 theorem walkA_last (hs : 1 ≤ s) : walkA p k s (s + 2) = j2 k := by
   unfold walkA
-  rw [if_neg (show ¬ s + 2 = 0 by omega), if_neg (show ¬ s + 2 = 1 by omega),
-    if_neg (show ¬ s + 2 = 2 by omega), if_neg (show ¬ s + 2 ≤ s + 1 by omega)]
+  rw [ite_eq_right (show ¬ s + 2 = 0 by omega), ite_eq_right (show ¬ s + 2 = 1 by omega),
+    ite_eq_right (show ¬ s + 2 = 2 by omega), ite_eq_right (show ¬ s + 2 ≤ s + 1 by omega)]
 
 theorem walkB_even (i : ℕ) (hi : i % 2 = 0) : walkB k i = f1 k 1 := by simp [walkB, hi]
 theorem walkB_odd (i : ℕ) (hi : i % 2 = 1) : walkB k i = f1 k (k - 1) := by simp [walkB, hi]
@@ -572,7 +572,7 @@ theorem walkA_closed (hk : 3 ≤ k) (hp : p + 1 = 2 * k) (hs : 3 ≤ s)
       rw [walkA_mid (s + 1) (by omega) le_rfl, walkA_last (by omega), nxt_f2]
       simp only [List.mem_append, List.mem_singleton]
       right
-      rw [if_pos]
+      rw [ite_eq_left]
       · simp
       · have e1 : s + 1 - 3 = s - 2 := by omega
         have e2 : s - 1 = (s - 2) + 1 := by omega

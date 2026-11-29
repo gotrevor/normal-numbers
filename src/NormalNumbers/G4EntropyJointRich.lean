@@ -113,14 +113,14 @@ theorem H₂_map_leftTuple_le {m t : ℕ} (ht : 0 < t) (blk : B → Fin t → A)
       ≤ (if (∃ p : B × Fin t, blk p.1 p.2 = α) then (0 : ℝ) else (m : ℝ)) := by
   classical
   by_cases hcov : ∃ p : B × Fin t, blk p.1 p.2 = α
-  · rw [if_pos hcov]
+  · rw [ite_eq_left hcov]
     have hfun : leftTuple m t blk α
         = fun _ : A → Fin (2 ^ m) => (fun _ => ⟨0, Nat.pow_pos (by norm_num)⟩ :
             Fin t → Fin (2 ^ m)) := by
-      funext z; simp only [leftTuple]; rw [if_pos hcov]
+      funext z; simp only [leftTuple]; rw [ite_eq_left hcov]
     rw [hfun]
     exact FinLaw.H₂_map_const_le L _
-  · rw [if_neg hcov]
+  · rw [ite_eq_right hcov]
     have hinj : Function.Injective
         (fun v : Fin (2 ^ m) => (fun _ => v : Fin t → Fin (2 ^ m))) := by
       intro a b hab
@@ -128,7 +128,7 @@ theorem H₂_map_leftTuple_le {m t : ℕ} (ht : 0 < t) (blk : B → Fin t → A)
     have heq : (L.map (leftTuple m t blk α)).H₂
         = (L.map (fun z : A → Fin (2 ^ m) => z α)).H₂ := by
       refine FinLaw.H₂_map_congr_comp L _ hinj _ (fun z => ?_)
-      simp only [leftTuple]; rw [if_neg hcov]
+      simp only [leftTuple]; rw [ite_eq_right hcov]
     rw [heq]
     exact H₂_le_of_block _
 
@@ -146,7 +146,7 @@ theorem richFam_injective {m t : ℕ} (ht : 0 < t) (blk : B → Fin t → A) :
     exact congrFun hc p.2
   · have hc := congrFun h (Sum.inr α)
     simp only [richFam, Sum.elim_inr, leftTuple] at hc
-    simp only [if_neg hcov] at hc
+    simp only [ite_eq_right hcov] at hc
     exact congrFun hc ⟨0, ht⟩
 
 /-- **The `t`-tuple deficit budget, with zero slack.**  A total deficit of `Δ` bits on the joint

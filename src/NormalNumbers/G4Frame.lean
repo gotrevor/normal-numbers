@@ -227,7 +227,7 @@ theorem gridFrame_propC (bb : ℕ) (hbb : 2 ≤ bb) (G : GridParams) (X : ℕ)
   have hp0 : ∀ p ∈ sm, (0 : ℝ) < p := fun p hp => by exact_mod_cast (hs p hp).pos
   have hprod1 : (∏ p ∈ sm, (1 + lam' * (2 * ((shiftPhase ρ (coeffAL bb q') p).roots.card : ℝ) / p)))
       ≤ ∏ p ∈ sm, (1 + lam' * (2 * (Fintype.card G.Idx : ℝ) / p)) := by
-    refine Finset.prod_le_prod (fun p hp => ?_) (fun p hp => ?_)
+    refine Finset.prod_le_prod₀ (fun p hp => ?_) (fun p hp => ?_)
     · have := hp0 p hp
       positivity
     · have hpp := hp0 p hp
@@ -236,7 +236,7 @@ theorem gridFrame_propC (bb : ℕ) (hbb : 2 ≤ bb) (G : GridParams) (X : ℕ)
       gcongr
   have hprod2 : (∏ p ∈ sm, (1 + Real.exp lam * (((shiftPhase ρ (coeffAL bb q') p).roots.card : ℝ) / p)))
       ≤ ∏ p ∈ sm, (1 + Real.exp lam * ((Fintype.card G.Idx : ℝ) / p)) := by
-    refine Finset.prod_le_prod (fun p hp => ?_) (fun p hp => ?_)
+    refine Finset.prod_le_prod₀ (fun p hp => ?_) (fun p hp => ?_)
     · have := hp0 p hp
       positivity
     · have hpp := hp0 p hp

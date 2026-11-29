@@ -34,7 +34,7 @@ noncomputable def omegaR (n : ℕ) : ℝ := (ArithmeticFunction.cardDistinctFact
 
 lemma cardDistinctFactors_eq_card_primeFactors (n : ℕ) :
     ArithmeticFunction.cardDistinctFactors n = n.primeFactors.card := by
-  rw [ArithmeticFunction.cardDistinctFactors_apply, Nat.primeFactors, List.card_toFinset]
+  rw [ArithmeticFunction.cardDistinctFactors_eq_length_dedup_primeFactorsList, Nat.primeFactors, List.card_toFinset]
 
 lemma omegaR_eq (n : ℕ) : omegaR n = (n.primeFactors.card : ℝ) := by
   rw [omegaR, cardDistinctFactors_eq_card_primeFactors]

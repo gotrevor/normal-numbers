@@ -70,7 +70,7 @@ lemma constCF_inv (hT : 1 ≤ T) : (constCF T)⁻¹ = (T:ℝ) + constCF T := by
 /-- The Gauss map fixes `ζ_T`. -/
 lemma gaussMap_constCF (hT : 1 ≤ T) : gaussMap (constCF T) = constCF T := by
   have hmem := constCF_mem hT
-  rw [gaussMap, if_neg hmem.1.ne', constCF_inv hT]
+  rw [gaussMap, ite_eq_right hmem.1.ne', constCF_inv hT]
   rw [show ((T:ℝ) + constCF T) = constCF T + ((T:ℕ):ℝ) by ring]
   rw [Int.fract_add_natCast, Int.fract_eq_self.2 ⟨hmem.1.le, hmem.2⟩]
 

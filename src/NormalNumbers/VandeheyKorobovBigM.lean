@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.VandeheyKorobovGcd
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # The fixed `M(P)` factor in Vandehey's differencing step
@@ -52,14 +53,14 @@ lemma bigM_factorization (b : ℕ) (P : Finset ℕ)
   unfold bigM
   rw [Nat.factorization_prod_apply]
   · by_cases hq : q ∈ P
-    · rw [if_pos hq, Finset.sum_eq_single q]
+    · rw [ite_eq_left hq, Finset.sum_eq_single q]
       · rw [(hP q hq).factorization_pow]
         exact Finsupp.single_eq_same
       · intro p hp hpq
         rw [(hP p hp).factorization_pow]
         simp [hpq]
       · simp [hq]
-    · rw [if_neg hq]
+    · rw [ite_eq_right hq]
       apply Finset.sum_eq_zero
       intro p hp
       have hpq : p ≠ q := fun h => hq (h ▸ hp)
@@ -123,7 +124,7 @@ lemma fixed_pow_factorization_eq
     rw [heq]
     exact hsq
   rw [show 2 * orderOf (b : ZMod (primeProd P)) = q by rfl,
-    pow_mul, Nat.factorization_def _ hp, Nat.factorization_def _ hp,
+    pow_mul, factorization_def_padic _ hp, factorization_def_padic _ hp,
     padicValNat_pow_sub_one_eq_add hp hbqgt hm' hpq hpnbq hfour]
 
 /-- The order modulo `m'` divides the fixed exponent
@@ -249,14 +250,14 @@ theorem gcd_pow_orderOf_div_dvd_bigM
             m'.factorization p := by
         simpa [E] using fixed_pow_factorization_eq b hb P hP hm' hp hpP
       rw [Nat.factorization_div hm'mbar, Finsupp.tsub_apply, bigM_factorization b P
-        (fun p hp => (hP p hp).1), if_pos hpP]
+        (fun p hp => (hP p hp).1), ite_eq_left hpP]
       rw [hfinaleq] at hpmbarfac
       omega
     · have hpnmbar : ¬ p ∣ mbar := by
         intro hpmbar
         exact hpP (hsuppm p hp (hpmbar.trans hmbar_m))
       rw [Nat.factorization_div hm'mbar, Finsupp.tsub_apply, bigM_factorization b P
-        (fun p hp => (hP p hp).1), if_neg hpP]
+        (fun p hp => (hP p hp).1), ite_eq_right hpP]
       simp [Nat.factorization_eq_zero_of_not_dvd hpnmbar]
   · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
 

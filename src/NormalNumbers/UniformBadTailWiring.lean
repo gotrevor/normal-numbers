@@ -36,7 +36,7 @@ theorem sum_children_le {S : Finset ℕ} {K : ℕ} (hS : ∀ a ∈ S, a < 2 ^ K)
     exact Finset.sum_congr rfl fun a _ => by rw [Finset.sum_filter]
   rw [e, ← Finset.sum_image (g := fun p : ℕ × ℕ => 64 * p.1 + p.2)
     (f := f) (fun p hp q hq h => by
-      simp only [Finset.coe_filter, Finset.mem_product, Finset.mem_range, Set.mem_setOf_eq]
+      simp only [Finset.coe_filter, Finset.mem_product, Finset.mem_range, Set.mem_ofPred_eq]
         at hp hq
       simp only at h
       ext <;> omega)]
@@ -84,6 +84,8 @@ theorem coreDeletionRecurrence449 : CoreDeletionRecurrence449 := by
         (coreWeight_nonneg _)
       rwa [show 6 * m + 6 = 6 * (m + 1) by ring] at this
 
+-- v4.36 port: `Real` arithmetic is no longer irreducible here; `norm_num` recurses deeper.
+set_option maxRecDepth 4000 in
 theorem survives_zero : survives 0 0 := by
   refine ⟨⟨by norm_num, fun n m h1 h2 => by omega, fun n A hn => absurd hn ?_⟩, rfl⟩
   have := δ3_bounds.2
@@ -94,7 +96,7 @@ open Classical in
 theorem mass_zero : mass 0 = 1 := by
   unfold mass
   rw [show 6 * 0 = 0 from rfl, pow_zero, Finset.range_one, Finset.filter_singleton,
-    if_pos survives_zero, Finset.sum_singleton]
+    ite_eq_left survives_zero, Finset.sum_singleton]
   unfold coreWeight classify wq; simp
 
 /-- **Delayed-charge induction.**  Under a tail charge budget, block mass grows by `γ > 1`. -/

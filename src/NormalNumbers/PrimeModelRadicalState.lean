@@ -59,7 +59,7 @@ lemma natRadSize_cast (p : ι → ℕ) (j : Fin k) (s : ι → Option (Fin k)) :
 
 lemma one_le_natRadSize {p : ι → ℕ} (hp : ∀ i, 1 ≤ p i) (j : Fin k) (s : ι → Option (Fin k)) :
     1 ≤ natRadSize p j s := by
-  refine Finset.one_le_prod' fun i _ => ?_
+  refine Finset.one_le_prod fun i _ => ?_
   by_cases h : s i = some j <;> simp [h, hp i]
 
 /-- **Unique factorisation, one site at a time.**  A prime `p i` divides the radical size at
@@ -72,15 +72,15 @@ lemma prime_dvd_natRadSize {p : ι → ℕ} (hp : ∀ i, (p i).Prime) (hinj : Fu
     rw [natRadSize, (hp i).prime.dvd_finsetProd_iff] at h
     obtain ⟨a, -, ha⟩ := h
     by_cases hsa : s a = some j
-    · rw [if_pos hsa] at ha
+    · rw [ite_eq_left hsa] at ha
       have : p i = p a := (Nat.prime_dvd_prime_iff_eq (hp i) (hp a)).mp ha
       rw [hinj this]; exact hsa
-    · rw [if_neg hsa] at ha
+    · rw [ite_eq_right hsa] at ha
       exact absurd (Nat.eq_one_of_dvd_one ha) (hp i).ne_one
   · intro h
     have := Finset.dvd_prod_of_mem (fun i => if s i = some j then p i else 1)
       (Finset.mem_univ i)
-    rwa [if_pos h] at this
+    rwa [ite_eq_left h] at this
 
 /-- The map sending a state to its tuple of radical sizes is injective. -/
 lemma natRadTuple_injective {p : ι → ℕ} (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p) :
@@ -168,7 +168,7 @@ lemma hitShift_eq_some_iff {q n : ℕ} (hq : k < q) (t : Fin k) :
     · exact absurd h (by simp)
   · intro h
     have hex : ∃ t : Fin k, q ∣ n + t.val + 1 := ⟨t, h⟩
-    rw [dif_pos hex]
+    rw [dite_eq_left hex]
     exact congrArg some
       (hit_unique hq (Fin.find_spec (p := fun t : Fin k => q ∣ n + t.val + 1) hex) h)
 
@@ -177,10 +177,10 @@ lemma hitShift_eq_none_iff {q n : ℕ} :
   unfold hitShift
   constructor
   · intro h t ht
-    rw [dif_pos ⟨t, ht⟩] at h
+    rw [dite_eq_left ⟨t, ht⟩] at h
     exact absurd h (by simp)
   · intro h
-    rw [dif_neg (by rintro ⟨t, ht⟩; exact h t ht)]
+    rw [dite_eq_right (by rintro ⟨t, ht⟩; exact h t ht)]
 
 variable (k) in
 /-- The state actually realised by `n` at the primes of `P`. -/

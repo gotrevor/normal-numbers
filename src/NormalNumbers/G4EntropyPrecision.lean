@@ -43,7 +43,7 @@ lemma properDigits_spike (j : ℕ) : ProperDigits 2 (spikeDigits j) := by
   intro N
   refine ⟨max N (j + 1), le_max_left _ _, ?_⟩
   unfold spikeDigits
-  rw [if_neg (by omega : ¬ max N (j + 1) = j)]
+  rw [ite_eq_right (by omega : ¬ max N (j + 1) = j)]
   omega
 
 /-- The real with a single `1` digit, at position `j`. -/
@@ -80,7 +80,7 @@ theorem exists_qVal_eq_orbit_ne {ι : Type*} (W : ι → ℕ × ℕ) {c : ℝ} (
   · refine qVal_congr fun k hk => ?_
     rw [digitOf_zero, digitOf_spikeReal]
     unfold spikeDigits
-    rw [if_neg (by rintro rfl; exact hjn hk)]
+    rw [ite_eq_right (by rintro rfl; exact hjn hk)]
   · intro hEq
     have hd : digitOf 2 (orbit 2 (0:ℝ) r) (j - r) = digitOf 2 (orbit 2 (spikeReal j) r) (j - r) :=
       congrArg (fun z => digitOf 2 z (j - r)) hEq
@@ -99,7 +99,7 @@ theorem exists_qVal_eq_orbit_ne {ι : Type*} (W : ι → ℕ × ℕ) {c : ℝ} (
       rw [hfr] at this
       rw [this]
       unfold spikeDigits
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
     rw [h0, h1] at hd
     exact absurd hd (by omega)
 

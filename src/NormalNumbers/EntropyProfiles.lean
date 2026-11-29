@@ -93,7 +93,7 @@ theorem measurable_cantorPt : Measurable cantorPt := by
 
 instance : IsProbabilityMeasure cantorLebesgue := by
   unfold cantorLebesgue
-  exact Measure.isProbabilityMeasure_map measurable_cantorPt.aemeasurable
+  exact inferInstance
 
 theorem ae_mem_cantorSet : ∀ᵐ x ∂cantorLebesgue, x ∈ cantorSet := by
   unfold cantorLebesgue

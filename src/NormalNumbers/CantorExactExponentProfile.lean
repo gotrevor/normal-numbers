@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
 import NormalNumbers.CantorExactExponentStretch
+import NormalNumbers.PadicValNatBridge
 
 /-!
 # The exponent sets the normal profile: `x` is normal to `3ˢt` iff `t > 3^{s(μ₀−1)}`
@@ -365,7 +366,7 @@ theorem bf_le_topProd (free : ℕ → Bool) (M K : ℕ) (ξ : ℝ) (hξ : 1 ≤ 
   rw [← Finset.prod_sdiff hS]
   have h1 : ∏ p ∈ (Finset.range M).filter (fun p => free p = true) \ S,
       |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
   have h2 : ∏ p ∈ S, |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| = topProd K y := by
     simp only [S]
     rw [Finset.prod_image]
@@ -433,7 +434,7 @@ theorem bf_le_topProd_of_dvd (free : ℕ → Bool) (M K : ℕ) (Ξ Y : ℤ) (hξ
   rw [← Finset.prod_sdiff hS, Finset.prod_congr rfl hfac]
   have h1 : ∏ p ∈ (Finset.range M).filter (fun p => free p = true) \ S,
       |Real.cos (2 * Real.pi * (Ξ : ℝ) / 3 ^ (p + 1))| ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
   have h2 : ∏ p ∈ S, |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| = topProd K y := by
     simp only [S]
     rw [Finset.prod_image]
@@ -467,7 +468,7 @@ theorem bf_mono (free : ℕ → Bool) {M M' : ℕ} (h : M ≤ M') (ξ : ℝ) :
   have h1 : ∏ p ∈ (Finset.range M').filter (fun p => free p = true) \
       (Finset.range M).filter (fun p => free p = true),
       |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
+    Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
   have h0 : 0 ≤ ∏ p ∈ (Finset.range M).filter (fun p => free p = true),
       |Real.cos (2 * Real.pi * ξ / 3 ^ (p + 1))| := Finset.prod_nonneg fun _ _ => abs_nonneg _
   nlinarith
@@ -523,7 +524,7 @@ theorem abs_prod_sub_prod_le (s : Finset ℕ) (f g : ℕ → ℝ) (hf : ∀ k, 0
   | insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.prod_insert ha, Finset.sum_insert ha]
     have hF0 : 0 ≤ ∏ k ∈ s, f k := Finset.prod_nonneg fun k _ => (hf k).1
-    have hF1 : ∏ k ∈ s, f k ≤ 1 := Finset.prod_le_one (fun k _ => (hf k).1) fun k _ => (hf k).2
+    have hF1 : ∏ k ∈ s, f k ≤ 1 := Finset.prod_le_one₀ (fun k _ => (hf k).1) fun k _ => (hf k).2
     have hG0 : 0 ≤ ∏ k ∈ s, g k := Finset.prod_nonneg fun k _ => (hg k).1
     have e : f a * ∏ k ∈ s, f k - g a * ∏ k ∈ s, g k =
         (f a - g a) * ∏ k ∈ s, f k + g a * (∏ k ∈ s, f k - ∏ k ∈ s, g k) := by ring
@@ -1115,12 +1116,12 @@ theorem pair_bound_expl {μ₀ : ℚ} (hμ : 2 < μ₀) {b : ℕ} (hb : 2 ≤ b)
       linarith
     exact_mod_cast this
   by_cases hsmall : m < A * W + B
-  · rw [if_pos hsmall]
+  · rw [ite_eq_left hsmall]
     have := hT (Int.fract (m * L + Real.logb 3 (|(h : ℝ)| * ((b : ℝ) ^ d - 1))))
     have := hT (Int.fract (m * L + H))
     have := hHf ((c * t ^ m : ℕ) : ℝ)
     linarith
-  rw [if_neg hsmall, add_zero]
+  rw [ite_eq_right hsmall, add_zero]
   push Not at hsmall
   have hcl := hAB W m d v nY nξ hsmall (by simp only [v]; push_cast; linarith)
     (by simp only [v]; push_cast; linarith) (by linarith) (by linarith)
@@ -1709,13 +1710,13 @@ theorem stepV_iter (b n : ℕ) :
         apply Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hb) ((pow_dvd_pow 3 (by omega)).trans hd))
         positivity
       unfold stepV
-      rw [if_pos ⟨Nat.mod_eq_zero_of_dvd h3, hpos⟩, Nat.div_div_eq_div_mul, ← pow_succ]
+      rw [ite_eq_left ⟨Nat.mod_eq_zero_of_dvd h3, hpos⟩, Nat.div_div_eq_div_mul, ← pow_succ]
     · push Not at hn
       have hmin : min n v = v := min_eq_right hn
       have hmin' : min (n + 1) v = v := min_eq_right (by omega)
       rw [hmin, hmin']
       unfold stepV
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨h0, hpos⟩
       have hb : b ≠ 0 := by rintro rfl; simp at hpos
       have hd3 : 3 ∣ b / 3 ^ v := Nat.dvd_of_mod_eq_zero h0
@@ -2103,8 +2104,9 @@ def profKappa (μ₀ : ℚ) (K b : ℕ) : ℕ :=
 theorem profG_cast (n m : ℕ) : (profG n m : ℝ) = 2 * n.factorial * 2 ^ n * (m : ℝ) ^ n := by
   unfold profG; push_cast; ring
 
-theorem profG_mono (n : ℕ) {m m' : ℕ} (h : m ≤ m') : profG n m ≤ profG n m' := by
-  unfold profG; gcongr
+theorem profG_mono (n : ℕ) {m m' : ℕ} (h : m ≤ m') : profG n m ≤ profG n m' :=
+  -- v4.36 port: a direct term; `gcongr` on `ℕ` now goes through a `Classical.choice` order lemma.
+  Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h n)
 
 /-- **Small `N`** (below the square of the small-`m` constant): the polylog weight costs at most
 a constant times `|h|`. -/

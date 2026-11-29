@@ -412,7 +412,7 @@ theorem exists_exponent_testsF (hμ : thresholdF < μ₀) :
     Primrec.nat_mul.comp (Primrec.const 2) (Primrec.succ.comp (primrec_expL μ₀)), fun j => ?_, ?_⟩
   · by_cases hj : J₀ ≤ j
     · simpa [hj] using hJ₀ j hj
-    · simp only [hj, decide_false, Bool.false_and, Bool.false_eq_true, Set.setOf_false,
+    · simp only [hj, decide_false, Bool.false_and, Bool.false_eq_true, Set.ofPred_false,
         measureReal_empty]
       positivity
   · rintro e ⟨j₁, hj₁⟩

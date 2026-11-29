@@ -63,7 +63,7 @@ lemma mat2_ext {M N : Mat2} (ha : M.a = N.a) (hb : M.b = N.b) (hc : M.c = N.c)
   by norm_num [lrR], by norm_num [lrR]⟩
 
 lemma lrProd_cons_true (w : List Bool) : lrProd (true :: w) = lrL * lrProd w := by
-  rw [lrProd_cons, if_pos rfl]
+  rw [lrProd_cons, ite_eq_left rfl]
 
 lemma lrProd_cons_false (w : List Bool) : lrProd (false :: w) = lrR * lrProd w := by
   rw [lrProd_cons]; norm_num

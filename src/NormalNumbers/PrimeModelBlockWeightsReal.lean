@@ -34,7 +34,7 @@ theorem sum_powerset_coefU_real (g : α → ℝ) (B : Finset α) (r : ℕ) :
   classical
   have hzero : ∀ E ∈ B.powerset, ¬ (E.card ≤ r) → (coefU r E : ℝ) * ∏ p ∈ E, g p = 0 := by
     intro E _ hE
-    rw [coefU, if_neg hE]
+    rw [coefU, ite_eq_right hE]
     push_cast
     ring
   rw [← Finset.sum_filter_of_ne (fun E hE h => by
@@ -57,7 +57,7 @@ theorem sum_powerset_coefU_real (g : α → ℝ) (B : Finset α) (r : ℕ) :
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun E hE => ?_
     rw [Finset.mem_powersetCard] at hE
-    rw [coefU, if_pos (by omega : E.card ≤ r), hE.2]
+    rw [coefU, ite_eq_left (by omega : E.card ≤ r), hE.2]
     push_cast
     ring
   · intro i _ j _ hij
@@ -72,7 +72,7 @@ theorem sum_powerset_coefD_real (g : α → ℝ) (B : Finset α) (r : ℕ) :
   classical
   have hzero : ∀ E ∈ B.powerset, ¬ (E.card = r + 1) → (coefD r E : ℝ) * ∏ p ∈ E, g p = 0 := by
     intro E _ hE
-    rw [coefD, if_neg hE]
+    rw [coefD, ite_eq_right hE]
     push_cast
     ring
   rw [← Finset.sum_filter_of_ne (fun E hE h => by
@@ -85,7 +85,7 @@ theorem sum_powerset_coefD_real (g : α → ℝ) (B : Finset α) (r : ℕ) :
   unfold esymmOn
   refine Finset.sum_congr rfl fun E hE => ?_
   rw [Finset.mem_powersetCard] at hE
-  rw [coefD, if_pos hE.2]
+  rw [coefD, ite_eq_left hE.2]
   push_cast
   ring
 
@@ -119,19 +119,19 @@ theorem blockLam_expand_real (s : Finset ι) (B : ι → Finset α) (r : ι → 
         = esymmOn g (B i₀) (r i₀ + 1) * ∏ i ∈ s.erase i₀, esymmAlt g (B i) (r i) := by
       rw [← Finset.mul_prod_erase s _ hi₀]
       congr 1
-      · rw [hc]; simp only [if_pos rfl]; exact sum_powerset_coefD_real g (B i₀) (r i₀)
+      · rw [hc]; simp only [ite_eq_left rfl]; exact sum_powerset_coefD_real g (B i₀) (r i₀)
       · refine Finset.prod_congr rfl fun i hi => ?_
         have hne : i ≠ i₀ := Finset.ne_of_mem_erase hi
-        rw [hc]; simp only [if_neg hne]; exact sum_powerset_coefU_real g (B i) (r i)
+        rw [hc]; simp only [ite_eq_right hne]; exact sum_powerset_coefU_real g (B i) (r i)
     have hcoef : ∀ E : Finset α, (∏ i ∈ s, c i (E ∩ B i)) = ((lamDef s B r i₀ E : ℤ) : ℝ) := by
       intro E
       rw [← Finset.mul_prod_erase s _ hi₀, lamDef, hc]
-      simp only [if_pos rfl]
+      simp only [ite_eq_left rfl]
       push_cast
       congr 1
       refine Finset.prod_congr rfl fun i hi => ?_
       have hne : i ≠ i₀ := Finset.ne_of_mem_erase hi
-      simp only [if_neg hne]
+      simp only [ite_eq_right hne]
     calc ∑ E ∈ (s.biUnion B).powerset, (lamDef s B r i₀ E : ℝ) * ∏ p ∈ E, g p
         = ∑ E ∈ (s.biUnion B).powerset, (∏ i ∈ s, c i (E ∩ B i)) * ∏ p ∈ E, g p :=
           Finset.sum_congr rfl fun E _ => by rw [hcoef E]

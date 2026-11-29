@@ -121,7 +121,7 @@ theorem simplyNormal_iff_digitTV_tendsto (b : ℕ) (x : ℝ) :
         |(digitOccCount b x N c : ℝ) / N - (b : ℝ)⁻¹|) atTop (nhds 0) := by
       have hz : (0 : ℝ) = ∑ _c ∈ Finset.range b, (0 : ℝ) := by simp
       rw [hz]
-      refine tendsto_finset_sum _ (fun c hc => ?_)
+      refine tendsto_finsetSum _ (fun c hc => ?_)
       have h0 : Tendsto (fun N => (digitOccCount b x N c : ℝ) / N - (b : ℝ)⁻¹)
           atTop (nhds 0) := by
         simpa using (h c (Finset.mem_range.mp hc)).sub_const ((b : ℝ)⁻¹)
@@ -802,7 +802,7 @@ produces the witness. -/
 
 /-- The open cylinder-union forcing, at some depth `p ≥ K`, the next
 `b * p * p` digits to spell the periodic block `0, 1, …, b-1, 0, 1, …`. -/
-private def smallTVOpen (b K : ℕ) : Set ℝ :=
+private noncomputable def smallTVOpen (b K : ℕ) : Set ℝ :=
   ⋃ p : ℕ, ⋃ (_ : K ≤ p), ⋃ (_ : 0 < p), ⋃ z : ℤ,
     Set.Ioo
       (((z : ℝ) + (blockNatVal b (periodicPattern b (p * p)) : ℝ)

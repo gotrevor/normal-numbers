@@ -501,7 +501,7 @@ theorem prod_norm_localChar_le_exp {q : ℤ} (C : Chain q) (N : ℕ) (Good : Fin
       = (∏ p ∈ (C.S N).small \ Good, ‖localChar C N p‖) * ∏ p ∈ Good, ‖localChar C N p‖ :=
     (Finset.prod_sdiff hsub).symm
   have hrest : (∏ p ∈ (C.S N).small \ Good, ‖localChar C N p‖) ≤ 1 :=
-    Finset.prod_le_one (fun p _ => norm_nonneg _)
+    Finset.prod_le_one₀ (fun p _ => norm_nonneg _)
       (fun p hp => norm_localChar_le_one C N
         ((C.S N).prime_small p (Finset.mem_sdiff.mp hp).1).pos)
   have hgoodnn : (0:ℝ) ≤ ∏ p ∈ Good, ‖localChar C N p‖ :=
@@ -513,7 +513,7 @@ theorem prod_norm_localChar_le_exp {q : ℤ} (C : Chain q) (N : ℕ) (Good : Fin
       have := Real.add_one_le_exp (-δ p)
       linarith
     calc (∏ p ∈ Good, ‖localChar C N p‖) ≤ ∏ p ∈ Good, Real.exp (-δ p) :=
-          Finset.prod_le_prod (fun p _ => norm_nonneg _) hstep
+          Finset.prod_le_prod₀ (fun p _ => norm_nonneg _) hstep
       _ = Real.exp (-∑ p ∈ Good, δ p) := by
           rw [← Real.exp_sum, ← Finset.sum_neg_distrib]
   rw [hsplit]

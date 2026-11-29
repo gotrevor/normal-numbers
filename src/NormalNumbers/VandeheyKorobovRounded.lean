@@ -92,14 +92,14 @@ lemma roundedDivisor_factorization (m : ℕ) (x : ℝ) (q : ℕ) :
   unfold roundedDivisor
   rw [Nat.factorization_prod_apply]
   · by_cases hq : q ∈ m.primeFactors
-    · rw [if_pos hq, Finset.sum_eq_single q]
+    · rw [ite_eq_left hq, Finset.sum_eq_single q]
       · rw [(Nat.prime_of_mem_primeFactors hq).factorization_pow]
         exact Finsupp.single_eq_same
       · intro p hp hpq
         rw [(Nat.prime_of_mem_primeFactors hp).factorization_pow]
         simp [hpq]
       · simp [hq]
-    · rw [if_neg hq]
+    · rw [ite_eq_right hq]
       apply Finset.sum_eq_zero
       intro p hp
       have hpq : p ≠ q := fun h => hq (h ▸ hp)
@@ -117,7 +117,7 @@ lemma roundedDivisor_primeFactors {m : ℕ} (hm : m ≠ 0) {x : ℝ}
     apply (Nat.mem_primeFactors_of_ne_zero (roundedDivisor_ne_zero m x)).2
     refine ⟨Nat.prime_of_mem_primeFactors hp, ?_⟩
     apply Nat.dvd_of_factorization_pos
-    rw [roundedDivisor_factorization m x p, if_pos hp]
+    rw [roundedDivisor_factorization m x p, ite_eq_left hp]
     exact (roundedExponent_pos m x p).ne'
 
 lemma four_dvd_roundedDivisor {m : ℕ} (hm : m ≠ 0) (x : ℝ) (h4 : 4 ∣ m) :
@@ -126,7 +126,7 @@ lemma four_dvd_roundedDivisor {m : ℕ} (hm : m ≠ 0) (x : ℝ) (h4 : 4 ∣ m) 
     (Nat.mem_primeFactors_of_ne_zero hm).2 ⟨Nat.prime_two, dvd_trans (by norm_num) h4⟩
   rw [show 4 = 2 ^ 2 by norm_num,
     Nat.prime_two.pow_dvd_iff_le_factorization (roundedDivisor_ne_zero m x),
-    roundedDivisor_factorization m x 2, if_pos h2m]
+    roundedDivisor_factorization m x 2, ite_eq_left h2m]
   unfold roundedExponent roundedCorrection
   by_cases hf : ⌊x * (m.factorization 2 : ℝ)⌋₊ = 0
   · simp [h4, hf]
@@ -228,7 +228,7 @@ lemma roundedDivisor_lower {m : ℕ} (hm : m ≠ 0) (x : ℝ) :
   rw [natCast_rpow_eq_prod_primeFactors hm x]
   unfold roundedDivisor
   push_cast
-  exact Finset.prod_le_prod (fun p hp => Real.rpow_nonneg (by positivity) _)
+  exact Finset.prod_le_prod₀ (fun p hp => Real.rpow_nonneg (by positivity) _)
     (fun p hp => prime_rpow_le_roundedFactor hp)
 
 lemma roundedDivisor_upper {m : ℕ} (hm : m ≠ 0) {x : ℝ} (hx0 : 0 ≤ x) :
@@ -240,7 +240,7 @@ lemma roundedDivisor_upper {m : ℕ} (hm : m ≠ 0) {x : ℝ} (hx0 : 0 ≤ x) :
           (p : ℝ) ^ (x * m.factorization p)) := by
     unfold roundedDivisor
     push_cast
-    exact Finset.prod_le_prod (fun p hp => by positivity)
+    exact Finset.prod_le_prod₀ (fun p hp => by positivity)
       (fun p hp => roundedFactor_le hx0 hp)
   rw [show (∏ p ∈ m.primeFactors,
         ((p : ℝ) ^ roundedCorrection m x p * p *
@@ -264,7 +264,7 @@ lemma supportProd_le_primeProd (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
     {m : ℕ} (hsupp : m.primeFactors ⊆ P) :
     supportProd m ≤ Literature.VandeheyDiff.primeProd P := by
   unfold supportProd Literature.VandeheyDiff.primeProd
-  exact Finset.prod_le_prod_of_subset_of_one_le hsupp
+  exact Finset.prod_le_prod_of_subset_of_one_le₀ hsupp
     (fun _ _ => Nat.zero_le _) fun p hp _ => (hP p hp).one_le
 
 lemma roundedDivisor_upper_primeProd (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)

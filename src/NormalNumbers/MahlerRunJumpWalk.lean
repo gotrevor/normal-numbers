@@ -303,7 +303,7 @@ theorem far_step {j e : ℕ} (hj : j ≤ L) :
   have hb := A.hb
   have hpe := A.hp
   unfold nxt
-  rw [if_pos (by rw [ix_far hb hpe hj]; exact hj), ix_far hb hpe hj, rs_far hb hpe hj]
+  rw [ite_eq_left (by rw [ix_far hb hpe hj]; exact hj), ix_far hb hpe hj, rs_far hb hpe hj]
   simp only [List.singleton_append, List.mem_cons]
   left
   apply far_congr hj
@@ -315,8 +315,8 @@ theorem inj_step {j e : ℕ} (hj : j ≤ L) (hcj : p ^ e % Dh b j = (mk p b L f 
   have hb := A.hb
   have hpe := A.hp
   unfold nxt
-  rw [if_pos (by rw [ix_far hb hpe hj]; exact hj), ix_far hb hpe hj, rs_far hb hpe hj,
-    Nat.mod_mod, if_pos hcj]
+  rw [ite_eq_left (by rw [ix_far hb hpe hj]; exact hj), ix_far hb hpe hj, rs_far hb hpe hj,
+    Nat.mod_mod, ite_eq_left hcj]
   simp
 
 /-- A landing: `J_j → F_{nx j}(ap j)`. -/
@@ -325,31 +325,31 @@ theorem jn_step {j : ℕ} (hj : j ≤ L) :
   have hb := A.hb
   have hpe := A.hp
   unfold nxt
-  rw [if_neg (by rw [ix_jn hb hpe hj]; omega), rs_jn hb hpe hj]
+  rw [ite_eq_right (by rw [ix_jn hb hpe hj]; omega), rs_jn hb hpe hj]
   simp
 
 theorem cj_run {j : ℕ} (hj : j ≤ L) (h0 : j ≠ 0) :
     p ^ (2 * T - 2) % Dh b j = (mk p b L f T).cj j := by
   show _ = cjF p b f T j
-  unfold cjF; rw [if_neg h0]
+  unfold cjF; rw [ite_eq_right h0]
 
 theorem cj_zero : p ^ (3 * f - 3 + T) % Dh b 0 = (mk p b L f T).cj 0 := by
   show _ = cjF p b f T 0
-  unfold cjF; rw [if_pos rfl, Dh0]
+  unfold cjF; rw [ite_eq_left rfl, Dh0]
 
 theorem ap_run {j : ℕ} (h0 : j ≠ 0) : (mk p b L f T).ap j = 1 := by
   show apF p b L T j = 1
-  unfold apF; rw [if_neg h0]
+  unfold apF; rw [ite_eq_right h0]
 
 theorem ap_zero : (mk p b L f T).ap 0 = p ^ (T - 1) % Dh b L := by
   show apF p b L T 0 = _
-  unfold apF; rw [if_pos rfl]; rfl
+  unfold apF; rw [ite_eq_left rfl]; rfl
 
 omit A in
-theorem nx_run {j : ℕ} (h0 : j ≠ 0) : nx L j = j - 1 := by unfold nx; rw [if_neg h0]
+theorem nx_run {j : ℕ} (h0 : j ≠ 0) : nx L j = j - 1 := by unfold nx; rw [ite_eq_right h0]
 
 omit A in
-theorem nx_zero : nx L 0 = L := by unfold nx; rw [if_pos rfl]
+theorem nx_zero : nx L 0 = L := by unfold nx; rw [ite_eq_left rfl]
 
 /-- `F_L(p^T) = F_L(1)`. -/
 theorem far_pow_T (j : ℕ) (hj : j ≤ L) : far p b L j (p ^ T) = far p b L j 1 := by
@@ -390,13 +390,13 @@ variable {p b L f T}
 
 theorem blk_far {j e₀ len r : ℕ} (hr : r ≤ len) :
     blk p b L j e₀ len r = far p b L j (p ^ (e₀ + r)) := by
-  unfold blk; rw [if_pos hr]
+  unfold blk; rw [ite_eq_left hr]
 
 theorem blk_jn {j e₀ len r : ℕ} (hr : ¬ r ≤ len) : blk p b L j e₀ len r = jn p b L j := by
-  unfold blk; rw [if_neg hr]
+  unfold blk; rw [ite_eq_right hr]
 
 theorem walkA_L {n : ℕ} (hn : n ≤ T) : walkA p b L f T n = blk p b L L (T - 1) (T - 1) n := by
-  unfold walkA; rw [if_pos hn]
+  unfold walkA; rw [ite_eq_left hn]
 
 theorem walkA_mid (hT : 0 < T) {k r : ℕ} (hk : k < L - 1) (hr : r < 2 * T) :
     walkA p b L f T (T + 1 + k * (2 * T) + r) = blk p b L (L - 1 - k) 0 (2 * T - 2) r := by
@@ -406,13 +406,13 @@ theorem walkA_mid (hT : 0 < T) {k r : ℕ} (hk : k < L - 1) (hr : r < 2 * T) :
     rw [Nat.add_mul, one_mul] at this
     omega
   unfold walkA
-  rw [if_neg (by omega), if_pos hlt, show T + 1 + k * (2 * T) + r - (T + 1) = k * (2 * T) + r by omega,
+  rw [ite_eq_right (by omega), ite_eq_left hlt, show T + 1 + k * (2 * T) + r - (T + 1) = k * (2 * T) + r by omega,
     (dm h2T hr).1, (dm h2T hr).2]
 
 theorem walkA_zero' {m : ℕ} :
     walkA p b L f T (T + 1 + (L - 1) * (2 * T) + m) = blk p b L 0 0 (t₀ f T) m := by
   unfold walkA
-  rw [if_neg (by omega), if_neg (by omega),
+  rw [ite_eq_right (by omega), ite_eq_right (by omega),
     show T + 1 + (L - 1) * (2 * T) + m - (T + 1) - (L - 1) * (2 * T) = m by omega]
 
 /-- Every position of walk A lies in block `L`, a middle block, or block `0`. -/

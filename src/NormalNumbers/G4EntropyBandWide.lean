@@ -600,7 +600,7 @@ theorem card_collide_pair_le_at (i X' : ℕ) {α β : (gridAt i).Atom} (hαβ : 
   refine le_trans ?_ (card_shared_le (gridAt i) hαβ (X' / (gridAt i).d α + 1))
   refine Finset.card_le_card_of_injOn (fun n => kIdx (gridAt i) n α) ?_ ?_
   · intro n hn
-    simp only [Finset.coe_filter, Set.mem_setOf_eq] at hn ⊢
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hn ⊢
     refine ⟨Finset.mem_range.2 ?_, activeIdx_kIdx (gridAt i) hn.1 α, hn.2⟩
     have hnX : n < X' := Finset.mem_range.1 (Finset.mem_filter.1 hn.1).1
     have hle : kIdx (gridAt i) n α ≤ n / (gridAt i).d α :=
@@ -609,7 +609,7 @@ theorem card_collide_pair_le_at (i X' : ℕ) {α β : (gridAt i).Atom} (hαβ : 
       Nat.div_le_div_right (le_of_lt hnX)
     omega
   · intro n hn n' hn' heq
-    simp only [Finset.coe_filter, Set.mem_setOf_eq] at hn hn'
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hn hn'
     simp only at heq
     by_contra hne
     rcases Nat.lt_or_ge n n' with hlt | hge
