@@ -1,3 +1,4 @@
+{% raw %}
 # Log-average rung audit (E2), 2026-10-04
 
 **Verdict: the log rung does not reach `Σ ω(n)/bⁿ` or the #257 / Erdős–Borwein sums.  Best statement for the idea under audit: ≤ 5%.  Recorded as Maze rows on `audit/logavg`, not frozen as a lane.**
@@ -718,3 +719,4 @@ Best statement for the idea under audit is below 40%, so the conclusion is recor
 divisor problem for multiplicative functions  [S. Drappeau, Berke Topacogullari]
 2018  arXiv:1804.08556       Furstenberg Systems of Bounded Multiplicative Functions and Applications  [N. Frantzikinakis, B. Host]
 ```
+{% endraw %}
