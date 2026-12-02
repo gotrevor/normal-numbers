@@ -1,3 +1,4 @@
+{% raw %}
 # Audit + freeze: Levin's rate in base 2, normal in every odd base (2026-10-03)
 
 Source: `docs/OPEN-PROBLEMS-SWEEP-2026-10-03b.md` candidate #3.  Branch `proof/discr`, module
@@ -48,3 +49,4 @@ A sparse `S` with exponent `1 < ρ < 2` (primes: count `≈ N^{1−1/ρ}`) keeps
 ## For `--require-decls`
 
 `NormalNumbers.LevinSparse.exists_levinRate_oddNormal`, `…discLe_fract_add`, `…fract_bldPoint_small`, `…isNormal_of_discLe`, `…del_ae_tendsto`, `…secondMoment_translate_le`, `…bld_doubleSum_le`, `…ae_isNormal_odd_add`, `…sparse_expSet`, `…sIcc_expSet_le`, `…rate_arith`, `…exists_not_isNormal_two_dense`.
+{% endraw %}
