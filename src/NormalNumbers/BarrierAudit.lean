@@ -7,6 +7,7 @@ import NormalNumbers.Barriers
 import NormalNumbers.PiDisjunctiveRoutes.BBPBackward
 import NormalNumbers.UniformBadTailMechanism
 import NormalNumbers.UniformBadTailRefute
+import NormalNumbers.UniformBadFold
 import NormalNumbers.LiteratureDigitsOfPowers
 import NormalNumbers.ErdosTriples
 import NormalNumbers.PairDecoupleProve
@@ -65,6 +66,11 @@ import NormalNumbers.StonehamSumsNormal
 import NormalNumbers.VandeheyProof
 import NormalNumbers.StonehamPairsNormal
 import NormalNumbers.StonehamPrimeClass
+import NormalNumbers.SqrtTwoRoutes.ConvolutionCarry
+import NormalNumbers.SqrtTwoRoutes.SuperCatalan
+import NormalNumbers.BorelClass.FoldTail
+import NormalNumbers.CollatzMirror.GapPos
+import NormalNumbers.CollatzMirror.DualSyracuseL2Gain
 
 /-!
 # Barrier audit: every open crux names a sibling it must fail on
@@ -95,6 +101,11 @@ namespace NormalNumbers.Barriers
 
 /-- Each frozen headline `sorry` and the barriers its mechanism must fail on. -/
 def cruxLinks : List CruxLink := [
+  ⟨``UniformBadThreshold.Fold.foldRoute449,
+   [``uniformBad_base_two],
+   "gate 6: the exact core now runs over {2,3,5}; its growth must still come from the JOINT phases \
+    (base 2 alone dies at exponent ≤ log₂ 3), and the fold tail must be charged with the new core's \
+    own weights, not the gate-4 ones"⟩,
   ⟨``UniformBadThreshold.Tail.tailChargeBudget449,
    [``uniformBad_base_two],
    "the tail charges must be WEIGHTED by the proved gate-4 core weights (spread about 3020), and must \
@@ -189,6 +200,23 @@ def cruxLinks : List CruxLink := [
 
 /-- Open `sorry`s that are not cruxes, and why no barrier applies. -/
 def waivers : List Waiver := [
+  ⟨``CollatzMirror.L2Gain.unitMass_succ_le_depth_two,
+   "open research leaf of lane G (dual Syracuse L2 gain at depth two, 85/63, \
+    numerically verified, not formalized); the lane records that the scheme saturates at depth \
+    two, so it is not the crux of DualCharL2Bounded. Waived at the 2026-12-07 integration (the \
+    lane never imported this module at the root)"⟩,
+  ⟨``CollatzMirror.Sibling.not_deep8Bounded,
+   "refutation leaf of lane G (Deep8Bounded is false, English proof plus zoom.py evidence \
+    with a flat control); a negative result about a sibling node, not a barrier crux. Waived at \
+    the 2026-12-07 integration (the lane never imported this module at the root)"⟩,
+  ⟨``BorelClass.FoldTail.tanCells_card_le,
+   "open research leaf of lane E (Borel-class exception ruler, lap 38): a \
+    spacing count of fractions near K; a counting estimate inside the lane, not a barrier crux. \
+    Waived at the 2026-12-07 integration (the lane's tip had not run the root audit)"⟩,
+  ⟨``BorelClass.FoldTail.foldTail_mark,
+   "open research leaf of lane E (lap 38): layer-cake plumbing from proved \
+    pieces plus the named hypothesis FoldTail; not a barrier crux. Waived at the 2026-12-07 \
+    integration (the lane's tip had not run the root audit)"⟩,
   ⟨``PiDisjunctiveRoutes.BBPBackward.backward_hasSum_zero,
    "frozen auxiliary 2-adic identity, with a logarithm-of-roots-of-unity paper argument; \
     no disjunctivity implication is asserted or uses it. The missing formal step is \
@@ -374,10 +402,22 @@ def waivers : List Waiver := [
    "the unconditional form of exists_computable_normalProfile_of_baker (proved); open only for \
     the cited Baker–Wüstholz + Erdős–Turán input Literature.BakerLogDiscrepancyEff"⟩,
   ⟨``CantorExactExponentProfile.ae_isNormal_of_profileOK_of_gelfond,
-   "believed implication (55%): a Gelfond-strength two-log bound suffices for the run shadows; \
+   "conjectural implication: a Gelfond-strength two-log bound suffices for the run shadows; \
     the elementary t^k ≠ 3^j rate does not"⟩,
   ⟨``FiniteState.isFNormal_delayEnum_of_normal,
-   "a leaf: O(1) cost of composing with the delay transducer and its finite-state right inverse"⟩]
+   "a leaf: O(1) cost of composing with the delay transducer and its finite-state right inverse"⟩,
+  ⟨``SqrtTwoRoutes.ConvCarry.sq_eq_two_iff_carry_bounded,
+   "a leaf: Cauchy product of nonnegative summable series plus a geometric tail bound (hand \
+    proof in the docstring); a coordinate change on a route Maze records as vacuous \
+    ('Sqrt2 screen: isolation-aware convolution-carry bounds'), not a crux"⟩,
+  ⟨``SqrtTwoRoutes.SuperCatalan.superCatalan_bracket,
+   "a leaf: the arcsine-moment expansion of 8ᵏ√2 (checked exactly at J = k for k ≤ 120 by \
+    super_catalan_sqrt2.py); evidence on the walled route 'Sqrt2 route: super-Catalan \
+    bracket for 8^k sqrt 2 (2-adic columns)', not a crux"⟩,
+  ⟨``SqrtTwoRoutes.SuperCatalan.vonSzily_completion,
+   "a leaf: the one-sided binomial expansion of √2 (T + T⁻¹)^(2k), T = √2 − 1 (residual \
+    < 1e-311 at k = 5, 17, 40, 100); evidence on the same walled super-Catalan route, \
+    not a crux"⟩]
 
 #barrier_audit allBarriers, cruxLinks, waivers
 
