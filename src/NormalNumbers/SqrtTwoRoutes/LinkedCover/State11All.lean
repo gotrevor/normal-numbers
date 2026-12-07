@@ -1,0 +1,20 @@
+/-
+Copyright (c) 2026 Trevor Morris. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Trevor Morris
+-/
+import NormalNumbers.SqrtTwoRoutes.LinkedCover.State110
+import NormalNumbers.SqrtTwoRoutes.LinkedCover.State111
+import NormalNumbers.SqrtTwoRoutes.LinkedCover.State112
+import NormalNumbers.SqrtTwoRoutes.LinkedCover.State113
+import NormalNumbers.SqrtTwoRoutes.LinkedCover.State114
+import NormalNumbers.SqrtTwoRoutes.LinkedCover.State115
+
+namespace NormalNumbers.SqrtTwoRoutes.LinkedCover
+set_option maxRecDepth 8192
+set_option maxHeartbeats 4000000
+theorem state11 : Covers 1 1 (32768*lower) (32768*upper 1 1) :=
+  (join (join (join (join (join (join (join state11_0 state11_1) (join state11_2 (join state11_3 state11_4))) (join (join state11_5 (join state11_6 state11_7)) (join state11_8 (join state11_9 state11_10)))) (join (join (join state11_11 (join state11_12 state11_13)) (join state11_14 (join state11_15 state11_16))) (join (join state11_17 (join state11_18 state11_19)) (join state11_20 (join state11_21 state11_22))))) (join (join (join (join state11_23 state11_24) (join state11_25 (join state11_26 state11_27))) (join (join state11_28 (join state11_29 state11_30)) (join state11_31 (join state11_32 state11_33)))) (join (join (join state11_34 (join state11_35 state11_36)) (join state11_37 (join state11_38 state11_39))) (join (join state11_40 (join state11_41 state11_42)) (join state11_43 (join state11_44 state11_45)))))) (join (join (join (join (join state11_46 state11_47) (join state11_48 (join state11_49 state11_50))) (join (join state11_51 (join state11_52 state11_53)) (join state11_54 (join state11_55 state11_56)))) (join (join (join state11_57 (join state11_58 state11_59)) (join state11_60 (join state11_61 state11_62))) (join (join state11_63 (join state11_64 state11_65)) (join state11_66 (join state11_67 state11_68))))) (join (join (join (join state11_69 state11_70) (join state11_71 (join state11_72 state11_73))) (join (join state11_74 (join state11_75 state11_76)) (join state11_77 (join state11_78 state11_79)))) (join (join (join state11_80 (join state11_81 state11_82)) (join state11_83 (join state11_84 state11_85))) (join (join state11_86 (join state11_87 state11_88)) (join state11_89 (join state11_90 state11_91))))))) (join (join (join (join (join (join state11_92 state11_93) (join state11_94 (join state11_95 state11_96))) (join (join state11_97 (join state11_98 state11_99)) (join state11_100 (join state11_101 state11_102)))) (join (join (join state11_103 (join state11_104 state11_105)) (join state11_106 (join state11_107 state11_108))) (join (join state11_109 (join state11_110 state11_111)) (join state11_112 (join state11_113 state11_114))))) (join (join (join (join state11_115 state11_116) (join state11_117 (join state11_118 state11_119))) (join (join state11_120 (join state11_121 state11_122)) (join state11_123 (join state11_124 state11_125)))) (join (join (join state11_126 (join state11_127 state11_128)) (join state11_129 (join state11_130 state11_131))) (join (join state11_132 (join state11_133 state11_134)) (join state11_135 (join state11_136 state11_137)))))) (join (join (join (join (join state11_138 state11_139) (join state11_140 (join state11_141 state11_142))) (join (join state11_143 (join state11_144 state11_145)) (join state11_146 (join state11_147 state11_148)))) (join (join (join state11_149 (join state11_150 state11_151)) (join state11_152 (join state11_153 state11_154))) (join (join state11_155 (join state11_156 state11_157)) (join state11_158 (join state11_159 state11_160))))) (join (join (join (join state11_161 (join state11_162 state11_163)) (join state11_164 (join state11_165 state11_166))) (join (join state11_167 (join state11_168 state11_169)) (join state11_170 (join state11_171 state11_172)))) (join (join (join state11_173 (join state11_174 state11_175)) (join state11_176 (join state11_177 state11_178))) (join (join state11_179 (join state11_180 state11_181)) (join state11_182 (join state11_183 state11_184))))))))
+
+
+end NormalNumbers.SqrtTwoRoutes.LinkedCover

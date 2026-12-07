@@ -23,7 +23,7 @@ Row 2 of `docs/OPEN-PROBLEMS-SWEEP-2026-10-04.md`, the triple of the same shape 
 Bugeaud p. 167 also records that `μ_K`-almost no point of `K` is badly approximable, so the
 Cantor measure that carries the Cassels argument gives zero mass to the target set.
 
-**Freshness.**  The 2026-10-04 sweep's prior-art log found the triple unrecorded (about 60%).
+**Freshness.**  No prior record of this triple was found (searched 2026-10-04).
 -/
 
 namespace NormalNumbers.CantorBadNormal
@@ -600,9 +600,9 @@ theorem casselsPower_of_fourierPairPower {L : Law} {b : ℕ} (hL : FourierPairPo
 descent law.**  Any `W` summable along `sched` suffices, e.g. `(log N)^{−3}`.  Retired as a
 blocking obligation by the 2026-10-05 operator resolution: `descentLaw` replaces dead blocks by
 `Classical.choose` (`descent_eq_descentR`, `repC_ok`), so a proof could only use `RepOK repC`,
-and `AdversarialReplacement` (55%) says some admissible rule breaks base-2 normality.  The
-headline now runs through `resLaw` (`fourierPairRate_resLaw`).  Confidence that this node is
-true for the actual `repC`: 50% (it depends on an unspecified choice).
+and `AdversarialReplacement` (conjectural) says some admissible rule breaks base-2 normality.  The
+headline now runs through `resLaw` (`fourierPairRate_resLaw`).  Whether this node is
+true for the actual `repC` is open (it depends on an unspecified choice).
 
 The sweep's guard (`docs/OPEN-PROBLEMS-SWEEP-2026-10-04.md` §2.3) applies: a proof that uses
 only that each block's dead fraction is small also proves base-2 normality of a descent
@@ -648,7 +648,7 @@ noncomputable def repC (w : List Bool) : List Bool :=
   if h : ∃ v : List Bool, v.length = 2 * 5 ∧ Alive 5 c₀ w v then h.choose else []
 
 theorem repC_ok : RepOK repC := fun w => by
-  unfold repC; rw [dite_eq_left (exists_alive w)]; exact (exists_alive w).choose_spec
+  unfold repC; rw [dif_pos (exists_alive w)]; exact (exists_alive w).choose_spec
 
 theorem sel_eq_selR (w u : List Bool) : sel 5 c₀ w u = selR repC w u := by
   unfold sel selR repC; split_ifs with h1 h2 <;> first | rfl | exact absurd (exists_alive w) h2
@@ -662,7 +662,7 @@ theorem build_eq_buildR (s : ℕ) (ω : ℕ → Bool) : build 5 c₀ s ω = buil
 theorem descent_eq_descentR : descent 5 c₀ = descentR repC := by
   funext ω i; simp only [descent, descentR, build_eq_buildR]
 
-/-- **Conjecture node (believed, 55%): an adversarial replacement rule breaks base-2 normality.**
+/-- **Conjecture node (conjectural): an adversarial replacement rule breaks base-2 normality.**
 
 Heuristic.  Along a typical path a stage has a dead coin block with probability bounded below
 by some `η > 0` (an obstacle `p/q`, `q² ≍ 3^{10s}`, lies within `c₀/q²` of a surviving child
@@ -678,14 +678,14 @@ itself (`1/4, 3/4`); at stages 2–6 the rate is `1/3000`, consistent with a sma
 too few events to separate it from slow decay.  Deeper run (seeds 3–6, 1600 paths × 10 stages):
 stages 2–5 give `7/6400`, stages 6–9 give `4/6400`, flat within noise at `η ≈ 10⁻³`; the count
 heuristic (rationals equidistributed against `μ_K`) also predicts a constant `≍ 3⁻⁵`-order rate.
-Confidence 55%.  The step most in doubt is the lower bound on `η` (a Diophantine
+The step most in doubt is the lower bound on `η` (a Diophantine
 count of rationals near `K`).  Implication: if true, `FourierPairRateChoose` can only be
 proved by a law whose replacement is canonical (e.g. uniform resampling among alive blocks),
 not by `Classical.choose`. -/
 def AdversarialReplacement : Prop :=
   ∃ rep, RepOK rep ∧ ¬ ∀ᵐ ω ∂coinMeasure, IsNormal 2 (cpt (descentR rep ω))
 
-/-- **Conjecture node (believed false, 85%): almost surely only finitely many stages are dead.**
+/-- **Conjecture node (believed false): almost surely only finitely many stages are dead.**
 
 If true, the descent point differs from the coin point `cpt ω` by a ternary rational, so the
 headline would follow from Cassels (`μ_K`-a.e. normality to bases prime to 3) and invariance of
@@ -776,10 +776,10 @@ theorem measurable_selU (w : List Bool) (s : ℕ) : Measurable fun ω => selU w 
       ¬ ∃ t', Alive 5 c₀ w (blk ω s t')} := by
     intro t
     -- v4.36 port: split the disjunction with `Set.setOf_or` (no longer matched definitionally).
-    rw [Set.ofPred_or]
+    rw [Set.setOf_or]
     refine MeasurableSet.union ?_ ?_
     · have h := measurable_blk s t (MeasurableSpace.measurableSet_top (s := {v | Alive 5 c₀ w v}))
-      rwa [Set.preimage_ofPred_eq] at h
+      rwa [Set.preimage_setOf_eq] at h
     have : {ω : ℕ → Bool | ¬ ∃ t', Alive 5 c₀ w (blk ω s t')} =
         ⋂ t', (fun ω => blk ω s t') ⁻¹' {v | Alive 5 c₀ w v}ᶜ := by ext; simp
     change MeasurableSet {ω : ℕ → Bool | ¬ ∃ t', Alive 5 c₀ w (blk ω s t')}
@@ -855,7 +855,7 @@ theorem idx_key (s t : ℕ) (i : Fin 10) : Nat.unpair ((10 * Nat.pair s t + i) /
 theorem mset_coord {P : ℕ × ℕ → Prop} {s t : ℕ} (hP : P (s, t)) (i : Fin 10) (b : Bool) :
     MeasurableSet[MS P] {ω : ℕ → Bool | ω (10 * Nat.pair s t + i) = b} :=
   le_iSup₂ (f := fun j (_ : j ∈ {j : ℕ | P (Nat.unpair (j / 10))}) => mcoord j)
-    (10 * Nat.pair s t + i) (by simp only [Set.mem_ofPred_eq, idx_key]; exact hP) _ ⟨{b}, trivial, rfl⟩
+    (10 * Nat.pair s t + i) (by simp only [Set.mem_setOf_eq, idx_key]; exact hP) _ ⟨{b}, trivial, rfl⟩
 
 theorem mset_blk {P : ℕ × ℕ → Prop} {s t : ℕ} (hP : P (s, t)) (X : Set (List Bool)) :
     MeasurableSet[MS P] {ω : ℕ → Bool | blk ω s t ∈ X} := by
@@ -863,7 +863,7 @@ theorem mset_blk {P : ℕ × ℕ → Prop} {s t : ℕ} (hP : P (s, t)) (X : Set 
       ⋃ (f : Fin 10 → Bool) (_ : List.ofFn f ∈ X), ⋂ i : Fin 10,
         {ω : ℕ → Bool | ω (10 * Nat.pair s t + i) = f i} := by
     ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_iInter, exists_prop]
+    simp only [Set.mem_setOf_eq, Set.mem_iUnion, Set.mem_iInter, exists_prop]
     constructor
     · intro h; exact ⟨fun i => ω (10 * Nat.pair s t + i), h, fun i => rfl⟩
     · rintro ⟨f, hf, hω⟩
@@ -930,7 +930,7 @@ theorem coin_blk_eq (s t : ℕ) (f : Fin 10 → Bool) :
   have := coin_blkVec s t {f}
   rw [Finset.card_singleton, Nat.cast_one] at this
   rw [← this]; congr 1; ext ω
-  simp only [Set.mem_ofPred_eq, Finset.mem_singleton, blk]
+  simp only [Set.mem_setOf_eq, Finset.mem_singleton, blk]
   exact ⟨fun h => List.ofFn_injective h, fun h => by rw [← h]; rfl⟩
 
 theorem coin_dead (w : List Bool) (s t : ℕ) :
@@ -961,7 +961,7 @@ theorem selU_eq_iff {w v : List Bool} (hv : Alive 5 c₀ w v) (ω : ℕ → Bool
   · have hspec := Nat.find_spec (p := fun t => Alive 5 c₀ w (blk ω s t) ∨
         ¬ ∃ t', Alive 5 c₀ w (blk ω s t')) (firstAlive._proof_1 w ω s)
     have hT : Alive 5 c₀ w (blk ω s (firstAlive w ω s)) := hspec.resolve_right (not_not.2 hex)
-    have hsel : selU w ω s = blk ω s (firstAlive w ω s) := by unfold selU; rw [ite_eq_left hT]
+    have hsel : selU w ω s = blk ω s (firstAlive w ω s) := by unfold selU; rw [if_pos hT]
     have hmin : ∀ t' < firstAlive w ω s, ¬ Alive 5 c₀ w (blk ω s t') := fun t' ht' h =>
       Nat.find_min (firstAlive._proof_1 w ω s) ht' (Or.inl h)
     rw [hsel]
@@ -977,7 +977,7 @@ theorem selU_eq_iff {w v : List Bool} (hv : Alive 5 c₀ w v) (ω : ℕ → Bool
         rw [this, hb]
       · exact absurd hex (by push Not; exact hn)
   · push Not at hex
-    have hsel : selU w ω s = repC w := by unfold selU; rw [ite_eq_right (hex _)]
+    have hsel : selU w ω s = repC w := by unfold selU; rw [if_neg (hex _)]
     rw [hsel]
     constructor
     · intro h; exact Or.inr ⟨hex, h⟩
@@ -994,7 +994,7 @@ theorem selU_eq_iff' (w v : List Bool) (ω : ℕ → Bool) (s : ℕ) :
   · have hspec := Nat.find_spec (p := fun t => Alive 5 c₀ w (blk ω s t) ∨
         ¬ ∃ t', Alive 5 c₀ w (blk ω s t')) (firstAlive._proof_1 w ω s)
     have hT : Alive 5 c₀ w (blk ω s (firstAlive w ω s)) := hspec.resolve_right (not_not.2 hex)
-    have hsel : selU w ω s = blk ω s (firstAlive w ω s) := by unfold selU; rw [ite_eq_left hT]
+    have hsel : selU w ω s = blk ω s (firstAlive w ω s) := by unfold selU; rw [if_pos hT]
     have hmin : ∀ t' < firstAlive w ω s, ¬ Alive 5 c₀ w (blk ω s t') := fun t' ht' h =>
       Nat.find_min (firstAlive._proof_1 w ω s) ht' (Or.inl h)
     rw [hsel]
@@ -1009,7 +1009,7 @@ theorem selU_eq_iff' (w v : List Bool) (ω : ℕ → Bool) (s : ℕ) :
         rw [this, hb]
       · exact absurd hex (by push Not; exact hn)
   · push Not at hex
-    have hsel : selU w ω s = repC w := by unfold selU; rw [ite_eq_right (hex _)]
+    have hsel : selU w ω s = repC w := by unfold selU; rw [if_neg (hex _)]
     rw [hsel]
     constructor
     · intro h; exact Or.inr ⟨hex, h⟩
@@ -1040,8 +1040,8 @@ theorem mset_selU (w v : List Bool) (s : ℕ) :
   · refine (MeasurableSet.iInter fun t =>
       mset_blk (P := fun x => x.1 = s) (s := s) (t := t) rfl (deadL w)).inter ?_
     by_cases h : repC w = v
-    · simp only [h, Set.ofPred_true]; exact @MeasurableSet.univ _ (MS _)
-    · simp only [h, Set.ofPred_false]; exact @MeasurableSet.empty _ (MS _)
+    · simp only [h, Set.setOf_true]; exact @MeasurableSet.univ _ (MS _)
+    · simp only [h, Set.setOf_false]; exact @MeasurableSet.empty _ (MS _)
 
 theorem mset_buildU (s : ℕ) (w : List Bool) :
     MeasurableSet[MS fun x => x.1 < s] {ω | buildU s ω = w} := by
@@ -1049,14 +1049,14 @@ theorem mset_buildU (s : ℕ) (w : List Bool) :
   | zero =>
     show MeasurableSet[MS _] {_ω : ℕ → Bool | ([] : List Bool) = w}
     by_cases h : ([] : List Bool) = w
-    · simp only [h, Set.ofPred_true]; exact @MeasurableSet.univ _ (MS _)
-    · simp only [h, Set.ofPred_false]; exact @MeasurableSet.empty _ (MS _)
+    · simp only [h, Set.setOf_true]; exact @MeasurableSet.univ _ (MS _)
+    · simp only [h, Set.setOf_false]; exact @MeasurableSet.empty _ (MS _)
   | succ s ih =>
     by_cases hw : w.length = 10 * (s + 1)
     · have : {ω | buildU (s + 1) ω = w} =
           {ω | buildU s ω = w.take (10 * s)} ∩ {ω | selU (w.take (10 * s)) ω s = w.drop (10 * s)} := by
         ext ω
-        simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, buildU]
+        simp only [Set.mem_setOf_eq, Set.mem_inter_iff, buildU]
         constructor
         · intro h
           have hl := length_buildU ω s
@@ -1066,7 +1066,7 @@ theorem mset_buildU (s : ℕ) (w : List Bool) :
       exact (MS_mono (fun x (hx : x.1 < s) => by omega) _ (ih _)).inter
         (MS_mono (fun x (hx : x.1 = s) => by omega) _ (mset_selU _ _ s))
     · have : {ω | buildU (s + 1) ω = w} = ∅ := by
-        ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+        ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
         intro h; apply hw; rw [← h, length_buildU]
       rw [this]; exact @MeasurableSet.empty _ (MS _)
 
@@ -1084,7 +1084,7 @@ theorem coin_deadRun (w : List Bool) (s t : ℕ) :
   | zero => simp [deadRun]
   | succ t ih =>
     have : deadRun w s (t + 1) = deadRun w s t ∩ {ω | blk ω s t ∈ deadL w} := by
-      ext ω; simp only [deadRun, Set.mem_iInter, Set.mem_inter_iff, Set.mem_ofPred_eq]
+      ext ω; simp only [deadRun, Set.mem_iInter, Set.mem_inter_iff, Set.mem_setOf_eq]
       constructor
       · intro h; exact ⟨fun t' ht' => h t' (by omega), h t (by omega)⟩
       · rintro ⟨h1, h2⟩ t' ht'
@@ -1154,7 +1154,7 @@ theorem coin_selU (s : ℕ) (w v : List Bool) (hv : v.length = 10 ∧ Alive 5 c�
   rw [h1r, mul_assoc, one_div, mul_comm ((1024 : ENNReal)⁻¹), ← div_eq_mul_inv]
   exact ENNReal.inv_mul_cancel (by simp; omega) (ENNReal.div_ne_top (by simp) (by norm_num))
 
-/-- **Conditional uniformity of the resampled block** (open leaf, believed 97%; standard
+/-- **Conditional uniformity of the resampled block** (open leaf; standard
 rejection sampling).  Given the prefix `w` after `s` stages, each alive child `v` is the next
 block with probability `1/|A(w)|`.  English proof: the stage-`s` coin blocks `blk ω s t` are
 i.i.d. uniform and independent of `buildU s` (which reads only blocks `pair(s', t)`, `s' < s`);
@@ -1167,7 +1167,7 @@ theorem buildU_succ_uniform (s : ℕ) (w v : List Bool) (hv : v.length = 10 ∧ 
   · have hset : {ω | buildU (s + 1) ω = w ++ v} =
         {ω | buildU s ω = w} ∩ {ω | selU w ω s = v} := by
       ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, buildU]
+      simp only [Set.mem_setOf_eq, Set.mem_inter_iff, buildU]
       constructor
       · intro h
         have h1 := (List.append_inj h (by rw [length_buildU, hw])).1
@@ -1177,10 +1177,10 @@ theorem buildU_succ_uniform (s : ℕ) (w v : List Bool) (hv : v.length = 10 ∧ 
     rw [hset, indep_MS (P := fun x => x.1 < s) (Q := fun x => x.1 = s) (fun x hP hQ => by omega)
       (mset_buildU s w) (mset_selU w v s), mul_assoc, coin_selU s w v hv, mul_one]
   · have h1 : {ω | buildU s ω = w} = ∅ := by
-      ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+      ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
       intro h; exact hw (h ▸ length_buildU ω s)
     have h2 : {ω | buildU (s + 1) ω = w ++ v} = ∅ := by
-      ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+      ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
       intro h
       have := congrArg List.length h
       rw [length_buildU, List.length_append, hv.1] at this
@@ -1455,14 +1455,14 @@ theorem integral_buildU_succ (S : ℕ) (G : List Bool → ℂ) :
     rw [Finset.sum_eq_single w0, Finset.sum_eq_single f0]
     · simp [Set.indicator, hb]
     · intro f _ hf
-      simp only [Set.indicator, Set.mem_ofPred_eq, hb]
-      rw [ite_eq_right]; intro h
+      simp only [Set.indicator, Set.mem_setOf_eq, hb]
+      rw [if_neg]; intro h
       exact hf (List.ofFn_injective (List.append_cancel_left h)).symm
     · intro h; exact absurd (Finset.mem_univ _) h
     · intro w hw hne
       refine Finset.sum_eq_zero fun f _ => ?_
-      simp only [Set.indicator, Set.mem_ofPred_eq, hb]
-      rw [ite_eq_right]; intro h
+      simp only [Set.indicator, Set.mem_setOf_eq, hb]
+      rw [if_neg]; intro h
       exact hne (List.append_inj h (by rw [length_buildU, length_of_mem_LS hw])).1.symm
     · intro h; exact absurd (buildU_mem_LS ω S) h
   simp_rw [hpt]
@@ -1497,7 +1497,7 @@ theorem alive_avg (ξ : ℝ) (w : List Bool) :
   field_simp
   ring
 
-/-- **Stage recursion** (open leaf, believed 97%):
+/-- **Stage recursion** (open leaf):
 `T_{S+1} = ρ_S T_S − deadChar(ξ, S)`.  English proof: condition on `buildU S = w`; by
 `buildU_succ_uniform` the next block is uniform on `A(w)`, so the conditional character is
 `e(ξ cylLeft w) · |A|⁻¹ Σ_{f∈A} e(ξ J f/3^{|w|+10})` (`cylLeft_child`), and
@@ -1525,7 +1525,7 @@ theorem prefChar_succ (ξ : ℝ) (S : ℕ) :
       rw [eq_div_iff hc]; exact h2
     · have : {ω | buildU (S + 1) ω = w ++ List.ofFn f} = ∅ := by
         ext ω
-        simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+        simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
         intro h
         change buildU S ω ++ selU (buildU S ω) ω S = w ++ List.ofFn f at h
         have h1 := (List.append_inj h (by rw [length_buildU, hl])).1
@@ -1623,7 +1623,7 @@ theorem integrable_ee_cpt (ξ : ℝ) :
   Integrable.of_bound ((measurable_ee.comp ((measurable_cpt.comp resLaw.meas).const_mul ξ)).aestronglyMeasurable) 1
     (Eventually.of_forall fun ω => (norm_ee _).le)
 
-/-- **The prefix determines the point to `3^{−10S}`** (open leaf, believed 99%):
+/-- **The prefix determines the point to `3^{−10S}`** (open leaf):
 `cpt (descentU ω) ∈ cyl (buildU S ω)` (`cpt_mem_cyl`, `ofFn_descentU`), and `e` is
 `2π`-Lipschitz. -/
 theorem norm_fourier_sub_prefChar (ξ : ℝ) (S : ℕ) :
@@ -1696,7 +1696,7 @@ theorem fourierAbs_resLaw_le (ξ : ℝ) (S : ℕ) :
   rw [sub_add_cancel] at h3
   linarith
 
-/-- **Conjecture node (formerly the crux; absolute form).**  Believed, confidence 40%.
+/-- **Conjecture node (formerly the crux; absolute form).**  Conjectural.
 Superseded by the weaker signed crux `deadCharSigned` (`deadCharSigned_of_abs`).  The step most
 in doubt: for stages `S'` with `log₃ N < 10S' < log₃|ξ|` the Cassels averaging over `(n, m)`
 (which reaches only ternary positions `< log₃ N`) does not apply, so this form needs Fourier
@@ -1869,7 +1869,7 @@ theorem cs_bootstrap_floor {c η : ℝ} (hc : 0 < c) (hη : 0 < η) :
   have : η * (c ^ 2 * η) = (c * η) ^ 2 := by ring
   rw [this, Real.sqrt_sq (by positivity)]; nlinarith
 
-/-- **Conjecture node: per-stage saving.**  Believed 20%, and open-problem strength (see the `S' = 0` analysis below).  Each stage `S'` contributes to the
+/-- **Conjecture node: per-stage saving.**  Conjectural, and open-problem strength (see the `S' = 0` analysis below).  Each stage `S'` contributes to the
 signed pair sum at most `C N W(N)` (`W` summable along `sched`; e.g. `N^{−δ}`), uniformly in `S'` and in the depth `S`.
 
 Heuristic: the stage changes only `O(1)` frozen terms of `S_N` (see `deadCharSigned_core`), so it
@@ -2181,7 +2181,7 @@ namespace Literature
 (2011), arXiv 0908.2350.  The abstract states the case of the Cantor measure (almost every point
 of `K` has every finite pattern in its continued fraction, so is not badly approximable); the
 transcription here is the general `×3`-invariant ergodic positive-dimension form, which we
-believe is in the paper's main theorem (confidence 75%; the theorem number is unchecked, and the
+believe is in the paper's main theorem (the theorem number is unchecked, and the
 step needing an expert check is whether positive dimension, not the Cantor measure, suffices).
 Faithful-or-weaker in the hypothesis: a Frostman bound replaces positive dimension. -/
 def EFSTimesThreeNotBad : Prop :=
@@ -2247,7 +2247,7 @@ noncomputable def localBias (b C : ℕ) (h : ℤ) (n : ℕ) (ω : ℕ → Bool) 
   condChar (h * (b : ℝ) ^ n) (stageOf b C n) (buildU (stageOf b C n) ω) -
     contChar (h * (b : ℝ) ^ n) (buildU (stageOf b C n) ω)
 
-/-- **Conjecture node: the local dead biases of `resLaw` average out.**  Believed 75% for
+/-- **Conjecture node: the local dead biases of `resLaw` average out.**  Conjectured for
 `3 ∤ b`.  For each nonzero `h` and conditioning depth `C`, the Cesàro means of
 `localBias b C h n ω` vanish for almost every coin sequence.
 
@@ -2500,7 +2500,7 @@ theorem integral_orth (S : ℕ) (ξ : ℝ) (G : List Bool → ℂ) :
   refine Finset.sum_eq_zero fun w _ => ?_
   rw [setIntegral_congr_fun (mset_buildU' S w)
     (g := fun ω => G w * (starRingEnd ℂ) (ee (ξ * cpt (descentU ω)) - condChar ξ S w))
-    (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω])]
+    (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω])]
   rw [integral_const_mul, integral_conj, integral_sub hie.integrableOn (integrable_const _),
     setIntegral_const, ← condChar_mul]
   simp
@@ -2864,7 +2864,7 @@ theorem countable_exc {h : ℤ} (hh : h ≠ 0) :
     exact Set.mem_iUnion.2 ⟨K, Set.mem_iUnion.2 ⟨_, hK⟩⟩
   refine Set.Countable.mono this (Set.countable_iUnion fun K => Set.countable_iUnion fun m => ?_)
   refine Set.Subsingleton.countable fun v₁ h₁ v₂ h₂ => ?_
-  simp only [Set.mem_ofPred_eq] at h₁ h₂
+  simp only [Set.mem_setOf_eq] at h₁ h₂
   have hc : (2 * h * 3 ^ K : ℝ) ≠ 0 := by
     have : (h : ℝ) ≠ 0 := by exact_mod_cast hh
     positivity
@@ -2891,7 +2891,7 @@ theorem tendsto_integral_GC {h : ℤ} (hh : h ≠ 0) :
   have hnull := (countable_exc hh).measure_zero volume
   rw [ae_iff]
   refine measure_mono_null (fun v hv => ?_) hnull
-  simp only [Set.mem_ofPred_eq] at hv ⊢
+  simp only [Set.mem_setOf_eq] at hv ⊢
   by_contra hcon
   push Not at hcon
   exact hv fun _ => tendsto_GC hcon
@@ -3179,14 +3179,14 @@ theorem integral_comp_mul_condMean (s : ℕ) (G : List Bool → ℂ) {F : (ℕ �
       G w * (starRingEnd ℂ) (∫ ω in {ω | buildU s ω = w}, F ω ∂coinMeasure) := by
     rw [setIntegral_congr_fun (mset_buildU' s w)
       (g := fun ω => G w * (starRingEnd ℂ) (F ω))
-      (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]),
+      (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]),
       integral_const_mul, integral_conj]
   have eR : ∫ ω in {ω | buildU s ω = w}, G (buildU s ω) *
       (starRingEnd ℂ) (condMean F s (buildU s ω)) ∂coinMeasure =
       coinMeasure.real {ω | buildU s ω = w} • (G w * (starRingEnd ℂ) (condMean F s w)) := by
     rw [setIntegral_congr_fun (mset_buildU' s w)
       (g := fun _ => G w * (starRingEnd ℂ) (condMean F s w))
-      (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]), setIntegral_const]
+      (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]), setIntegral_const]
   rw [eL, eR, ← condMean_mul]
   simp only [map_mul, Complex.conj_ofReal, Complex.real_smul]
   ring
@@ -3207,7 +3207,7 @@ theorem condMean_condMean {s S : ℕ} (hsS : s ≤ S) {F : (ℕ → Bool) → �
   set ind : List Bool → ℂ := fun v => if v.take (10 * s) = w then 1 else 0
   have hind : ∀ ω, {ω | buildU s ω = w}.indicator (fun _ => (1 : ℂ)) ω = ind (buildU S ω) := by
     intro ω
-    simp only [Set.indicator, Set.mem_ofPred_eq, ind, buildU_take hsS]
+    simp only [Set.indicator, Set.mem_setOf_eq, ind, buildU_take hsS]
   have hFi : Integrable F coinMeasure := integrable_of_bdd hFm.aestronglyMeasurable B hFb
   have hGm : Measurable fun ω => condMean F S (buildU S ω) := measurable_comp_buildU S _
   have hGi : Integrable (fun ω => condMean F S (buildU S ω)) coinMeasure :=
@@ -3231,11 +3231,11 @@ theorem condMean_condMean {s S : ℕ} (hsS : s ≤ S) {F : (ℕ → Bool) → �
   have eL : ∫ ω in {ω | buildU S ω = v}, ind (buildU S ω) * condMean F S (buildU S ω) ∂coinMeasure =
       coinMeasure.real {ω | buildU S ω = v} • (ind v * condMean F S v) := by
     rw [setIntegral_congr_fun (mset_buildU' S v) (g := fun _ => ind v * condMean F S v)
-      (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]), setIntegral_const]
+      (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]), setIntegral_const]
   have eR : ∫ ω in {ω | buildU S ω = v}, ind (buildU S ω) * F ω ∂coinMeasure =
       ind v * ∫ ω in {ω | buildU S ω = v}, F ω ∂coinMeasure := by
     rw [setIntegral_congr_fun (mset_buildU' S v) (g := fun ω => ind v * F ω)
-      (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]), integral_const_mul]
+      (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]), integral_const_mul]
   rw [eL, eR, ← condMean_mul, Complex.real_smul]
   ring
 
@@ -3330,7 +3330,7 @@ theorem real_child (S : ℕ) (w : List Bool) (hl : w.length = 10 * S) (f : Fin 1
     rw [eq_div_iff hc]; exact h2
   · have : {ω | buildU (S + 1) ω = w ++ List.ofFn f} = ∅ := by
       ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+      simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
       intro h
       change buildU S ω ++ selU (buildU S ω) ω S = w ++ List.ofFn f at h
       have h1 := (List.append_inj h (by rw [length_buildU, hl])).1
@@ -3350,7 +3350,7 @@ theorem setIntegral_buildU_succ (S : ℕ) {w : List Bool} (hw : w ∈ LS S) (G :
   have hind : {ω | buildU S ω = w}.indicator (fun ω => G (buildU (S + 1) ω)) =
       fun ω => H (buildU (S + 1) ω) := by
     funext ω
-    simp only [Set.indicator, Set.mem_ofPred_eq, H, buildU_take (Nat.le_succ S)]
+    simp only [Set.indicator, Set.mem_setOf_eq, H, buildU_take (Nat.le_succ S)]
   rw [← integral_indicator (mset_buildU' S w), hind, integral_buildU_succ S H]
   rw [Finset.sum_eq_single w]
   · refine Finset.sum_congr rfl fun f _ => ?_
@@ -3359,7 +3359,7 @@ theorem setIntegral_buildU_succ (S : ℕ) {w : List Bool} (hw : w ∈ LS S) (G :
   · intro w' hw' hne
     refine Finset.sum_eq_zero fun f _ => ?_
     simp only [H]
-    rw [List.take_left' (by rw [length_of_mem_LS hw']), ite_eq_right hne, smul_zero]
+    rw [List.take_left' (by rw [length_of_mem_LS hw']), if_neg hne, smul_zero]
   · intro h; exact absurd hw h
 
 /-- **One stage of the Cantor-continued character.**  On a stage-`S` atom, the next stage's
@@ -3567,7 +3567,7 @@ theorem setIntegral_eq_of_atoms {s S : ℕ} (hsS : s ≤ S) {F G : (ℕ → Bool
       ind v * ∫ ω in {ω | buildU S ω = v}, X ω ∂coinMeasure := by
     intro X
     rw [setIntegral_congr_fun (mset_buildU' S v) (g := fun ω => ind v * X ω)
-      (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]), integral_const_mul]
+      (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]), integral_const_mul]
   rw [e, e, h v hv]
 
 /-- **One stage of the conditional Cantor-continued character** (uses the uniformity of the
@@ -3583,7 +3583,7 @@ theorem condMean_contChar_succ (ξ : ℝ) {s t : ℕ} (hst : s ≤ t) (w : List 
     ((integrable_comp_buildU t _).sub (integrable_comp_buildU t _)) (fun v hv => ?_) w
   rw [setIntegral_contChar_succ ξ t hv]
   rw [setIntegral_congr_fun (mset_buildU' t v) (g := fun _ => contChar ξ v - deadCorr ξ v)
-    (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [Pi.sub_apply, hω]),
+    (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [Pi.sub_apply, hω]),
     setIntegral_const,
     Complex.real_smul]
   rfl
@@ -3669,7 +3669,7 @@ noncomputable def deadMix (b C : ℕ) (h : ℤ) (n m t : ℕ) : ℝ :=
   ∫ ω, ‖condMean (fun ω' => deadCorr (h * (b : ℝ) ^ m) (buildU t ω')) (stageOf b C n)
     (buildU (stageOf b C n) ω)‖ ∂coinMeasure
 
-/-- **Obstacle-phase mixing node.**  Believed 50% for `3 ∤ b`.  The conditional means, on the
+/-- **Obstacle-phase mixing node.**  Conjectured for `3 ∤ b`.  The conditional means, on the
 stage-`s_n` atoms, of the stage dead corrections `D_t` at the frequency `hbᵐ`, summed over the
 stages `t ≥ s_m` (any truncation) and over the pairs `n < m < N`, are `O(N² W(N))`, `W` summable
 along `sched`.  Implies `LocalBiasMixing b` (`localBiasMixing_of_obstaclePhase`).
@@ -3813,7 +3813,7 @@ theorem deadMix_le (b C : ℕ) (hb : 1 ≤ b) (h : ℤ) (n m t : ℕ) (ht : stag
 
 /-- **Near-scale obstacle-phase node.**  `ObstaclePhaseMixing` restricted to the
 `⌊log₃ N⌋ + 1` stages at and just above the scale of `bᵐ`; the higher stages are negligible
-(`deadMix_le`).  Implies `ObstaclePhaseMixing b` (`obstaclePhaseMixing_of_near`).  Believed 50%
+(`deadMix_le`).  Implies `ObstaclePhaseMixing b` (`obstaclePhaseMixing_of_near`).  Conjectured
 for `3 ∤ b`; same content and guards as `ObstaclePhaseMixing`. -/
 def NearObstaclePhaseMixing (b : ℕ) : Prop :=
   ∀ h : ℤ, h ≠ 0 → ∀ C : ℕ, ∃ (K : ℝ) (W : ℕ → ℝ), Summable (fun j => W (sched j)) ∧
@@ -3939,7 +3939,7 @@ theorem condMean_succ_alive (H : List Bool → ℂ) {s r : ℕ} (hsr : s ≤ r) 
     (integrable_comp_buildU r _) (fun v hv => ?_) w
   rw [setIntegral_buildU_succ r hv]
   rw [setIntegral_congr_fun (mset_buildU' r v) (g := fun _ => aliveAvg H v)
-    (fun ω hω => by simp only [Set.mem_ofPred_eq] at hω; simp only [hω]), setIntegral_const]
+    (fun ω hω => by simp only [Set.mem_setOf_eq] at hω; simp only [hω]), setIntegral_const]
   simp only [real_child r v (length_of_mem_LS hv), ite_smul, zero_smul]
   rw [Finset.sum_ite_mem, Finset.univ_inter]
   unfold aliveAvg
@@ -4099,7 +4099,7 @@ theorem obstacle_phase_crt (p : ℤ) {q' : ℕ} (j : ℕ) (hq : Nat.Coprime q' 3
   field_simp
   linear_combination (-(B * p)) * h1
 
-/-- **Conjecture node: 3-adic window cancellation along `hbᵐ`.**  Believed 70% for `3 ∤ b`.  For
+/-- **Conjecture node: 3-adic window cancellation along `hbᵐ`.**  Conjectured for `3 ∤ b`.  For
 every depth `j` below the top of `hbᵐ`, the Riesz majorant of the `M = ⌊log₃ N⌋/2` ternary digits of
 `hbᵐ` just below position `j` is small on average over `m < N`.  This is the 3-adic factor of
 `obstacle_phase_crt` for the preperiodic obstacle families (`PeriodicFamilyShare`); a single-sum
@@ -4252,7 +4252,7 @@ noncomputable def obstPairs (L S : ℕ) : Finset ((ℤ × ℕ) × (ℤ × ℕ)) 
   (obst L ×ˢ obst L).filter fun xy => oval xy.1 ≠ oval xy.2 ∧ |oval xy.1 - oval xy.2| ≤ 1 / 3 ^ S
 
 open Classical in
-/-- **Conjecture node (believed false, 10%): the dead mass sits on rational points of `K`.**  The share of
+/-- **Conjecture node (believed false): the dead mass sits on rational points of `K`.**  The share of
 the `μ_K`-mass of the dead balls `B(p/q, 2c₀/q²)` (obstacles at length `L`) carried by obstacles
 `p/q ∈ K` tends to 1.  Evidence (`scripts/cantorbad_massshare.py L inK`): share `1.0, .99992, .99956, .99772`
 at `L = 8, 10, 12, 14`, but the complement grows `≈ 5×` per `ΔL = 2` (`7.5·10⁻⁵, 4.4·10⁻⁴,
@@ -4272,7 +4272,7 @@ def DeadMassInK : Prop :=
       ε * ∑ x ∈ obst L,
         (coinMeasure (cpt ⁻¹' Set.Icc (oval x - 2 * c₀ / (x.2 : ℝ) ^ 2) (oval x + 2 * c₀ / (x.2 : ℝ) ^ 2))).toReal
 
-/-- **Conjecture node: twisted pair correlation of the rationals near `K`.**  Believed 45% for
+/-- **Conjecture node: twisted pair correlation of the rationals near `K`.**  Conjectured for
 `3 ∤ b`.  At the frequency `ξ = hbᵐ` and the obstacle length `L = 10 s_m` (the scale of `bᵐ`),
 the off-diagonal pair sum `Σ e(ξ(x − y))` over distinct obstacles within `3^{−S}` is `o` of the
 number of such pairs as `L − S → ∞`, uniformly in `m`.
@@ -4315,7 +4315,7 @@ noncomputable def periodicPairs (ℓ L S : ℕ) : Finset ((ℤ × ℕ) × (ℤ �
     let d := r.den / 3 ^ padicValNat 3 r.den
     d ∣ 3 ^ ℓ - 1 ∨ d ∣ 3 ^ ℓ + 1
 
-/-- **Conjecture node (believed false, 15%): the preperiodic families have vanishing pair share.**
+/-- **Conjecture node (believed false): the preperiodic families have vanishing pair share.**
 For each `ℓ`, the share of `obstPairs L S` touching an obstacle whose 3-free denominator divides
 `3^ℓ ± 1` tends to 0 as `L → ∞`.  Evidence against (`scripts/cantorbad_famshare.py`, lap 10):
 `L = 12, S = 8` shares `.18, .24, .31, .35, .34, .51, .35, .56` for `ℓ = 1..8`.  So
@@ -4335,8 +4335,8 @@ noncomputable def numCollPairs (ℓ L S : ℕ) : Finset ((ℤ × ℕ) × (ℤ ×
   (periodicPairs ℓ L S).filter fun xy =>
     0 ≤ padicValRat 3 ((xy.1.1 : ℚ) / xy.1.2 - (xy.2.1 : ℚ) / xy.2.2)
 
-/-- **Conjecture node (believed false, 10%): numerator dispersion of the preperiodic families.**
-The numerator-averaging route (run directive 2026-10-06 evening) needs the 3-adic numerators of
+/-- **Conjecture node (believed false): numerator dispersion of the preperiodic families.**
+The numerator-averaging route needs the 3-adic numerators of
 the preperiodic obstacles in a coarse cylinder to be spread mod `3^j`, so that their phase sum at
 `a = hbᵐ` inherits the full-residue mean square `Σ_a |Σ_c e(ac/3^j)|² = 3^j·#{c}`.  Its floor is
 the collision share: pairs with equal 3-adic numerators (`numCollPairs`) keep a phase that is
@@ -4394,7 +4394,7 @@ theorem deadMix_le_first_add_defect (b C : ℕ) (h : ℤ) (n m t : ℕ) (ht : st
     integral_finsetSum _ fun j _ => hB j]
   rfl
 
-/-- **First-order obstacle node.**  Believed 50% for `3 ∤ b`.  The uniform-continuation part:
+/-- **First-order obstacle node.**  Conjectured for `3 ∤ b`.  The uniform-continuation part:
 a μ_K average over the cylinder `w_{s_n}` of the phased dead corrections at stage `t`, i.e. (to
 first order) a weighted sum of `e(hbᵐ p/q)` over the obstacles in the cylinder; see
 `ObstaclePairCorrelation` for the pair-correlation form and its evidence. -/
@@ -4405,7 +4405,7 @@ def FirstOrderObstacleMix (b : ℕ) : Prop :=
         ∑ t ∈ Finset.Ico (stageOf b C m) (stageOf b C m + (Nat.log 3 N + 1)), firstMix b C h n m t ≤
           K * (N : ℝ) ^ 2 * W N
 
-/-- **Alive-defect node.**  Believed 45% for `3 ∤ b`.  The defect part: each term is localized at a
+/-- **Alive-defect node.**  Conjectured for `3 ∤ b`.  The defect part: each term is localized at a
 stage between `s_n` and `t` that has dead children, applied to the uniform continuation of the
 stage-`t` dead correction.  Second order in the dead density, but with no decay in `N` proved.
 
@@ -4526,7 +4526,7 @@ theorem gMix_le (G : List Bool → ℂ) {s t : ℕ} (ht : s ≤ t) :
   refine congrArg _ (Finset.sum_congr rfl fun j _ => ?_)
   simp only [B, show s + k - 1 - j = t - 1 - j by omega]
 
-/-- **Conjecture node: averaged dead density.**  Believed 70%.  After a fixed number `R` of
+/-- **Conjecture node: averaged dead density.**  Conjectural.  After a fixed number `R` of
 stages, the conditional expected number of dead children under `resLaw` is at most `κ`, uniformly in
 the conditioning prefix.  This is input (ii) of the bootstrap (`gMix_le`, `norm_aliveDefect_le`):
 with it, each link of the defect expansion costs about `2κ/1024` on average instead of the worst
@@ -4626,7 +4626,7 @@ theorem norm_condMean_self_le (s : ℕ) (G : List Bool → ℂ) (w : List Bool) 
   have hI : ∫ ω in {ω | buildU s ω = w}, G (buildU s ω) ∂coinMeasure =
       ∫ ω in {ω | buildU s ω = w}, G w ∂coinMeasure :=
     setIntegral_congr_fun (mset_buildU' s w) fun ω hω => by
-      simp only [Set.mem_ofPred_eq] at hω; simp only [hω]
+      simp only [Set.mem_setOf_eq] at hω; simp only [hω]
   unfold condMean
   rw [hI, setIntegral_const, norm_div, Complex.norm_real, Real.norm_of_nonneg measureReal_nonneg]
   rcases eq_or_lt_of_le (measureReal_nonneg (μ := coinMeasure) (s := {ω | buildU s ω = w}))
@@ -4699,7 +4699,7 @@ theorem norm_obstSum_sq (ξ : ℝ) (k : ℕ) (w : List Bool) :
   have hc : (starRingEnd ℂ) (1 / 1024 ^ k : ℂ) = 1 / 1024 ^ k := by
     simp only [one_div, map_inv₀, map_pow]; rw [show (starRingEnd ℂ) 1024 = 1024 from Complex.conj_ofNat 1024]
   rw [hc, mul_mul_mul_comm, ← sq, Finset.sum_mul_sum]
-/-- **Cylinder-local obstacle cancellation node.**  Believed 50% for `3 ∤ b`.  The near-scale sum
+/-- **Cylinder-local obstacle cancellation node.**  Conjectured for `3 ∤ b`.  The near-scale sum
 of `obstMix` over `n < m < N` is `O(N² W(N))`.  Implies `FirstOrderObstacleMix b`
 (`firstOrderObstacleMix_of_cyl`).  This is the honest form of the first-order crux: the
 cancellation needed is among the obstacles inside one coarse cylinder `w_{s_n}`, `μ_K`-weighted
@@ -4813,14 +4813,14 @@ theorem secondMoment_obstSum_eq (ξ : ℝ) (k s : ℕ) :
   push_cast
   rw [integral_buildU s (fun w => (‖obstSum ξ k w‖ ^ 2 : ℂ))]
   exact Finset.sum_congr rfl fun w _ => by rw [norm_obstSum_sq]
-/-- **Conjecture node (resLaw-native second moment).**  Believed 45% for `3 ∤ b`.  The near-scale
+/-- **Conjecture node (resLaw-native second moment).**  Conjectured for `3 ∤ b`.  The near-scale
 sum of the `resLaw` root-mean-squares `√E‖obstSum‖²` is `O(N² W(N))`.  Implies
 `CylObstacleCancellation b` (`cylObstacleCancellation_of_secondMoment`, via `obstMix_sq_le`).  Stated natively under `resLaw` because the
 change of measure to `μ_K` is expected to fail: the likelihood ratio of `w_s` is
 `∏ 1_alive·1024/|A|` (`real_buildU_catB`), a mean-one `μ_K`-martingale whose second moment is
 `∏ E[1024/|A|] ≈ (1 + 1.3/1024)^s` (`AvgDeadDensity` evidence), exponential in `s = s_n`; so
 Hölder transfer from a `μ_K` pair statement such as `ObstaclePairCorrelation` loses `e^{c s_n}`.
-(Heuristic, 70%; not a theorem.) -/
+(Heuristic; not a theorem.) -/
 def ResLawObstSecondMoment (b : ℕ) : Prop :=
   ∀ h : ℤ, h ≠ 0 → ∀ C : ℕ, ∃ (K : ℝ) (W : ℕ → ℝ), Summable (fun j => W (sched j)) ∧
     ∀ N : ℕ, 1 ≤ N →
@@ -4839,8 +4839,8 @@ theorem cylObstacleCancellation_of_secondMoment {b : ℕ} (hO : ResLawObstSecond
     Finset.sum_le_sum fun t _ => ?_
   exact Real.le_sqrt_of_sq_le (obstMix_sq_le b C h n m t)
 
-/-- **Open implication node: global pair correlation ⇒ cylinder-local cancellation.**  Believed
-40% as stated (the global unweighted pair sum need not control the cylinder-restricted, `resLaw`-
+/-- **Open implication node: global pair correlation ⇒ cylinder-local cancellation.**  Open
+as stated (the global unweighted pair sum need not control the cylinder-restricted, `resLaw`-
 weighted second moment; the missing pieces are listed at `CylObstacleCancellation`). -/
 def PairCorrToCylinder (b : ℕ) : Prop :=
   ObstaclePairCorrelation b → CylObstacleCancellation b
@@ -4858,7 +4858,7 @@ theorem stageOf_gap {b : ℕ} (hb : 2 ≤ b) (C : ℕ) {n m : ℕ} (hnm : n ≤ 
     exact (Nat.pow_le_pow_right (by norm_num) (le_log_of_two_mul hb (Nat.mul_div_le _ _))).trans
       (Nat.pow_log_le_self 3 (pow_pos hb0 _).ne')
   omega
-/-- **Off-diagonal node.**  Believed 45% for `3 ∤ b`.  The `resLaw`-averaged same-cylinder obstacle
+/-- **Off-diagonal node.**  Conjectured for `3 ∤ b`.  The `resLaw`-averaged same-cylinder obstacle
 pair sums `E‖obstOff‖` have near-scale root sum `O(N² W(N))`.  This is the irreducible core of the
 first-order crux: a pair correlation of the obstacle phases `e(hbᵐ(p/q − p'/q'))` over pairs in one
 coarse cylinder, under `resLaw`.
@@ -5156,7 +5156,7 @@ theorem deadMix_le_aliveMix (b C : ℕ) (h : ℤ) (n m t : ℕ) (ht : stageOf b 
   rw [e]
   exact norm_condMean_self_le _ _ _
 
-/-- **`resLaw`-native node.**  Believed 45% for `3 ∤ b`.  Implies `NearObstaclePhaseMixing b`
+/-- **`resLaw`-native node.**  Conjectured for `3 ∤ b`.  Implies `NearObstaclePhaseMixing b`
 (`nearObstaclePhaseMixing_of_alive`) directly, with no defect part: the `resLaw` continuation
 weights `pathW` already contain the alive defects. -/
 def AliveObstacleMix (b : ℕ) : Prop :=
@@ -5304,7 +5304,7 @@ theorem norm_aliveExt_sq_le_sib (G : List Bool → ℂ) (hG : ∀ v, ‖G v‖ �
           (1 / ((aliveSet w).card : ℝ) * rAvg (sibSum G k) w + ‖sibCorr (aliveExt G k) w‖) := by
           linarith
       _ = _ := by ring
-/-- **`resLaw`-native off-diagonal node** (single crux).  Believed 45% for `3 ∤ b`.  The near-scale
+/-- **`resLaw`-native off-diagonal node** (single crux).  Conjectured for `3 ∤ b`.  The near-scale
 root sums of `E‖aliveOff D_t‖` are `O(N² W(N))`.  This pair correlation is over pairs of distinct
 `resLaw` completions of the coarse prefix, weighted by their path probabilities, so the alive
 defects are built in and there is no separate defect node.  Implies `AliveObstacleMix b`
@@ -5413,7 +5413,7 @@ theorem sqrt_aliveSib_le (G : List Bool → ℂ) (hG : ∀ v, ‖G v‖ ≤ 2048
   have hsn := Real.sqrt_nonneg (∫ ω, ‖((sibSum G k (buildU s ω) : ℝ) : ℂ)‖ ∂coinMeasure)
   nlinarith
 
-/-- **Sibling node** (refines `AliveOffMix`).  Believed 45% for `3 ∤ b`.  The near-scale root sums of
+/-- **Sibling node** (refines `AliveOffMix`).  Conjectured for `3 ∤ b`.  The near-scale root sums of
 the `resLaw` expectation of the depth-weighted sibling correlations `sibSum` of the stage dead
 corrections are `O(N² W(N))`.  Each sibling term compares the continuations below two distinct alive
 children of one node, so this is a one-step decorrelation statement, applied at every depth between
@@ -5454,7 +5454,7 @@ theorem aliveObstacleMix_of_sib {b : ℕ} (hb : 2 ≤ b) (hO : AliveSibMix b) : 
         add_le_add (mul_le_mul_of_nonneg_left (geomNear_le hb C (c := 16) (by norm_num) N)
           (by norm_num)) (hK N hN)
     _ = _ := by simp only [Real.rpow_neg_one]; field_simp
-/-- **The crux** (open; believed 45%).  `resLaw` satisfies `AliveOffMix`: the path-weighted pair
+/-- **The crux** (open).  `resLaw` satisfies `AliveOffMix`: the path-weighted pair
 correlation of the stage dead corrections over distinct `resLaw` completions of the coarse prefix.
 This single node replaces the former first-order (`ResLawObstOff`) and defect
 (`DefectObstacleMix`) nodes of the split route (`nearObstaclePhaseMixing_of_split`, whose proved
@@ -5475,19 +5475,19 @@ theorem obstaclePhaseMixing_resLaw {b : ℕ} (hb : 2 ≤ b) (h3 : ¬ 3 ∣ b) :
     ObstaclePhaseMixing b :=
   obstaclePhaseMixing_of_near hb (nearObstaclePhaseMixing_resLaw hb h3)
 
-/-- **The crux, mixing form** (proved from `obstaclePhaseMixing_resLaw`; believed 60%).
+/-- **The crux, mixing form** (proved from `obstaclePhaseMixing_resLaw`).
 `resLaw` satisfies `LocalBiasMixing` in every base `b ≥ 2` prime to 3. -/
 theorem localBiasMixing_resLaw {b : ℕ} (hb : 2 ≤ b) (h3 : ¬ 3 ∣ b) : LocalBiasMixing b :=
   localBiasMixing_of_obstaclePhase hb (obstaclePhaseMixing_resLaw hb h3)
 
-/-- **The moment form of the crux** (proved from `localBiasMixing_resLaw`; believed 65%: stronger than `LocalDeadBias`, which it
+/-- **The moment form of the crux** (proved from `localBiasMixing_resLaw`; stronger than `LocalDeadBias`, which it
 implies via `localDeadBias_of_rate`).  `resLaw` satisfies `LocalBiasRate` in every base `b ≥ 2`
 prime to 3.  Same guards as `localDeadBias_resLaw`: a proof must use the uniformity of the
 resampled block and `3 ∤ b`. -/
 theorem localBiasRate_resLaw {b : ℕ} (hb : 2 ≤ b) (h3 : ¬ 3 ∣ b) : LocalBiasRate b :=
   localBiasRate_of_mixing (localBiasMixing_resLaw hb h3)
 
-/-- **The local form of the crux** (believed 75%; proved from the moment form `localBiasRate_resLaw`).  `resLaw` satisfies `LocalDeadBias` in every
+/-- **The local form of the crux** (proved from the moment form `localBiasRate_resLaw`).  `resLaw` satisfies `LocalDeadBias` in every
 base `b ≥ 2` prime to 3.  See `LocalDeadBias` for the content, the evidence and the controls.
 A proof must use the uniformity of the resampled block (any-rule arguments reduce to
 `DeadRateDecay`, believed false) and `3 ∤ b` (`not_casselsRate_three`). -/
@@ -5581,7 +5581,7 @@ theorem exists_of_law_ae (L : Law)
 
 /-- **A badly approximable point of the middle-third Cantor set, normal to every base prime to 3.**
 
-Believed true, confidence 90%; Lean 15%.
+Believed true.
 
 English sketch.  Build a measure `ν` on `K ∩ BAD` by a descent through triadic Cantor
 intervals that deletes, at each stage, the children too close to a rational `p/q` of the
