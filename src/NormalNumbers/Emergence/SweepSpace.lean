@@ -1,0 +1,477 @@
+/-
+Copyright (c) 2026 Trevor Morris. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Trevor Morris
+-/
+import NormalNumbers.ConjugateDrift.Abstract
+import NormalNumbers.ConjugateDrift.Parallels
+import NormalNumbers.RealDefs
+
+/-!
+# Sweep space: a machine model small enough to state "no shortcut"
+
+A second axis for the sequences of `SqrtLaw.lean`.  That file grades a sequence by how random it
+looks; this one grades it by how much memory an online generator needs.
+
+**The model.**  A *sweeper* is a finite-state transducer applied over and over to its own output:
+the tape `w₀, w₁ = τ(w₀), w₂ = τ(w₁), …`, one emitted bit per sweep.  The transition table is
+finite and fixed, so nothing can be hard-coded per step; the only resource is the tape length
+`S n` at sweep `n`, which is at once the space and the time spent on digit `n`.  Iterated
+transducers simulate Turing machines (one machine step is one sweep), so this is a full model of
+computation with an honest space measure, and it needs no Turing-machine library.
+
+**What is proved.**
+* `periodic_of_short_tape`, `log_lower_bound`: the gap.  Bounded tape means an eventually periodic
+  output, and a non-periodic output forces `S n ≥ log n` up to the alphabet constant.
+* `counter_generatedIn`, `powIndicator_not_periodic`: the gap is tight; a binary counter emits a
+  non-periodic sequence on a tape of length `Nat.size n`.
+* `collatzSweeper_sweep`, `threeX_iff_bounded_space`: the `3x + 1` map is one sweep of a
+  five-state transducer on binary numerals, and the Collatz conjecture without cycle uniqueness
+  is exactly "this one sweeper runs in bounded space from every start".
+
+**The table this makes possible** (upper bounds; `≤` entries without a Lean name are not proved
+here).
+
+| sequence | randomness rung (`SqrtLaw`) | sweep space |
+|---|---|---|
+| eventually periodic | none | `O(1)`, and conversely (`periodic_of_short_tape`) |
+| power-of-two indicator | none | `≤ log n`, tight (`counter_generatedIn`) |
+| `3x + 1` parity of an integer | never normal (`CollatzBorel.not_normal_of_int_orbit`) | bit length of the orbit (`collatz_generatedIn`); bounded iff the orbit repeats |
+| `5x + 1` parity of `7` | conjecturally the square-root law | `≤ 0.17 n` by running the map if the orbit diverges as believed; open node `FiveXIrreducible` |
+| binary digits of `√2` | conjecturally the square-root law | `≤ n + O(1)` by the schoolbook recurrence (not formalized); open node `SqrtTwoIrreducible` |
+
+**Two tempting claims that are false:**
+1. "`log 2` is provably predictable in polylog memory through its BBP formula" is not a theorem.
+   A BBP evaluation of digit `n` at working precision `p` is certified only when digit `n` is not
+   followed by a run of more than about `p` equal digits, and no known bound on the dyadic
+   approximation of `log 2` rules out runs of length proportional to `n`.  What the formula gives
+   is space `O(log n + (run length at n))`: the memory needed is governed by a Diophantine
+   quantity.  (Reasoned, not formalized.)
+2. With unlimited time per digit, `√2` is very likely generable in logarithmic space (division
+   and iterated multiplication are logspace computable; recalled, to verify before use).  So the
+   meaningful "no shortcut" statement is the one below, where time per digit is tied to space:
+   a Hartmanis-Stearns style statement, not a space-class separation.
+
+**Weight.**  A model, a pigeonhole gap, a tight example, and a restatement of Collatz as a
+bounded-space question for one explicit machine.  The two irreducibility nodes are open with no
+mechanism and are conjectural.  Nothing here bears on P vs NP itself; the
+honest link is only that lower bounds of this kind for explicit sequences are the same species
+of statement.
+-/
+
+namespace NormalNumbers.Emergence.Sweep
+
+open Function
+
+/-- A sweeper: a finite-state transducer with an end-of-tape action that also emits one bit. -/
+structure Sweeper (Γ Q : Type) where
+  /-- State at the left end of the tape. -/
+  start : Q
+  /-- Read one symbol: next state and the symbols written. -/
+  step : Q → Γ → Q × List Γ
+  /-- At the right end: trailing symbols written, and the bit emitted by this sweep. -/
+  flush : Q → List Γ × Bool
+
+namespace Sweeper
+
+variable {Γ Q : Type} (M : Sweeper Γ Q)
+
+/-- Run from state `q` over the rest of the tape. -/
+def run : Q → List Γ → List Γ × Bool
+  | q, [] => M.flush q
+  | q, a :: w => ((M.step q a).2 ++ (run (M.step q a).1 w).1, (run (M.step q a).1 w).2)
+
+/-- One sweep: the new tape and the emitted bit. -/
+def sweep (w : List Γ) : List Γ × Bool := M.run M.start w
+
+/-- The tape before sweep `n`. -/
+def tape (w₀ : List Γ) : ℕ → List Γ
+  | 0 => w₀
+  | n + 1 => (M.sweep (tape w₀ n)).1
+
+/-- The bit emitted by sweep `n`. -/
+def output (w₀ : List Γ) (n : ℕ) : Bool := (M.sweep (M.tape w₀ n)).2
+
+end Sweeper
+
+/-- `s` is generated by some finite sweeper whose tape before sweep `n` has length at most
+`S n`. -/
+def GeneratedIn (S : ℕ → ℕ) (s : ℕ → Bool) : Prop :=
+  ∃ (Γ Q : Type) (_ : Fintype Γ) (_ : Fintype Q) (M : Sweeper Γ Q) (w₀ : List Γ),
+    (∀ n, M.output w₀ n = s n) ∧ ∀ n, (M.tape w₀ n).length ≤ S n
+
+/-- Eventually periodic. -/
+def EvPeriodic (s : ℕ → Bool) : Prop := ∃ i p : ℕ, 0 < p ∧ ∀ k ≥ i, s (k + p) = s k
+
+/-! ## The gap -/
+
+/-- **Short tape forces a repeat.**  If the first `n + 1` tapes have length at most `L` and
+`(card Γ + 1) ^ L ≤ n`, two of them coincide and the output is periodic from there on.
+
+English proof: the lists over `Γ` of length `≤ L` number
+`∑_{l ≤ L} c ^ l ≤ (c + 1) ^ L ≤ n` (inject a list of length `≤ L` into `Fin L → Option Γ` by
+padding with `none`).  Pigeonhole on `tape 0, …, tape n` gives `i < j ≤ n` with equal tapes.
+`tape (k + 1)` and `output k` are functions of `tape k`, so `tape (k + (j - i)) = tape k` and
+`output (k + (j - i)) = output k` for all `k ≥ i`. -/
+theorem periodic_of_short_tape {Γ Q : Type} [Fintype Γ] (M : Sweeper Γ Q) (w₀ : List Γ)
+    (n L : ℕ) (hlen : ∀ k ≤ n, (M.tape w₀ k).length ≤ L) (hn : (Fintype.card Γ + 1) ^ L ≤ n) :
+    ∃ i p : ℕ, 0 < p ∧ i + p ≤ n ∧ ∀ k ≥ i, M.output w₀ (k + p) = M.output w₀ k := by
+  classical
+  let f : Fin (n + 1) → (Fin L → Option Γ) := fun k i => (M.tape w₀ k)[(i : ℕ)]?
+  have hcard : Fintype.card (Fin L → Option Γ) < Fintype.card (Fin (n + 1)) := by
+    simp only [Fintype.card_fun, Fintype.card_option, Fintype.card_fin]; omega
+  obtain ⟨x, y, hxy, hfxy⟩ := Fintype.exists_ne_map_eq_of_card_lt f hcard
+  have key : ∀ a b : Fin (n + 1), f a = f b → M.tape w₀ a = M.tape w₀ b := by
+    intro a b h
+    apply List.ext_getElem?
+    intro i
+    by_cases hi : i < L
+    · exact congrFun h ⟨i, hi⟩
+    · have ha := hlen a (by omega); have hb := hlen b (by omega)
+      rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
+  have step : ∀ a b : ℕ, M.tape w₀ a = M.tape w₀ b →
+      ∀ m, M.tape w₀ (a + m) = M.tape w₀ (b + m) := by
+    intro a b h m
+    induction m with
+    | zero => simpa using h
+    | succ m ih => rw [← Nat.add_assoc, ← Nat.add_assoc]; simp only [Sweeper.tape, ih]
+  obtain ⟨a, b, hab, hbn, heq⟩ : ∃ a b : ℕ, a < b ∧ b ≤ n ∧ M.tape w₀ a = M.tape w₀ b := by
+    rcases lt_or_gt_of_ne (Fin.val_injective.ne hxy) with h | h
+    · exact ⟨x, y, h, by omega, key x y hfxy⟩
+    · exact ⟨y, x, h, by omega, (key x y hfxy).symm⟩
+  refine ⟨a, b - a, by omega, by omega, fun k hk => ?_⟩
+  have := step a b heq (k - a)
+  simp only [Sweeper.output]
+  rw [show k + (b - a) = b + (k - a) by omega, ← this, show a + (k - a) = k by omega]
+
+/-- **The logarithmic lower bound.**  A sequence that is not eventually periodic needs tape
+`≥ log_c n` somewhere in every initial segment.
+
+English proof: take `c = card Γ + 1` from the witness.  If for some `n` every
+`k ≤ n` had `c ^ S k ≤ n`, put `L = max_{k ≤ n} S k` (attained, so `c ^ L ≤ n`); the tapes have
+length `≤ S k ≤ L`, so `periodic_of_short_tape` makes the output, hence `s`, eventually
+periodic. -/
+theorem log_lower_bound (S : ℕ → ℕ) (s : ℕ → Bool) (hgen : GeneratedIn S s)
+    (hnp : ¬ EvPeriodic s) : ∃ c : ℕ, ∀ n : ℕ, ∃ k ≤ n, n < c ^ S k := by
+  obtain ⟨Γ, Q, _, _, M, w₀, hout, hlen⟩ := hgen
+  refine ⟨Fintype.card Γ + 1, fun n => ?_⟩
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨k₀, hk₀, hmax⟩ := Finset.exists_max_image (Finset.range (n + 1)) S ⟨0, by simp⟩
+  rw [Finset.mem_range] at hk₀
+  obtain ⟨i, p, hp, -, hper⟩ := periodic_of_short_tape M w₀ n (S k₀)
+    (fun k hk => (hlen k).trans (hmax k (by simp; omega))) (hcon k₀ (by omega))
+  exact hnp ⟨i, p, hp, fun k hk => by rw [← hout, ← hout]; exact hper k hk⟩
+
+/-! ## Tightness: a counter -/
+
+/-- Binary increment, least significant bit first.  State: (carry, all bits read so far are 1).
+Emits `true` exactly when the incremented number is a power of two. -/
+def counterSweeper : Sweeper Bool (Bool × Bool) where
+  start := (true, true)
+  step q a := ((a && q.1, q.2 && a), [xor a q.1])
+  flush q := (if q.1 then [true] else [], q.2)
+
+/-- Value of a binary numeral, least significant bit first. -/
+def val : List Bool → ℕ
+  | [] => 0
+  | b :: w => b.toNat + 2 * val w
+
+#guard val (counterSweeper.tape [] 37) = 37
+#guard (List.range 9).map (counterSweeper.output []) =
+  [true, true, false, true, false, false, false, true, false]
+
+/-- The indicator of `n + 1` being a power of two (`n + 1 = 2 ^ ⌊log₂ (n + 1)⌋`). -/
+def powIndicator (n : ℕ) : Bool := decide (n + 1 = 2 ^ Nat.log 2 (n + 1))
+
+/-- English proof: the indicator is `true` exactly when `n + 1` is a power of
+two.  If it had period `p` from `i`, pick `k` with `2 ^ k > i + p + 1`: position `2 ^ k - 1` is
+`true`, while position `2 ^ k - 1 + p` lies strictly between `2 ^ k - 1` and `2 ^ (k + 1) - 1`
+and is `false`. -/
+theorem powIndicator_not_periodic : ¬ EvPeriodic powIndicator := by
+  rintro ⟨i, p, hp, h⟩
+  have hk : i + p < 2 ^ (i + p) := Nat.lt_two_pow_self
+  have h0 : 1 ≤ 2 ^ (i + p) := Nat.one_le_two_pow
+  have h1 : powIndicator (2 ^ (i + p) - 1) = true := by
+    simp [powIndicator, Nat.sub_add_cancel h0, Nat.log_pow]
+  have h2 : powIndicator (2 ^ (i + p) - 1 + p) = false := by
+    have e : 2 ^ (i + p) - 1 + p + 1 = 2 ^ (i + p) + p := by omega
+    have hl : Nat.log 2 (2 ^ (i + p) + p) = i + p := by
+      rw [Nat.log_eq_iff (Or.inr ⟨by norm_num, by positivity⟩)]
+      refine ⟨by omega, ?_⟩
+      rw [pow_succ]; omega
+    simp only [powIndicator, e, hl, decide_eq_false_iff_not]; omega
+  have := h (2 ^ (i + p) - 1) (by omega)
+  rw [h1, h2] at this; exact absurd this (by simp)
+
+theorem bits_cons (b : Bool) (n : ℕ) (hn : n = 0 → b = true) :
+    Nat.bits (2 * n + b.toNat) = b :: n.bits := by
+  rw [← Nat.bit_val]; exact Nat.bits_append_bit n b hn
+
+theorem val_bits (m : ℕ) : val m.bits = m := by
+  induction m using Nat.binaryRec' with
+  | zero => simp [val]
+  | bit b n hn ih => rw [Nat.bit_val, bits_cons b n hn, val, ih]; omega
+
+theorem cn_step (q : Bool × Bool) (a : Bool) :
+    counterSweeper.step q a = ((a && q.1, q.2 && a), [xor a q.1]) := rfl
+
+theorem counter_run_snd (w : List Bool) (c o : Bool) :
+    (counterSweeper.run (c, o) w).2 = (o && w.all id) := by
+  induction w generalizing c o with
+  | nil => simp [Sweeper.run, counterSweeper]
+  | cons a w ih => simp only [Sweeper.run, cn_step, ih]; cases o <;> cases a <;> simp
+
+theorem counter_run_fst (m : ℕ) (c o : Bool) :
+    (counterSweeper.run (c, o) m.bits).1 = (m + c.toNat).bits := by
+  induction m using Nat.binaryRec' generalizing c o with
+  | zero =>
+    cases c
+    · simp [Sweeper.run, counterSweeper]
+    · simpa [Sweeper.run, counterSweeper] using (bits_cons true 0 (by simp)).symm
+  | bit b n hn ih =>
+    rw [Nat.bit_val, bits_cons b n hn]
+    simp only [Sweeper.run, cn_step, List.singleton_append, ih]
+    have e : 2 * n + b.toNat + c.toNat = 2 * (n + (b && c).toNat) + (xor b c).toNat := by
+      cases b <;> cases c <;> simp <;> omega
+    rw [e, bits_cons]
+    cases b <;> cases c <;> simp_all
+
+theorem all_bits_iff (n : ℕ) : n.bits.all id = true ↔ ∃ k, n + 1 = 2 ^ k := by
+  induction n using Nat.binaryRec' with
+  | zero => simp only [Nat.zero_bits, List.all_nil, true_iff]; exact ⟨0, rfl⟩
+  | bit b n hn ih =>
+    rw [Nat.bit_val, bits_cons b n hn, List.all_cons]
+    cases b
+    · simp only [id, Bool.false_and, Bool.false_eq_true, false_iff, not_exists]
+      intro k hk
+      rcases k with _ | k
+      · simp at hk; exact absurd (hn (by omega)) (by simp)
+      · rw [pow_succ] at hk; simp at hk; omega
+    · simp only [id, Bool.true_and, ih, Bool.toNat_true]
+      constructor
+      · rintro ⟨k, hk⟩; exact ⟨k + 1, by rw [pow_succ]; omega⟩
+      · rintro ⟨k, hk⟩
+        rcases k with _ | k
+        · simp at hk
+        · rw [pow_succ] at hk; exact ⟨k, by omega⟩
+
+theorem powIndicator_iff (n : ℕ) : powIndicator n = true ↔ ∃ k, n + 1 = 2 ^ k := by
+  constructor
+  · intro h; exact ⟨_, of_decide_eq_true h⟩
+  · rintro ⟨k, hk⟩; simp [powIndicator, hk, Nat.log_pow]
+
+theorem counter_tape (n : ℕ) : counterSweeper.tape [] n = n.bits := by
+  induction n with
+  | zero => simp [Sweeper.tape]
+  | succ n ih => simp only [Sweeper.tape, Sweeper.sweep, ih]; exact counter_run_fst n true true
+
+/-- **The gap is tight.**  The counter generates a non-periodic sequence with tape length
+`Nat.size n ≤ log₂ n + 1`.
+
+English proof: by induction `tape [] n = Nat.bits n` (increment with carry;
+`Nat.bits` is least significant bit first with no trailing `false`), so the length is
+`Nat.size n`; the flush bit is "every bit of `n` is `1`", i.e. `n + 1 = 2 ^ (Nat.size n)`. -/
+theorem counter_generatedIn : GeneratedIn Nat.size powIndicator := by
+  refine ⟨Bool, Bool × Bool, inferInstance, inferInstance, counterSweeper, [], fun n => ?_,
+    fun n => by rw [counter_tape, Nat.size_eq_bits_len]⟩
+  simp only [Sweeper.output, Sweeper.sweep, counter_tape]
+  show (counterSweeper.run (true, true) n.bits).2 = _
+  rw [counter_run_snd, Bool.true_and, Bool.eq_iff_iff, all_bits_iff, powIndicator_iff]
+
+/-! ## The `3x + 1` map is one sweep -/
+
+/-- States of the `3x + 1` sweeper: before the first bit; copying (even input, first bit
+dropped); multiplying by three with a carry in `{0, 1, 2}` (odd input, first output bit
+dropped). -/
+inductive CState
+  | start
+  | copy
+  | carry (c : Fin 3)
+  deriving DecidableEq, Fintype
+
+/-- The accelerated `3x + 1` map on binary numerals, least significant bit first. -/
+def collatzSweeper : Sweeper Bool CState where
+  start := .start
+  step
+    | .start, false => (.copy, [])
+    | .start, true => (.carry 2, [])
+    | .copy, a => (.copy, [a])
+    | .carry c, a =>
+        (.carry ⟨(3 * a.toNat + c.val) / 2, by have := c.isLt; cases a <;> simp <;> omega⟩,
+          [decide ((3 * a.toNat + c.val) % 2 = 1)])
+  flush
+    | .start => ([], false)
+    | .copy => ([], false)
+    | .carry c => (if c.val = 0 then [] else if c.val = 1 then [true] else [false, true], true)
+
+open NormalNumbers.ConjugateDrift in
+#guard val (collatzSweeper.tape [true, true, false, true, true] 40) = collatz^[40] 27
+
+open NormalNumbers.ConjugateDrift in
+#guard (List.range 40).map (collatzSweeper.output [true, true, false, true, true]) =
+  (List.range 40).map (fun k => decide (collatz^[k] 27 % 2 = 1))
+
+theorem cs_step_copy (a : Bool) : collatzSweeper.step .copy a = (.copy, [a]) := rfl
+
+theorem cs_step_carry (c : Fin 3) (a : Bool) : collatzSweeper.step (.carry c) a =
+    (.carry ⟨(3 * a.toNat + c.val) / 2, by have := c.isLt; cases a <;> simp <;> omega⟩,
+      [decide ((3 * a.toNat + c.val) % 2 = 1)]) := rfl
+
+theorem collatz_run_copy (w : List Bool) : collatzSweeper.run .copy w = (w, false) := by
+  induction w with
+  | nil => rfl
+  | cons a w ih => simp only [Sweeper.run, cs_step_copy, ih]; rfl
+
+theorem collatz_run_carry (w : List Bool) (c : Fin 3) :
+    val (collatzSweeper.run (.carry c) w).1 = 3 * val w + c.val ∧
+      (collatzSweeper.run (.carry c) w).2 = true := by
+  induction w generalizing c with
+  | nil => fin_cases c <;> simp [Sweeper.run, collatzSweeper, val]
+  | cons a w ih =>
+    obtain ⟨h1, h2⟩ := ih ⟨(3 * a.toNat + c.val) / 2, by have := c.isLt; cases a <;> simp <;> omega⟩
+    simp only [Sweeper.run, cs_step_carry, List.singleton_append, val]
+    refine ⟨?_, h2⟩
+    rw [h1]
+    fin_cases c <;> cases a <;> simp <;> omega
+
+open NormalNumbers.ConjugateDrift in
+/-- **One sweep is one `3x + 1` step**, and the emitted bit is the parity.
+
+English proof: cases on the first bit.  Even: the copy state reproduces the
+rest, value `val w / 2`.  Odd: generalize to the carry state: running from `carry c` over `w`
+writes a numeral of value `3 * val w + c` (induction on `w`; one bit gives
+`(3 a + c) % 2 + 2 * (3 * val w' + (3 a + c) / 2)`).  Starting with carry `2` after dropping the
+leading `true` gives `3 * val w' + 2 = (3 * val w + 1) / 2`. -/
+theorem collatzSweeper_sweep (w : List Bool) :
+    val (collatzSweeper.sweep w).1 = collatz (val w) ∧
+      (collatzSweeper.sweep w).2 = decide (val w % 2 = 1) := by
+  rcases w with _ | ⟨a, w⟩
+  · simp [Sweeper.sweep, Sweeper.run, collatzSweeper, val, collatz]
+  · cases a
+    · have h : collatzSweeper.sweep (false :: w) = ([] ++ (collatzSweeper.run .copy w).1,
+          (collatzSweeper.run .copy w).2) := rfl
+      rw [h, collatz_run_copy]; simp [val, collatz]
+    · have h : collatzSweeper.sweep (true :: w) = ([] ++ (collatzSweeper.run (.carry 2) w).1,
+          (collatzSweeper.run (.carry 2) w).2) := rfl
+      have := collatz_run_carry w 2
+      rw [h, List.nil_append, this.1, this.2]; simp [val, collatz]; omega
+
+open NormalNumbers.ConjugateDrift in
+theorem collatz_run_carry_bits (m : ℕ) (c : Fin 3) :
+    (collatzSweeper.run (.carry c) m.bits).1 = (3 * m + c.val).bits := by
+  induction m using Nat.binaryRec' generalizing c with
+  | zero =>
+    fin_cases c
+    · simp [Sweeper.run, collatzSweeper]
+    · simpa [Sweeper.run, collatzSweeper] using (bits_cons true 0 (by simp)).symm
+    · simp [Sweeper.run, collatzSweeper]
+      rw [show 2 = 2 * 1 + false.toNat from rfl, bits_cons false 1 (by simp)]
+      simpa using (bits_cons true 0 (by simp)).symm
+  | bit b n hn ih =>
+    rw [Nat.bit_val, bits_cons b n hn]
+    simp only [Sweeper.run, cs_step_carry, List.singleton_append, ih]
+    have e : 3 * (2 * n + b.toNat) + c.val =
+        2 * (3 * n + (3 * b.toNat + c.val) / 2) + (decide ((3 * b.toNat + c.val) % 2 = 1)).toNat := by
+      fin_cases c <;> cases b <;> simp <;> omega
+    rw [e, bits_cons]
+    intro h0
+    fin_cases c <;> cases b <;> simp_all <;> omega
+
+open NormalNumbers.ConjugateDrift in
+theorem collatz_sweep_bits (m : ℕ) : (collatzSweeper.sweep m.bits).1 = (collatz m).bits := by
+  induction m using Nat.binaryRec' with
+  | zero => simp [Sweeper.sweep, Sweeper.run, collatzSweeper, collatz]
+  | bit b n hn _ =>
+    rw [Nat.bit_val, bits_cons b n hn]
+    cases b
+    · have h : collatzSweeper.sweep (false :: n.bits) = ([] ++ (collatzSweeper.run .copy n.bits).1,
+          (collatzSweeper.run .copy n.bits).2) := rfl
+      rw [h, collatz_run_copy]; simp [collatz]
+    · have h : collatzSweeper.sweep (true :: n.bits) = ([] ++ (collatzSweeper.run (.carry 2) n.bits).1,
+          (collatzSweeper.run (.carry 2) n.bits).2) := rfl
+      rw [h, List.nil_append, collatz_run_carry_bits]
+      congr 1; simp [collatz]; omega
+
+open NormalNumbers.ConjugateDrift in
+theorem collatz_tape (n₀ k : ℕ) : collatzSweeper.tape n₀.bits k = (collatz^[k] n₀).bits := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [Function.iterate_succ_apply', ← collatz_sweep_bits, ← ih]; rfl
+
+open NormalNumbers.ConjugateDrift in
+/-- The parity sequence of an integer `3x + 1` orbit is generated in space equal to the bit
+length of the orbit.
+
+English proof: start from `Nat.bits n₀`.  The sweeper preserves "no trailing
+`false`" (the copy state keeps the last bit; in a carry state a final `true` bit leaves a
+nonzero carry or writes a `true`, and the flush of a nonzero carry ends in `true`), so the tape
+is `Nat.bits (collatz^[k] n₀)` of length `Nat.size`; the output is the parity by
+`collatzSweeper_sweep`. -/
+theorem collatz_generatedIn (n₀ : ℕ) :
+    GeneratedIn (fun k => Nat.size (collatz^[k] n₀))
+      (fun k => decide (collatz^[k] n₀ % 2 = 1)) := by
+  refine ⟨Bool, CState, inferInstance, inferInstance, collatzSweeper, n₀.bits, fun k => ?_,
+    fun k => by rw [collatz_tape, Nat.size_eq_bits_len]⟩
+  simp only [Sweeper.output, collatz_tape, (collatzSweeper_sweep _).2, val_bits]
+
+/-- **Collatz without cycle uniqueness is a bounded-space statement for one machine.**
+
+English proof: `Parallels.qx1 3 = collatz`.  If the tapes from `Nat.bits n₀`
+have length `≤ L`, the orbit values are `< 2 ^ L`, so the orbit is not injective.  Conversely a
+non-injective orbit takes finitely many values (it is eventually periodic), and the tape is
+`Nat.bits` of the orbit value (as in `collatz_generatedIn`), whose length is bounded on a finite
+set. -/
+theorem threeX_iff_bounded_space :
+    ConjugateDrift.Parallels.ThreeXNoDivergence ↔
+      ∀ n₀ : ℕ, ∃ L : ℕ, ∀ k : ℕ, (collatzSweeper.tape (Nat.bits n₀) k).length ≤ L := by
+  have hq : ConjugateDrift.Parallels.qx1 3 = ConjugateDrift.collatz := funext fun _ => rfl
+  simp only [ConjugateDrift.Parallels.ThreeXNoDivergence, hq, collatz_tape, Nat.size_eq_bits_len]
+  constructor
+  · intro h n₀
+    obtain ⟨i, j, hij, hne⟩ : ∃ i j, ConjugateDrift.collatz^[i] n₀ = ConjugateDrift.collatz^[j] n₀ ∧ i < j := by
+      by_contra hc
+      push Not at hc
+      apply h n₀
+      intro i j hij
+      rcases lt_trichotomy i j with h' | h' | h'
+      · exact absurd h' (not_lt.2 (hc i j hij))
+      · exact h'
+      · exact absurd h' (not_lt.2 (hc j i hij.symm))
+    have hmem : ∀ k, ConjugateDrift.collatz^[k] n₀ ∈ (Finset.range j).image (fun t => ConjugateDrift.collatz^[t] n₀) := by
+      intro k
+      induction k using Nat.strong_induction_on with
+      | _ k ih =>
+        by_cases hk : k < j
+        · exact Finset.mem_image.2 ⟨k, Finset.mem_range.2 hk, rfl⟩
+        · have e : ConjugateDrift.collatz^[k] n₀ = ConjugateDrift.collatz^[k - j + i] n₀ := by
+            rw [show k = (k - j) + j by omega, Function.iterate_add_apply, ← hij,
+              ← Function.iterate_add_apply]; congr 1; omega
+          rw [e]; exact ih _ (by omega)
+    refine ⟨((Finset.range j).image (fun t => ConjugateDrift.collatz^[t] n₀)).sup Nat.size, fun k => ?_⟩
+    exact Finset.le_sup (hmem k)
+  · rintro h n₀ hinj
+    obtain ⟨L, hL⟩ := h n₀
+    let f : ℕ → Fin (2 ^ L) := fun k => ⟨ConjugateDrift.collatz^[k] n₀, Nat.size_le.1 (hL k)⟩
+    exact not_injective_infinite_finite f (fun a b hab => hinj (congrArg Fin.val hab))
+
+/-! ## Open nodes: no shortcut -/
+
+/-- **Open node.**  No sweeper generates the binary digits of `√2` on a tape of length `o(n)`:
+with time per digit tied to space, the schoolbook recurrence is optimal up to a constant.
+A Hartmanis-Stearns style statement.  No mechanism, and no lower bound above
+`log_lower_bound` is known. -/
+def SqrtTwoIrreducible : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∀ S : ℕ → ℕ,
+    GeneratedIn S (fun n => decide (digitOf 2 (Int.fract (Real.sqrt 2)) n = 1)) →
+      ∃ᶠ n in Filter.atTop, c * n ≤ S n
+
+/-- **Open node.**  No sweeper generates the `5x + 1` parity sequence of `7` on a tape of length
+`o(n)`: running the map is optimal up to a constant.  It presupposes that the
+orbit of `7` diverges; no mechanism. -/
+def FiveXIrreducible : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∀ S : ℕ → ℕ,
+    GeneratedIn S (fun k => decide ((ConjugateDrift.Parallels.qx1 5)^[k] 7 % 2 = 1)) →
+      ∃ᶠ n in Filter.atTop, c * n ≤ S n
+
+end NormalNumbers.Emergence.Sweep

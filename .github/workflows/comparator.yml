@@ -64,9 +64,32 @@ jobs:
           git clone https://github.com/leanprover/comparator.git
           (cd comparator && git checkout "$COMPARATOR_REV" && elan run "$VERIFIER_LEAN_TOOLCHAIN" lake build comparator && cp .lake/build/bin/comparator ~/verifier-bin/)
 
+      # The full build has repeatedly killed the 16 GB hosted runner ("lost communication" /
+      # "shutdown signal", no Lean error).  Reclaim disk, then add swap so peak memory pages
+      # instead of taking the runner down.
+      - name: Free disk space and add swap
+        run: |
+          set -euxo pipefail
+          df -h / ; free -m
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile-ci
+          sudo chmod 600 /swapfile-ci
+          sudo mkswap /swapfile-ci
+          sudo swapon /swapfile-ci
+          df -h / ; free -m ; swapon --show
+
       - name: Build project and comparator modules
         run: |
+          set -euo pipefail
+          # Live memory/disk trace, so a runner death leaves evidence in the log.
+          (while sleep 60; do echo "[res] $(date -u +%T) $(free -m | awk '/Mem:/{printf "mem %s/%sMB", $3, $2} /Swap:/{printf " swap %s/%sMB", $3, $2}') disk-avail $(df -h / | awk 'NR==2{print $4}')"; done) &
           lake exe cache get
+          # The PairSixteenth certificate modules need ~8 GB each; build them one at a
+          # time (dependency order) before the parallel build of everything else.
+          for part in 1 2 3A 3B 3C_C{0..7} 3C_Join 3 4 5 6 7 8 9 10 11_C{0..7} 11_Join 12; do
+            lake build "NormalNumbers.SqrtTwoRoutes.PairSixteenthPart$part"
+          done
+          lake build NormalNumbers.SqrtTwoRoutes.PairSixteenth
           lake build NormalNumbers
           lake build Comparator
 

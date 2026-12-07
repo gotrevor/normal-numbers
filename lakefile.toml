@@ -48,3 +48,13 @@ subDir = "lean"
 name = "CertData"
 roots = ["CertData.Gate4", "CertData.Gate4Check0", "CertData.Gate4Check1", "CertData.Gate4Check2", "CertData.Gate4Check3", "CertData.Gate4Check4", "CertData.Gate4Check5", "CertData.Gate4Check6", "CertData.Gate4Check7"]
 precompileModules = true
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
+
+[[require]]
+name = "TauCetiRoadmap"
+git = "https://github.com/TauCetiProject/TauCetiRoadmap"
+rev = "ce47cf02e5b6ff2cabdaf727c13d091f6015ba1a"

@@ -1,0 +1,122 @@
+/-
+Copyright (c) 2026 Trevor Morris. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Trevor Morris
+-/
+import NormalNumbers.SqrtTwoRoutes.SixEndpointData
+
+/-!
+# Constant-triple certificate on maximal set 19
+
+Data for `SixTriples` (certificate by `experiments/hexcount/six_triples_emit.py`).  `cst v = 1` iff
+the triple of `5x` read in fine cell `v` is `000` or `111`.  `mq` has weights `12 w19 - W`, gain
+`157`, and a potential paying `140 cst + score - gain` along every trapped edge of set 19.
+-/
+
+namespace NormalNumbers.SqrtTwoRoutes.SixPhase
+
+open TranslateRecurrence TrioMaximalComponents DepthOneKeys
+
+/-- The `5x` triple read in fine cell `v` is constant. -/
+def cst (v : ℕ) : ℤ := if code 5 (v / 3) = 0 ∨ code 5 (v / 3) = 7 then 1 else 0
+
+/-- The constant-triple certificate on set 19: weights `12 w19 - W`, gain `157`. -/
+def mq : E where
+  mask := 1184467657635314704396825773874378784
+  a := 2921
+  b := -2751
+  c := 0
+  e1 := -738
+  e2 := -1002
+  e4 := -1098
+  f1 := 1070
+  f2 := 1234
+  f8 := 840
+  gain := 157
+  width := 14
+  packed := Nat.ofDigits (2 ^ 320) [
+    0x0,
+    0x0,
+    0xd2a6eb468b8b32d2a6eb468b8b32d200000000000000000000000000000000000000000000000000,
+    0xa6eb468b8b32,
+    0x0,
+    0x69d9cefe31fdba69d900000000000000000000000000000000000000000000000000000000000000,
+    0xa91b4f4bae335ea91b4f4bae335ea91b4f4bae335ea91b4f4bae335ecefe31fdba69d9cefe31fdba,
+    0xa91b4f4bae335ea91b4f4bae335ea91b4f4bae335ea91b4f4bae335ea91b4f4bae335e,
+    0x0,
+    0x0,
+    0x0,
+    0xb7c33eaab4b580b7c33eaab4b580b7c33ea00000000000000000000000000000000000000000000,
+    0x30f5b15ad4fb2a30f5b15ad4fb2a30f5ab4b580b7c33eaab4b580b7c33eaab4b580b7c33eaab4b58,
+    0xb15ad4fb2a30f5b15ad4fb2a30f5b15ad4fb2a30f5b15ad4fb2a30f5b15ad4fb2a30f5b15ad4fb2a,
+    0xd4fb2a30f5b15ad4fb2a30f5b15ad4fb2a30f5b15ad4fb2a30f5b15ad4fb2a30f5b15ad4fb2a30f5,
+    0xb15ad4fb2a30f5b15ad4fb2a30f5b15ad4fb2a30f5b15ad4fb2a30f5b15a,
+    0x0,
+    0x0,
+    0x0,
+    0x0,
+    0x0,
+    0x0,
+    0x0,
+    0xd794b6681b9fddd794b6681b9fddd700000000000000000000000000000000000000000000000000,
+    0xb6681b9fddd794b6681b9fddd794b6681b9fddd794b6681b9fddd794b6681b9fddd794b6681b9fdd,
+    0x73f2539ae29f5b73f2539ae29f5b73f2539ae29f5b94b6681b9fddd794,
+    0x9f5b73f251ba9b9f5b00000000000000000000000000000000000000000000000000000000000000,
+    0x73f251ba9b9f5b73f251ba9b9f5b73f251ba9b9f5b73f251ba9b9f5b73f251ba9b9f5b73f251ba9b,
+    0x71c24adabf9ecf71c24adabf9ecf71c24adabf9ecf73f251ba9b9f5b73f251ba9b9f5b,
+    0x9a9ecf00000000000000000000000000000000000000000000000000000000000000000000000000,
+    0x3f394133589a983f5ab1cd989a9ecf5ab1cd989a9ecf5ab1cd989a9ecf5ab1cd989a9ecf5ab1cd98,
+    0x394133589a983f394133589a983f394133589a98,
+    0xbaa5737dd0aea4baa5737dd0aea4baa5737d00000000000000000000000000000000000000000000,
+    0xd0aea4,
+    0xd2dead7ac87409d2dead7ac874090000000000000000000000000000000000000000000000000000,
+    0xd2dead7ac87409d2dead7ac87409d2dead7ac87409d2dead7ac87409,
+    0x0,
+    0x6de14b4b7b25316ded1f333d317409ed1f333d317409ed1f333d3174090000000000000000000000,
+    0x4b4b7b25316de14b4b7b25316de14b4b7b25316de14b4b7b25316de14b4b7b25316de14b4b7b2531,
+    0xe14bb47d3c3b11e14b4b7b25316de1,
+    0x0,
+    0x0,
+    0x0,
+    0x0,
+    0xb182824b1796a5b182824b1796a5b100000000000000000000000000000000000000000000000000,
+    0x82824b1796a5b182824b1796a5b182824b1796a5b182824b1796a5,
+    0x0,
+    0x9d4482816664849d4400000000000000000000000000000000000000000000000000000000000000,
+    0x82816664849d4400000000000000000000000000000000000000000082816664849d448281666484,
+    0x6664849d4400000000000000000000000000000000000000000082816664849d4482816664849d44,
+    0xe5951378113714e5951378113714e5951378113714e5951382816664849d4482816664849d448281,
+    0x78113714e5951378113714e5951378113714,
+    0x0,
+    0xd4c29b179c29b6d4c29b179c29b6d4c29b1700000000000000000000000000000000000000000000,
+    0x9c29b6d4c29b179c29b6d4c29b179c29b6d4c29b179c29b6,
+    0x79d9b6d351934379d9b6d351934379d9b6d351934379d9b6d351934379d9b6d35193430000000000,
+    0x8d132e887f37618d132e887f79d9b6d351934379d9b6d351934379d9b6d351934379d9b6d3519343,
+    0x37618d132e887f3761,
+    0x0,
+    0x86d2c2834700000000000000000000000000000000000000000000000000000000000000000000,
+    0x86d2c28347000086d2c2834700,
+    0x8ba3269086d4668ba3269086d4668ba3000086d2c283470000000000000000000000000000000000,
+    0x269086d4668ba3269086d4668ba3269086d4668ba3269086d4668ba3269086d4668ba3269086d466]
+
+/-- Every trapped edge of set 19 pays `140 cst + score - gain`. -/
+def mqCheck : Bool := allEdges u19.mask fun v p t =>
+  decide (height mq.toC6 t ((p + 1) % 4) - height mq.toC6 v p ≤
+    140 * cst v + score mq.toC6 v p - mq.gain)
+
+theorem mq_checked : mqCheck = true := by decide +kernel
+
+theorem mq_mask : mq.mask = u19.mask := by decide
+
+theorem mq_norm : mq.norm = 11654 := by decide
+
+theorem mq_gain : mq.gain = 157 := by decide
+
+theorem mq_width : mq.width = 14 := by decide
+
+/-- Every strict stage-1 certificate has margin above `847/194000` (tolerance `3/1552 + 1/4000`). -/
+theorem es_loose : es.all (fun q => decide (847 * q.norm < 194000 * q.gain) ||
+    q.mask == u19.mask) = true := by
+  decide +kernel
+
+end NormalNumbers.SqrtTwoRoutes.SixPhase

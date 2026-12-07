@@ -110,7 +110,7 @@ theorem coins_pre (P : List Bool → Bool) (n : ℕ) :
   have hcover : {ω | P (pre ω n) = true} =
       ⋃ s ∈ T, {ω | pre ω n = s ∧ P s = true} := by
     ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop, T, List.mem_toFinset,
+    simp only [Set.mem_setOf_eq, Set.mem_iUnion, exists_prop, T, List.mem_toFinset,
       mem_allStrings]
     constructor
     · intro h; exact ⟨pre ω n, length_pre ω n, rfl, h⟩
@@ -124,7 +124,7 @@ theorem coins_pre (P : List Bool → Bool) (n : ℕ) :
           (fun i => {s.getD i false}) by ext ω; exact pre_eq_iff ω s hl]
         exact MeasurableSet.pi (Set.to_countable _) fun _ _ => MeasurableSet.of_discrete
       · convert MeasurableSet.empty using 1
-        ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+        ext ω; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
         intro h; exact hl (h ▸ length_pre ω n)
     · simp [hP]
   have hdisj : (T : Set (List Bool)).PairwiseDisjoint
@@ -445,9 +445,9 @@ theorem exists_primrec_avoid (bad : ℕ → List Bool → Bool) (hbad : Primrec�
     rw [hpt, hA.tsum_add (hT k q)]
     congr 1
     rw [tsum_eq_sum (s := Finset.range (J k + 1)) (fun j hj => by
-      rw [ite_eq_right (by simpa using hj)])]
+      rw [if_neg (by simpa using hj)])]
     unfold F
-    exact Finset.sum_congr rfl fun j hj => ite_eq_left (Finset.mem_range.1 hj)
+    exact Finset.sum_congr rfl fun j hj => if_pos (Finset.mem_range.1 hj)
   have htailq : ∀ k q, q.length = k + 1 →
       ∑' j, (if J k < j then dens bad d j q else 0) ≤ (1 / 4 : ℝ) ^ (k + 1) := by
     intro k q hq
@@ -488,7 +488,7 @@ theorem exists_primrec_avoid (bad : ℕ → List Bool → Bool) (hbad : Primrec�
   have hp : (0 : ℝ) ≤ (1 / 4) ^ (d j) := by positivity
   by_contra hc
   rw [Bool.not_eq_false] at hc
-  rw [ite_eq_left hc] at hd1
+  rw [if_pos hc] at hd1
   linarith
 
 end NormalNumbers.Derandomize
