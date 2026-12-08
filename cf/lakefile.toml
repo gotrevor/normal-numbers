@@ -1,0 +1,23 @@
+# Continued-fraction foundations of normal-numbers (Gauss map, cylinders, digit law,
+# conditional densities), as a mathlib-only package.  Other projects require it with
+#   [[require]]
+#   name = "NormalNumbersCF"
+#   git = "https://github.com/gotrevor/normal-numbers.git"
+#   rev = "<sha>"
+#   subDir = "cf"
+# The parent package requires it by path, and `NormalNumbers.CF*` re-export these modules.
+name = "NormalNumbersCF"
+version = "0.1.0"
+defaultTargets = ["NormalNumbersCF"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "NormalNumbersCF"

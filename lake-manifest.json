@@ -6,6 +6,15 @@
  "fixedToolchain": false,
  "packages": [
   {
+   "type": "path",
+   "scope": "",
+   "name": "NormalNumbersCF",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "./cf",
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/CBirkbeck/AINTLIB.git",
    "type": "git",
    "subDir": null,
